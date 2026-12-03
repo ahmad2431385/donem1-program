@@ -3700,9 +3700,12 @@ function build(){
 function homeCam(){
   const r = D.kampus, xs = r.map(p => p[0]), ys = r.map(p => p[1]);
   const el = $("kmMap"), w = el.clientWidth, h = el.clientHeight;
-  const pad = {top:Math.round(h * .06) + 50, bottom:Math.round(h * .14) + 40, left:Math.round(w * .04), right:Math.round(w * .04) + 50};
+  // telefonda yerleşke biraz uzaktan ve ekranın ortasında, alt düğmelerin hemen üstünde görünür
+  const tel = w < 520;
+  const pad = tel ? {top:Math.round(h * .18) + 50, bottom:Math.round(h * .08) + 40, left:Math.round(w * .04), right:Math.round(w * .04)}
+                  : {top:Math.round(h * .06) + 50, bottom:Math.round(h * .14) + 40, left:Math.round(w * .04), right:Math.round(w * .04) + 50};
   const c = map.cameraForBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], {bearing:HOME.bearing, padding:pad});
-  return c ? {center:c.center, zoom:Math.min(17.5, c.zoom + (w < 520 ? .55 : .25)), bearing:HOME.bearing, pitch:HOME.pitch} : HOME;
+  return c ? {center:c.center, zoom:Math.min(17.5, c.zoom + (tel ? 0 : .25)), bearing:HOME.bearing, pitch:HOME.pitch} : HOME;
 }
 function reset(){
   if (!ready) return;
