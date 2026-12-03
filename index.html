@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script>window.KAYIT_EVQ = []; window.KAYIT_EV = (k, v) => window.KAYIT_EVQ.push([k, v]); window.LOG_URL = "https://script.google.com/macros/s/AKfycbxJTYYSvXdFhKfIUOYWtaBVEpca-Alui4nSL5V0HWpqWl5CRST-wUxeNNPmgRTCYzYxCw/exec";   /* kullanım kaydı: site yöneticisinin özel Google E-Tablosu (Apps Script web uygulaması adresi); boşsa kayıt yok */</script>
+<script>window.KAYIT_EVQ = []; window.KAYIT_EV = (k, v) => window.KAYIT_EVQ.push([k, v]); window.LOG_URL = "";   /* kullanım kaydı kapalı: hiçbir veri toplanmaz */   /* kullanım kaydı: site yöneticisinin özel Google E-Tablosu (Apps Script web uygulaması adresi); boşsa kayıt yok */</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hemdem · İstanbul Tıp</title>
 <meta name="theme-color" content="#0b6b55">
@@ -379,7 +379,7 @@ header.top{width:100%;max-width:648px;margin-left:auto;margin-right:auto;box-siz
 .blogo{width:40px;height:40px;border-radius:11px;flex:none;box-shadow:0 3px 10px rgba(6,70,54,.22)}
 .brand small.bsec{font-size:13.5px;text-transform:none;letter-spacing:0;color:var(--accent);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:999px){.brand,.brand > div{min-width:0}}
-body.guest .brand small.bsec{display:none}   /* giriş ekranında sekme adı yazmaz */
+body.guest[data-route="program"] .brand small.bsec{display:none}   /* giriş ekranında sekme adı yazmaz */
 @media (max-width:360px){.blogo{width:34px;height:34px;border-radius:9px}}
 .menubtn{position:relative;width:46px;height:46px;border-radius:13px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--ink);flex:none}
 .menubtn:hover{border-color:var(--accent)}
@@ -987,6 +987,34 @@ body.bgp-open{overflow:hidden}
 .tm-pill .pd{width:9px;height:9px;border-radius:50%;background:var(--accent)}
 .tm-pill[data-paused="1"] .pd{background:var(--pdo)}
 /* ============ Not hesaplama ============ */
+/* ============ Hemdem hakkında sayfaları ============ */
+#infoView{display:none;flex-direction:column;gap:12px}
+body[data-route="hakkinda"] #infoView,body[data-route="kilavuz"] #infoView,body[data-route="sss"] #infoView,body[data-route="yasal"] #infoView,body[data-route="iletisim"] #infoView{display:flex}
+#infoView .ig{display:none;flex-direction:column;gap:12px}
+body[data-route="hakkinda"] #infoView .ig[data-p="hakkinda"],body[data-route="kilavuz"] #infoView .ig[data-p="kilavuz"],body[data-route="sss"] #infoView .ig[data-p="sss"],body[data-route="yasal"] #infoView .ig[data-p="yasal"],body[data-route="iletisim"] #infoView .ig[data-p="iletisim"]{display:flex}
+#infoView h2{font-size:20px;margin:0 0 6px}
+#infoView h3{font-size:16px;margin:0 0 8px}
+#infoView p{margin:0 0 8px;line-height:1.55}
+#infoView p:last-child{margin-bottom:0}
+.ig-hero{display:flex;gap:14px;align-items:flex-start}
+.ig-hero img{border-radius:16px;flex:none;box-shadow:0 4px 14px rgba(6,70,54,.25)}
+.ig-list,.ig-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px;line-height:1.55}
+.ig-steps li::marker{font-weight:700;color:var(--accent)}
+.ig-note{font-size:13.5px;color:var(--muted)}
+.ig-warn{border-color:color-mix(in srgb, var(--exam) 45%, var(--line));background:var(--exam-soft)}
+.ig-warn h3{color:var(--exam)}
+.ig-acc{padding:0}
+.ig-acc > summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:600;display:flex;align-items:center;gap:10px;-webkit-tap-highlight-color:transparent}
+.ig-acc > summary::-webkit-details-marker{display:none}
+.ig-acc > div{padding:0 16px 14px}
+#infoView ul + p{margin-top:10px}
+#infoView a{color:var(--accent);font-weight:600}
+.ig-back{display:none;align-self:flex-start;background:none;border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--accent);font-weight:600}
+body.guest .ig-back{display:inline-block}
+.login-links{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13.5px}
+.login-links a{color:var(--accent);font-weight:600;text-decoration:none}
+.welcome{border-color:color-mix(in srgb, var(--accent) 40%, var(--line))}
+.welcome .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #notView{display:none}
 body[data-route="notlar"] #notView{display:flex}
 body[data-route="notlar"] #who{display:none !important}
@@ -1340,7 +1368,6 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
 .dpick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .chip.dsw{cursor:pointer;font:inherit;font-size:13px}
 </style>
-<script data-goatcounter="https://itfprogram.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body data-route="program" class="guest">
 <div class="wrap" id="wrap">
@@ -1392,11 +1419,17 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       <button class="primary" type="submit">Giriş yap</button>
     </form>
     <div class="err" id="loginErr" role="alert"></div>
+    <p class="login-links"><a href="#hakkinda">Hemdem nedir?</a><a href="#kilavuz">Kullanım kılavuzu</a><a href="#sss">Sık sorulan sorular</a><a href="#yasal">Yasal uyarı</a></p>
     <p class="lognote" id="logNote" hidden></p>
   </section>
 
   <!-- main -->
   <main id="mainView" class="stack" hidden style="gap:14px">
+    <section class="card welcome" id="welcome" hidden>
+      <h2 style="font-size:17px;margin:0 0 6px">Hemdem'e hoş geldiniz!</h2>
+      <p class="small" style="margin:0">Hemdem resmî değildir. Bilgiler fakültenin asıl programlarından otomatik olarak alınır; asıl programlardaki hatalar ve değişiklikler buraya da yansıyabilir. Önemli konularda lütfen asıl programları kontrol ediniz.</p>
+      <div class="btnrow"><a class="secondary" href="#kilavuz">Kullanım kılavuzu</a><a class="secondary" href="#yasal">Yasal uyarı</a><button type="button" class="primary" id="welcomeOk">Anladım</button></div>
+    </section>
     <section class="now" id="nowBox"></section>
 
     <details class="changes fold" id="chgBox" hidden>
@@ -1610,6 +1643,153 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
   </div>
   <button class="tmh-pill" id="tmhPill" type="button" hidden aria-label="Odak sayacına git"><span class="pd" aria-hidden="true"></span><b id="tmhPillT"></b></button>
 
+  <!-- ============ Hemdem hakkında: tanıtım, kılavuz, sorular, yasal uyarı, iletişim ============ -->
+  <div id="infoView">
+    <button type="button" class="ig-back" data-go="program">← Giriş ekranına dön</button>
+
+    <section class="ig" data-p="hakkinda">
+      <div class="card ig-hero">
+        <img src="icon.svg" width="64" height="64" alt="">
+        <div><h2>Hemdem nedir?</h2>
+        <p>Hemdem, İstanbul Tıp Fakültesi <b>Türkçe tıp</b> öğrencileri (Dönem 1–5) için hazırlanmış, kişiye özel bir ders programı ve öğrenci yardımcısıdır. Öğrenci numaranızı girdiğinizde grubunuza, uygulama grubunuza ve alt gruplarınıza göre süzülmüş programınızı, sınav tarihlerinizi ve derslerinizin yerlerini tek ekranda görürsünüz.</p></div>
+      </div>
+      <div class="card">
+        <h3>Ne işe yarar?</h3>
+        <ul class="ig-list">
+          <li><b>Ders programı:</b> Yalnız sizin grubunuzu ilgilendiren amfi dersleri, uygulamalar, PDÖ oturumları, seçmeli dersler ve sınavlar; günlük ve haftalık görünümde, yerleri ve hocalarıyla.</li>
+          <li><b>Son değişiklikler:</b> Fakülte programında sizi ilgilendiren bir değişiklik olduğunda programınızın üstünde görünür.</li>
+          <li><b>Sınavlar ve notlar:</b> Her dersin vize, final, uygulama, sözlü ve bütünleme tarihleri; notlarınızı girerek başarı notunuzu, harf notunuzu ve AGNO'nuzu hesaplama.</li>
+          <li><b>Yerleşke haritası:</b> Çapa yerleşkesindeki bina ve salonları arayıp bulma.</li>
+          <li><b>Hava durumu:</b> Türkiye'nin il ve ilçeleri için saatlik ve haftalık tahmin.</li>
+          <li><b>Sayaç:</b> Ders çalışırken kullanabileceğiniz odak sayacı (StudyHemdem). Şu an geliştirme aşamasındadır.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Nasıl çalışır?</h3>
+        <ol class="ig-steps">
+          <li><b>Kaynaklar:</b> Fakültenin yayımladığı ders programları, uygulama tabloları, haftalık amfi programı, grup listeleri ve sınav yönergeleri.</li>
+          <li><b>Kontrol:</b> Hemdem bu kaynakları gündüz 07:00–23:00 arası saatte bir, gece 02:00 ve 05:00'te (günde 19 kez) kontrol eder.</li>
+          <li><b>İşleme:</b> Kaynaklarda bir değişiklik varsa programa işlenir ve “Son değişiklikler” bölümüne eklenir.</li>
+          <li><b>Size özel program:</b> Öğrenci numaranızı girdiğinizde yalnız sizin grubunuzun ve alt gruplarınızın dersleri gösterilir.</li>
+        </ol>
+        <p class="ig-note">Hemdem kaynaklarda ne yazıyorsa onu gösterir. Asıl programlarda bir hata ya da eksik varsa Hemdem'e de yansır. Ayrıntılar için <a href="#yasal">Yasal uyarı</a> sayfasına bakınız.</p>
+      </div>
+      <div class="card">
+        <h3>Adı neden Hemdem?</h3>
+        <p>Hemdem, Farsça <i>hem</i> (birlikte) ve <i>dem</i> (nefes, an) sözcüklerinden oluşur: “aynı nefesi paylaşan, can yoldaşı”. Tıp eğitiminiz boyunca her gün yanınızda olan bir yoldaş olsun diye bu ad seçildi.</p>
+      </div>
+    </section>
+
+    <section class="ig" data-p="kilavuz">
+      <div class="card"><h2>Kullanım kılavuzu</h2><p class="muted">Her bölümün ne işe yaradığı ve nasıl kullanıldığı. Başlığa dokunarak açabilirsiniz.</p></div>
+      <details class="card ig-acc" open><summary>Başlarken: giriş ve ana ekrana ekleme</summary><div>
+        <p><b>Giriş:</b> Giriş ekranına 10 haneli öğrenci numaranızı yazıp “Giriş yap”a dokunun. Numaranız birden fazla dönemin listesindeyse hangi dönemi görmek istediğiniz sorulur. Numaranız cihazınızda hatırlanır; bir dahaki açışınızda doğrudan programınız gelir. Başka bir numarayla girmek için program sayfasındaki “Çıkış” düğmesini kullanın.</p>
+        <p><b>Ana ekrana ekleme</b> (uygulama gibi açmak için):</p>
+        <ul class="ig-list"><li><b>iPhone:</b> Siteyi Safari'de açın, alttaki Paylaş düğmesine dokunun, “Ana Ekrana Ekle”yi seçin.</li>
+        <li><b>Android:</b> Siteyi Chrome'da açın, sağ üstteki ⋮ menüsünden “Ana ekrana ekle” ya da “Uygulamayı yükle”yi seçin.</li></ul>
+        <p><b>Menü:</b> Sağ üstteki ☰ düğmesiyle bütün bölümlere ve bu sayfalara ulaşabilirsiniz. Telefonda alt çubuktaki sekmeleri de kullanabilirsiniz.</p>
+      </div></details>
+      <details class="card ig-acc"><summary>Program sekmesi</summary><div>
+        <ul class="ig-list">
+          <li><b>Şu an / Sıradaki:</b> En üstte o anda süren ve sıradaki ders görünür.</li>
+          <li><b>Gün / Hafta:</b> Programınızı günlük ya da haftalık görebilirsiniz. Oklarla gün ya da hafta değiştirir, “Tarihe git” ile istediğiniz güne gider, “Bugün” ile bugüne dönersiniz.</li>
+          <li><b>Ders kartları:</b> Saat, ders türü (Amfi, Uygulama, PDÖ, Seçmeli, Sınav), dersin adı, hocası ve yeri yazar. Karta dokunursanız ayrıntıları açılır; oradan dersi Google Takvim'e ekleyebilirsiniz.</li>
+          <li><b>Etiketler:</b> <i>Değişti</i>: o saatte programda yakın zamanda değişiklik oldu. <i>Telafi</i>: telafi oturumu. <i>Tüm gruplar</i>: bütün gruplara ortak oturum. “Uygulama saati – grubunuzun uygulaması yok”: tabloya göre o saatte size ait uygulama görünmüyor.</li>
+          <li><b>Programında son değişiklikler:</b> Sizi ilgilendiren değişiklikler en fazla 48 saat burada durur. Bugüne ait olanlar, ilgili ders bitince kalkar.</li>
+          <li><b>Güncelleme çubuğu:</b> Programın en son ne zaman kontrol edildiğini gösterir. “Ayrıntı”ya dokunarak güncelleme saatlerini görebilirsiniz.</li>
+          <li><b>Seçmeli derslerim:</b> Seçmeli dersinizi buradan seçtiğinizde, dersiniz ve amfisi programınızda görünür.</li>
+          <li><b>Bu gün haftalık amfi programında:</b> O günün haftalık amfi programındaki salonları. Ders programıyla çelişen bir şey görürseniz haftalık amfi programı esas alınmalıdır.</li>
+          <li><b>Bölümlerin sırası:</b> Alttaki bölümlerin başlığına basılı tutup sürükleyerek sıralarını değiştirebilirsiniz.</li>
+          <li><b>Asıl Programlarım Bağlantısı:</b> Fakültenin asıl programlarına buradan ulaşabilirsiniz.</li>
+        </ul>
+      </div></details>
+      <details class="card ig-acc"><summary>Sınav·Not sekmesi</summary><div>
+        <ul class="ig-list">
+          <li><b>Dönem seçimi:</b> Üstteki düğmelerden dönem seçersiniz; kendi döneminiz işaretlidir.</li>
+          <li><b>Yaklaşan sınavlar:</b> Programınızdaki en yakın sınavlar ve kaç gün kaldığı.</li>
+          <li><b>Sınav tarihleri:</b> Her dersin kartını açtığınızda vize, final, uygulama, sözlü ve bütünleme tarihleri görünür. Dönem 4 ve 5'te tarihler grubunuza göre hesaplanır; henüz programa girmemiş tarihler için bu açıkça yazılır.</li>
+          <li><b>Not girme:</b> Notlarınızı girdikçe başarı notunuz, harf notunuz ve geçmek için finalde (ya da sözlüde) kaç almanız gerektiği hesaplanır. Bütünleme ve devamsızlık durumları da hesaba katılır.</li>
+          <li><b>Ayrıntılı giriş:</b> Birden fazla uygulama sınavı, doğru sayısıyla hesaplama, baraj, AKTS ve ders oranları kartın altındaki “Ayrıntılı gir” bölümündedir.</li>
+          <li><b>AGNO:</b> Bütün derslerin notlarını girdiğinizde dönem ortalamanız en üstte görünür.</li>
+          <li><b>Notlarınız</b> yalnız sizin cihazınızda saklanır; başka bir cihazda görünmez ve kimseye gönderilmez.</li>
+        </ul>
+      </div></details>
+      <details class="card ig-acc"><summary>Hava sekmesi</summary><div>
+        <p>Varsayılan konum Fatih'tir (fakülte). Türkiye'nin istediğiniz il ve ilçesini seçerek günlük, saatlik ve 14 günlük tahmini görebilirsiniz. Tahminler Open-Meteo'dan alınır.</p>
+      </div></details>
+      <details class="card ig-acc"><summary>Harita sekmesi</summary><div>
+        <ul class="ig-list">
+          <li><b>Arama:</b> Üstteki kutuya salon ya da bina adı yazın (ör. “Aziz Sancar”, “Cerrahi 1”); harita oraya gider.</li>
+          <li><b>Binalar:</b> Bir binaya dokunduğunuzda adı ve bilgisi görünür. Renklerin anlamı “Renkler” düğmesindedir.</li>
+          <li><b>Düğmeler:</b> 3B (üç boyutlu görünümü açıp kapatır), ⛶ (tam ekran), ⌂ (yerleşkenin tamamına döner), + / − (yakınlaştırma).</li>
+        </ul>
+      </div></details>
+      <details class="card ig-acc"><summary>Sayaç sekmesi</summary><div>
+        <p>StudyHemdem, ders çalışırken kullanabileceğiniz bir odak sayacıdır. Şu an geliştirme aşamasındadır; hazır olduğunda bu sekmeden kullanılabilecektir.</p>
+      </div></details>
+    </section>
+
+    <section class="ig" data-p="sss">
+      <div class="card"><h2>Kafanızda soru işareti mi var?</h2><p class="muted">Sık sorulan sorular. Sorunuzun cevabı burada yoksa <a href="#iletisim">İletişim</a> sayfasından bize ulaşabilirsiniz.</p></div>
+      <details class="card ig-acc"><summary>Numaram “bulunamadı” diyor. Neden?</summary><div><p>Hemdem, fakültenin yayımladığı Dönem 1–5 <b>Türkçe tıp</b> öğrenci listelerini kullanır. Numaranızı 10 hane olarak doğru yazdığınızdan emin olun. Yeni kayıt, yatay geçiş ya da grup değişikliği gibi durumlarda listeler güncellenene kadar numaranız görünmeyebilir. Sorun devam ederse bize yazın.</p></div></details>
+      <details class="card ig-acc"><summary>Programımda yanlış ya da eksik bir ders var. Ne yapmalıyım?</summary><div><p>Önce “Asıl Programlarım Bağlantısı” bölümünden fakültenin asıl programını kontrol edin. Asıl programda da aynıysa hata kaynaktadır ve Hemdem bunu olduğu gibi yansıtır. Asıl programda doğru ama Hemdem'de yanlışsa, dönem, grup, tarih ve saat bilgisiyle (mümkünse ekran görüntüsüyle) bize bildirin.</p></div></details>
+      <details class="card ig-acc"><summary>Program ne sıklıkla güncelleniyor?</summary><div><p>Gündüz 07:00–23:00 arası saatte bir, gece 02:00 ve 05:00'te; günde 19 kez. İki kontrol arasında yapılan değişiklikler bir sonraki kontrolde görünür. En son kontrol saati, program sayfasının üstündeki güncelleme çubuğunda yazar.</p></div></details>
+      <details class="card ig-acc"><summary>“Değişti”, “Telafi”, “Amfi listesinden çıktı” ne demek?</summary><div><p><b>Değişti:</b> O saatte programınızda yakın zamanda bir değişiklik yapıldı; asıl programdan teyit etmeniz önerilir. <b>Telafi:</b> Telafi oturumu. <b>Amfi listesinden çıktı:</b> Haftalık amfi programındaki bir satır kaldırıldı; ders, ders programında hâlâ duruyorsa bu ayrıca belirtilir.</p></div></details>
+      <details class="card ig-acc"><summary>Grubum ya da alt grubum yanlış görünüyor.</summary><div><p>Gruplar fakültenin yayımladığı grup listelerinden alınır. Önce asıl listeyi kontrol edin. Listede doğru ama Hemdem'de yanlışsa bize bildirin.</p></div></details>
+      <details class="card ig-acc"><summary>Sınav tarihim neden “henüz programda yok” diyor?</summary><div><p>Özellikle Dönem 4 ve 5'te ileriki dilimlerin kesin sınav günleri programa henüz girilmemiş olabilir. Fakülte tarihi yayımladığında Hemdem'de kendiliğinden görünür.</p></div></details>
+      <details class="card ig-acc"><summary>Girdiğim notlar nerede saklanıyor? Başka telefonda görünür mü?</summary><div><p>Notlarınız yalnız kullandığınız cihazın tarayıcısında saklanır; hiçbir yere gönderilmez. Bu yüzden başka bir cihazda görünmez. Tarayıcı verilerini silerseniz notlarınız da silinir.</p></div></details>
+      <details class="card ig-acc"><summary>Not hesabı resmî mi?</summary><div><p>Hayır. Hesaplamalar sınav yönergelerindeki oranlara göre yapılan tahminlerdir. Geçerli olan, fakültenin ilan ettiği nottur.</p></div></details>
+      <details class="card ig-acc"><summary>Öğrenci numaram güvende mi?</summary><div><p>Numaranız yalnız sizin cihazınızda hatırlanır. Programınızı getirmek için sunucuya numaranızın kendisi değil, şifrelenmiş (geri çevrilemeyen) bir özeti gönderilir. Hemdem herhangi bir kullanım verisi toplamaz.</p></div></details>
+      <details class="card ig-acc"><summary>İngilizce Tıp ya da Dönem 6 öğrencileri kullanabilir mi?</summary><div><p>Şu an Hemdem yalnız Dönem 1–5 Türkçe tıp öğrencilerinin programlarını içerir.</p></div></details>
+      <details class="card ig-acc"><summary>İnternetsiz çalışır mı?</summary><div><p>Hayır. Programınız her açılışta güncel hâliyle sunucudan alınır; bunun için internet bağlantısı gerekir.</p></div></details>
+      <details class="card ig-acc"><summary>Hata ya da öneriyi nasıl bildiririm?</summary><div><p><a href="#iletisim">İletişim</a> sayfasındaki kanallardan bize yazabilirsiniz. Hata bildirirken dönem, grup, tarih, saat ve mümkünse ekran görüntüsü eklemeniz işimizi çok kolaylaştırır.</p></div></details>
+    </section>
+
+    <section class="ig" data-p="yasal">
+      <div class="card"><h2>Yasal uyarı ve gizlilik</h2></div>
+      <div class="card ig-warn">
+        <h3>Resmî değildir</h3>
+        <p>Hemdem bağımsız bir öğrenci projesidir. <b>İstanbul Tıp Fakültesi ve İstanbul Üniversitesi ile resmî bir bağı yoktur</b>; fakülte ya da üniversite adına hareket etmez.</p>
+      </div>
+      <div class="card">
+        <h3>Bilgilerin kaynağı ve sorumluluk</h3>
+        <ul class="ig-list">
+          <li>Hemdem'deki bilgiler, fakültenin yayımladığı ders programları, uygulama tabloları, haftalık amfi programı, grup listeleri ve sınav yönergelerinden otomatik olarak alınır.</li>
+          <li><b>Asıl programlarda ne yazıyorsa Hemdem'e o yansır.</b> Asıl programlardaki hatalar, eksikler ve çelişkiler Hemdem'de de görünebilir.</li>
+          <li>Programlar belirli aralıklarla kontrol edildiği için iki kontrol arasında yapılan değişiklikler Hemdem'de gecikmeli görünebilir.</li>
+          <li>Kaynakların biçiminin değişmesi gibi durumlarda bazı bilgiler eksik ya da hatalı aktarılabilir.</li>
+          <li>Not hesaplamaları yalnız tahmindir. Geçerli olan, fakültenin ilan ettiği nottur.</li>
+          <li><b>Ders, uygulama, sınav ve bütünleme tarih, saat ve yerlerini fakültenin asıl programlarından ve duyurularından teyit etmek kullanıcının sorumluluğundadır.</b> Hemdem'deki bir bilgiye dayanılarak oluşabilecek kayıplardan (ör. kaçırılan ders ya da sınav) Hemdem sorumlu tutulamaz.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Gizlilik</h3>
+        <ul class="ig-list">
+          <li>Hemdem herhangi bir kullanım verisi toplamaz ve sizi izlemez.</li>
+          <li>Öğrenci numaranız yalnız cihazınızda hatırlanır. Programınızı getirmek için sunucuya numaranızın kendisi değil, şifrelenmiş ve geri çevrilemeyen özeti gönderilir.</li>
+          <li>Girdiğiniz notlar, seçmeli ders seçiminiz ve görünüm tercihleriniz yalnız cihazınızda saklanır.</li>
+          <li>Harita görüntüleri OpenStreetMap'ten, hava durumu Open-Meteo'dan, yazı tipleri Google Fonts'tan yüklenir. Bu hizmetler, her web sitesinde olduğu gibi, cihazınızın IP adresini görebilir.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Erişim</h3>
+        <p>Hemdem'in tamamı ya da bir kısmı, önceden haber verilmeksizin belirli dönemlere ya da kullanıcılara kapatılabilir.</p>
+      </div>
+      <div class="card"><h3>Telif hakkı</h3><p>© 2026 · Tüm hakları mahfuzdur.</p></div>
+    </section>
+
+    <section class="ig" data-p="iletisim">
+      <div class="card"><h2>İletişim</h2>
+        <p>Bir hata fark ettiyseniz, öneriniz ya da sorunuz varsa bize aşağıdaki kanallardan ulaşabilirsiniz.</p>
+        <ul class="ig-list ig-contact">
+          <li><b>E-posta:</b> <a href="mailto:ahmadomarmukhtar24@gmail.com">ahmadomarmukhtar24@gmail.com</a></li>
+          <li><b>Telefon:</b> <a href="tel:+905518929758">0551 892 97 58</a></li>
+        </ul>
+        <p class="ig-note">Hata bildirirken dönem, grup, tarih, saat ve mümkünse ekran görüntüsü eklemeniz işimizi çok kolaylaştırır.</p>
+      </div>
+    </section>
+  </div>
+
   <footer class="contact" id="contact">
     <p>Program veya yazılım ile alakalı bir hatayı bildirmek veyahut yazılımla ilgili bir öneride bulunmak istiyorsanız aşağıdaki bağlantıları kullanabilirsiniz.</p>
     <p class="contact-l"><span>Email: <a href="mailto:ahmadomarmukhtar24@gmail.com">ahmadomarmukhtar24@gmail.com</a></span><span>Nu: <a href="tel:+905518929758">0551 892 97 58</a></span></p>
@@ -1630,6 +1810,12 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
   <button class="di sub" type="button" data-go="sayac/gorunum"><span class="ic" style="--c:#e2734a"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.9-.7-1.3-.7-2.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg></span><span class="dt"><b>Görünüm</b><small>Saat tasarımı, renk, fotoğraf</small></span></button>
   <button class="di sub" type="button" data-go="sayac/ses"><span class="ic" style="--c:#e2734a"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></span><span class="dt"><b>Arka plan sesi</b><small>Yağmur, dalga, ateş…</small></span></button>
   <button class="di sub" type="button" data-go="sayac/ayar"><span class="ic" style="--c:#e2734a"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></span><span class="dt"><b>Alarm ve ayarlar</b><small>Alarm, titreşim, ekran</small></span></button>
+  <p class="dsec">Hemdem hakkında</p>
+  <button class="di" type="button" data-go="hakkinda"><span class="ic" style="--c:#12936f"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span class="dt"><b>Hemdem nedir?</b><small>Ne işe yarar, nasıl çalışır</small></span></button>
+  <button class="di" type="button" data-go="kilavuz"><span class="ic" style="--c:#2f6fd0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg></span><span class="dt"><b>Kullanım kılavuzu</b><small>Her sekme adım adım</small></span></button>
+  <button class="di" type="button" data-go="sss"><span class="ic" style="--c:#d49a1f"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.8-2.5 2.2-2.5 4"/><path d="M12 17.5v.5"/></svg></span><span class="dt"><b>Kafanızda soru işareti mi var?</b><small>Sık sorulan sorular</small></span></button>
+  <button class="di" type="button" data-go="yasal"><span class="ic" style="--c:#8b5cc8"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="dt"><b>Yasal uyarı ve gizlilik</b><small>Resmî değildir · sorumluluk</small></span></button>
+  <button class="di" type="button" data-go="iletisim"><span class="ic" style="--c:#e2734a"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg></span><span class="dt"><b>İletişim</b><small>Hata, öneri, soru</small></span></button>
   <div class="dfoot"><a href="#contact" id="drawerContact"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg><span>Hata bildir · öneride bulun</span></a><small class="dcopy">© 2026 · Tüm hakları mahfuzdur.</small></div>
 </nav>
 
@@ -1705,7 +1891,7 @@ function inWords(m){ if(m<60) return `${m} dk`; const h=Math.floor(m/60), r=m%60
 const PDO_PAIR = {A:"AB",B:"AB",C:"CD",D:"CD",E:"EF",F:"EF",G:"GH",H:"GH"};
 function matches(cell, me){
   const c = String(cell).toLocaleUpperCase("tr").replace(/\s+/g,"");
-  if (c === "*" || /TÜM/.test(c) || /^TELAF/.test(c)) return true;
+  if (c === "*" || /TÜM/.test(c) || /TELAF/.test(c)) return true;   // "Telafi", "Ortak Telafi", "Tüm Gruplar Telafi"
   if (/^PDO:/.test(c)) return !!me.p && c.slice(4) === String(me.p).toLocaleUpperCase("tr");   // ör. 'UYGULAMA (PDÖ-G2 Grubu)'
   if (/^[A-H]$/.test(c)) return c === me.g;
   if (/^[A-H][12]$/.test(c)) return me.partial && !me.a ? c[0] === me.g : c === me.a;   // alt grubu listede olmayan: iki alt grubunki de
@@ -3874,6 +4060,15 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
 })();
 </script>
 <script>
+/* ============ İlk girişte bir kez görünen karşılama kartı ============ */
+(function(){
+  const w = document.getElementById("welcome"); if (!w) return;
+  let seen = null; try { seen = localStorage.getItem("hosgeldin"); } catch(e){}
+  if (!seen) w.hidden = false;
+  document.getElementById("welcomeOk").addEventListener("click", () => { w.hidden = true; try { localStorage.setItem("hosgeldin", "1"); } catch(e){} });
+})();
+</script>
+<script>
 /* ============ Menü ============ */
 (function(){
 "use strict";
@@ -3884,7 +4079,8 @@ const drawer = $("drawer"), scrim = $("drawerScrim"), menuBtn = $("menuBtn");
 const brandT = $("brandTitle"), brandS = $("brandSmall"), brandSec = $("brandSec"), T0 = [brandT.textContent, brandS.textContent];
 const guest = () => document.body.classList.contains("guest");
 function setRoute(r){
-  if (guest()) r = "program";   // giriş yapılmadan yalnız giriş sayfası
+  const INFO = ["hakkinda","kilavuz","sss","yasal","iletisim"];
+  if (guest() && !INFO.includes(r.split("/")[0])) r = "program";   // giriş yapılmadan: giriş sayfası ve Hemdem hakkında sayfaları
   const own = !guest() && brandS.dataset.prog || T0[1], full = r; r = r.split("/")[0];
   document.body.dataset.route = r; document.body.dataset.sub = full;
   document.querySelectorAll("[data-go]").forEach(b => b.dataset.go === full || (b.dataset.go === r && b.closest("#tabbar")) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
@@ -3894,9 +4090,10 @@ function setRoute(r){
   else if (r === "hava"){ brandSec.textContent = "Hava durumu"; document.title = "Hava durumu · Hemdem"; }
   else if (r === "sayac"){ brandSec.textContent = "StudyHemdem · " + (window.tmhTitle || "Odak sayacı"); document.title = window.tmhDocTitle || "Odak sayacı · StudyHemdem"; }
   else if (r === "harita"){ brandSec.textContent = "Yerleşke haritası"; document.title = "Yerleşke haritası · Hemdem"; }
+  else if (INFO.includes(r)){ const T = {hakkinda:"Hemdem nedir?", kilavuz:"Kullanım kılavuzu", sss:"Sık sorulan sorular", yasal:"Yasal uyarı ve gizlilik", iletisim:"İletişim"}[r]; brandSec.textContent = T; document.title = T + " · Hemdem"; scrollTo(0, 0); }
   else { brandSec.textContent = "Ders programı"; document.title = DOC_T; }
 }
-const routeFromHash = () => setRoute(location.hash === "#notlar" ? "notlar" : location.hash === "#hava" ? "hava" : location.hash === "#harita" ? "harita" : /^#sayac(\/(grafik|gorunum|ses|ayar))?$/.test(location.hash) ? location.hash.slice(1) : "program");
+const routeFromHash = () => setRoute(/^#(hakkinda|kilavuz|sss|yasal|iletisim)$/.test(location.hash) ? location.hash.slice(1) : location.hash === "#notlar" ? "notlar" : location.hash === "#hava" ? "hava" : location.hash === "#harita" ? "harita" : /^#sayac(\/(grafik|gorunum|ses|ayar))?$/.test(location.hash) ? location.hash.slice(1) : "program");
 window.addEventListener("hashchange", routeFromHash);
 // giriş / çıkış (body.guest) değişince görünen sayfa ve başlık yeniden belirlenir
 new MutationObserver(routeFromHash).observe(document.body, {attributes:true, attributeFilter:["class"]});
@@ -3924,7 +4121,7 @@ const onGo = e => {
   else { if (location.hash) history.pushState(null, "", location.pathname); setRoute("program"); }
   window.scrollTo(0, 0);
 };
-drawer.addEventListener("click", onGo); $("tabbar").addEventListener("click", onGo); $("tmhPill").addEventListener("click", () => onGo({target:$("tabbar").querySelector('[data-go="sayac"]')}));
+drawer.addEventListener("click", onGo); $("tabbar").addEventListener("click", onGo); $("infoView").addEventListener("click", onGo); $("tmhPill").addEventListener("click", () => onGo({target:$("tabbar").querySelector('[data-go="sayac"]')}));
 window.addEventListener("popstate", routeFromHash);
 })();
 </script>
