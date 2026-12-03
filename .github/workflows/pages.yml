@@ -1,10 +1,11 @@
 name: Siteyi yayınla (Cloudflare Pages · hemdem.pages.dev)
 
+# Kodda bir değişiklik main'e gönderilince ya da elle çalıştırılınca siteyi yayınlar.
+# (Saatlik veri güncellemesi siteyi kendi içinde yayınlar; bkz. guncelle.yml.)
 on:
   push:
     branches: [main]
   workflow_dispatch: {}
-  workflow_call: {}
 
 permissions:
   contents: read
@@ -16,8 +17,8 @@ concurrency:
 jobs:
   yayinla:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
-      # Site yalnız Cloudflare Pages'te yayınlanır: https://hemdem.pages.dev (proje adı.pages.dev).
       CF_PROJE: "hemdem"
       CLOUDFLARE_ACCOUNT_ID: e44c250634daabbeab5ae66fb5ea2322
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -25,48 +26,5 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: main
-
-      - name: Site dosyalarını hazırla
-        run: |
-          mkdir _site
-          cp index.html data.json desc.json manifest.json icon-180.png icon-512.png icon-maskable-512.png icon.svg .nojekyll _site/
-          for f in ogr.json d2.json d3.json d4.json d5.json kampus.json; do [ -f "$f" ] && cp "$f" _site/; done
-          [ -d img ] && cp -r img _site/ || true
-          [ -d sayac ] && cp -r sayac _site/ || true
-
-      # Yayınlanan sayfa küçültülür ve kod karıştırılır (okunması zorlaşır).
-      # Bir hata olursa sayfa olduğu gibi yayınlanır; site hiçbir zaman bozulmaz.
-      - name: Kodu küçült ve karıştır
-        run: |
-          npx --yes html-minifier-terser@7.2.0 --collapse-whitespace --conservative-collapse --remove-comments --minify-css true \
-            --minify-js '{"compress":{"passes":2},"mangle":{"toplevel":true},"format":{"comments":false}}' \
-            -o _site/index.min.html index.html \
-            && mv _site/index.min.html _site/index.html \
-            || echo "Küçültme başarısız; sayfa olduğu gibi yayınlanıyor."
-          npx --yes html-minifier-terser@7.2.0 --collapse-whitespace --conservative-collapse --remove-comments --minify-css true \
-            --minify-js '{"compress":{"passes":2},"mangle":{"toplevel":true},"format":{"comments":false}}' \
-            -o _site/sayac/index.min.html sayac/index.html \
-            && mv _site/sayac/index.min.html _site/sayac/index.html \
-            || echo "Sayaç küçültülemedi; olduğu gibi yayınlanıyor."
-
-      # İkinci katman: betiklerdeki adlar ve metinler şifrelenir (kod okunamaz hâle gelir).
-      # Bir hata olursa küçültülmüş sayfa yayınlanır; site hiçbir zaman bozulmaz.
-      - name: Betikleri karıştır
-        run: |
-          npm i --no-save --no-audit --no-fund --silent javascript-obfuscator@4.1.1 \
-            && node tools/obfuscate.js _site/index.html _site/index.obf.html \
-            && mv _site/index.obf.html _site/index.html \
-            || echo "Karıştırma başarısız; küçültülmüş sayfa yayınlanıyor."
-          node tools/obfuscate.js _site/sayac/index.html _site/sayac/index.obf.html \
-            && mv _site/sayac/index.obf.html _site/sayac/index.html \
-            || echo "Sayaç karıştırılamadı; küçültülmüş hâli yayınlanıyor."
-
-      # Site Cloudflare Pages'e yüklenir. Geçici bir hata olursa 30 sn sonra bir kez daha denenir;
-      # yine olmazsa iş "başarısız" biter (GitHub depo sahibine e-posta atar) ve sitede önceki hâli kalır.
-      - name: Cloudflare Pages'e yükle
-        run: |
-          for i in 1 2; do
-            npx --yes wrangler@3 pages deploy _site --project-name="$CF_PROJE" --branch=main --commit-dirty=true && exit 0
-            [ "$i" = 1 ] && { echo "Yükleme başarısız, 30 sn sonra yeniden deneniyor"; sleep 30; }
-          done
-          exit 1
+      - name: Siteyi hazırla ve Cloudflare'e yükle
+        run: tools/yayinla.sh

@@ -23,8 +23,10 @@ jobs:
   guncelle:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    outputs:
-      calis: ${{ steps.saat.outputs.calis }}
+    env:
+      CF_PROJE: "hemdem"
+      CLOUDFLARE_ACCOUNT_ID: e44c250634daabbeab5ae66fb5ea2322
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
       - name: Saat (İstanbul)
         id: saat
@@ -99,6 +101,13 @@ jobs:
             echo "push reddedildi, yeniden deneniyor ($i)"; sleep 5
           done
 
+      # Kaydedilen veriyle site aynı işin içinde yayınlanır (ayrı iş açılmaz; GitHub her işi dakikaya yuvarladığı için
+      # bu, dakika tasarrufu sağlar). Bazı dönemler güncellenemese bile kaydedilen veri yine yayınlanır.
+      - name: Siteyi yayınla (Cloudflare Pages)
+        id: yayin
+        if: steps.saat.outputs.calis == '1' && !cancelled()
+        run: tools/yayinla.sh
+
       - name: Sonuç
         if: steps.saat.outputs.calis == '1' && (steps.d1.outputs.code != '0' || steps.d1.outputs.opt != '0' || steps.multi.outputs.code != '0' || steps.watch.outputs.code != '0')
         run: |
@@ -108,14 +117,3 @@ jobs:
           [ "${{ steps.watch.outputs.code }}" = "3" ] && echo "HATA: Bazı sınav kuralları / kredi dosyaları açılamadı (bkz. 'Sınav kuralları ve krediler' adımı)."
           [ "${{ steps.watch.outputs.code }}" = "4" ] && echo "DİKKAT: Bazı sınav kuralları / kredi dosyaları değişti; Sınav·Not sayfasındaki kurallar gözden geçirilmeli (bkz. 'Sınav kuralları ve krediler' adımı)."
           exit 1
-
-  # Verinin kaydedildiği hâliyle siteyi Cloudflare Pages'te (hemdem.pages.dev) yayınla.
-  # (GITHUB_TOKEN ile yapılan push başka iş akışlarını tetiklemediği için burada açıkça çağrılır.)
-  # Bazı dönemler güncellenemese bile (iş "başarısız" görünür) kaydedilen veri yine yayınlanır.
-  yayinla:
-    needs: guncelle
-    if: ${{ !cancelled() && needs.guncelle.outputs.calis == '1' }}
-    uses: ./.github/workflows/pages.yml
-    secrets: inherit
-    permissions:
-      contents: read
