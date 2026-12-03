@@ -116,6 +116,7 @@ jobs:
     needs: guncelle
     if: ${{ !cancelled() && needs.guncelle.outputs.calis == '1' }}
     uses: ./.github/workflows/pages.yml
+    secrets: inherit
     permissions:
       contents: read
       pages: write
