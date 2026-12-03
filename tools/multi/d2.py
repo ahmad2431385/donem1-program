@@ -246,7 +246,7 @@ def build(src):
     an = anatomi_static()
     if an:
         anatomi_events(ev, an["program"], warn)
-    week, am = amfi_rows(src["amfi"], 2)
+    week, am = amfi_rows(src["amfi"], 2, warn=warn)
     data = {"v": 1, "donem": 2, "amfiWeek": week, "events": ev, "uyg": uy, "amfi": am,
             "groups": {"g": GROUPS}}
     stats = {"students": len(st), "events": len(ev), "uyg": len(uy), "amfi": len(am)}

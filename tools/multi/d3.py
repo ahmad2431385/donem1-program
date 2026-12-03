@@ -159,7 +159,7 @@ def build(src):
         elif T.startswith("ÖĞRETİM ÜYESİ UYGULAMA") or T.startswith("UYGULAMA (PATOLOJİ"):
             x["t"] = "UYGULAMA · " + ("Öğretim üyesi uygulaması" if T.startswith("ÖĞRETİM") else "Patoloji / Mikrobiyoloji")
     uy = ogretim_uyesi(src["ogruye_A"]) + ogretim_uyesi(src["ogruye_B"]) + mikpat(src["mikpat_prog"])
-    week, am = amfi_rows(src["amfi"], 3, group_re=r"(?!)")
+    week, am = amfi_rows(src["amfi"], 3, group_re=r"(?!)", warn=warn)
     am = amfi_groups(am)
     tm = lambda x: int(x[:2]) * 60 + int(x[3:]) if x else None  # noqa: E731
     for u in uy:

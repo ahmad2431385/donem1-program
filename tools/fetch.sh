@@ -19,9 +19,19 @@ drive 1FcXgJIn7L9oFJKFCGLrSeefXHocrToAe "$D/ders.xlsx"
 drive 1fdYXS38zxnWCoWYsFDca3bPHa0PXzKJV "$D/uyg.xlsx"
 drive 1oT06DD-PRquePt2iPr-DhSwjMWX5hb_l "$D/ogrenci.xlsx"
 
-get "https://docs.google.com/spreadsheets/d/1uCfBw8_mRI47Am2SrijTiOYP71jl1ZWatu26sXrJLJw/export?format=csv" "$D/amfi.csv"
-if head -c 200 "$D/amfi.csv" | grep -qi "<html"; then echo "HATA: amfi.csv yerine HTML geldi"; exit 1; fi
-echo "indirildi: $D/amfi.csv"
+# Haftalık amfi programı: bütün sayfaları (ana amfiler, Dahili Bilimler derslikleri, Simülasyon Merkezi …).
+# Bir sayfası eksik okunursa o salonlar "kaldırıldı" görünürdü; bu yüzden indirilemezse güncelleme yapılmaz.
+rm -f "$D/amfi.json"
+python3 - "$D/amfi.json" <<'PY' || { echo "HATA: amfi programı indirilemedi"; exit 1; }
+import json, os, sys
+sys.path.insert(0, "tools")
+from multi.common import gsheet_download
+sheets = gsheet_download("1uCfBw8_mRI47Am2SrijTiOYP71jl1ZWatu26sXrJLJw")
+if not sheets or not any(len(g) > 20 for g in sheets.values()):
+    sys.exit("amfi programı boş geldi")
+json.dump(sheets, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False)
+print(f"indirildi: {sys.argv[1]} ({len(sheets)} sayfa: {', '.join(sheets)})")
+PY
 
 # İsteğe bağlı: Yaşamın Moleküler Temelleri PDÖ grupları. İndirilemezse önceki gruplar korunur.
 if get "https://drive.google.com/uc?export=download&id=1i7xq3uRfMV_bgHqYH7MH3KKuIxLug3ki" "$D/pdo.xlsx" && is_xlsx "$D/pdo.xlsx"; then

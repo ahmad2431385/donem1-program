@@ -37,7 +37,7 @@ def tr_title(s):
         if lw in ("ve", "ile"):
             out.append(lw)
             continue
-        out.append(w[0] + low(w[1:]))
+        out.append(up(w) if re.fullmatch(r"[IVX]+", up(w)) else w[0] + low(w[1:]))   # Roma rakamı: "ROOM IV" -> "Room IV"
     t = " ".join(out)
     return re.sub(r"\b(Iıı|Iii)\b", "III", re.sub(r"\bIı\b|\bIi\b", "II", t))
 
@@ -296,48 +296,107 @@ def ders_rows(rows, group_tag=None):
     return events
 
 
-def amfi_rows(rows, donem, group_re=r"\b([A-H])\s*-?\s*GRUBU"):
-    """Haftalık amfi programının ilk tablosundan bu dönemin (Türkçe) satırları."""
-    out, day, hdr, seen = [], None, None, set()
-    pat = re.compile(rf"D[ÖO]NEM\s*-?\s*{donem}(?!\d)")
+_AMFI_DAY = re.compile(r"\d{1,2}\s+[A-Za-zÇĞİÖŞÜçğıöşü]+\s+\d{4}")
+_WD = ["PAZARTESİ", "SALI", "ÇARŞAMBA", "PERŞEMBE", "CUMA", "CUMARTESİ", "PAZAR"]
+
+
+def _amfi_blocks(rows):
+    """Bir amfi sayfasındaki gün blokları: [(tarih, tarih hücresi, [(başlık satırı, saat satırı) …])].
+    Aynı ya da daha eski bir tarih gelince durur: sayfanın altında kalmış eski hafta kopyaları okunmaz."""
+    blocks, seen, hdr = [], set(), None
     for r in rows:
         c0 = cell(r, 0)
         if not c0:
             continue
-        if re.match(r"\d{1,2}\s+[A-Za-zÇĞİÖŞÜçğıöşü]+\s+\d{4}", c0):
+        if _AMFI_DAY.match(c0):
             d = parse_date(c0)
+            if not d:
+                continue
             if d in seen or (seen and d < max(seen)):
                 break
             seen.add(d)
-            day = d
+            blocks.append((d, c0, []))
             continue
         if up(c0) == "SAAT":
             hdr = r
             continue
-        if not day or not hdr:
-            continue
-        s, e = time_range(c0)
-        for i in range(1, len(r)):
-            cu = up(cell(r, i))
-            if not pat.search(cu) or ("İNGİLİZCE" in cu and "TÜRKÇE" not in cu):
-                continue
-            mg = re.search(group_re, cu)
-            out.append({"d": day.isoformat(), "s": s, "e": e, "r": cell(hdr, i), "t": cell(r, i),
-                        "g": [mg.group(1)] if mg else None})
+        if blocks and hdr:
+            blocks[-1][2].append((hdr, r))
+    return blocks
+
+
+def _same_week_day(d, c0):
+    """İkinci sayfalardaki gün başlığı bu haftanın mı? Yazılan yıl tutmalı; tutmuyorsa yazılan gün adı tutmalı
+    (ör. 'Sayfa4'teki eski '15 Aralık 2025 / Pazartesi' bloğu 2026'nın 15 Aralık'ı sanılmasın)."""
+    y = re.search(r"\b(\d{4})\b", c0)
+    if y and int(y.group(1)) == d.year:
+        return True
+    U = up(c0)
+    names = [i for i, w in enumerate(_WD) if re.search(rf"(?<![A-ZÇĞİÖŞÜ]){w}(?![A-ZÇĞİÖŞÜ])", U)]
+    return bool(names) and names[-1] == d.weekday()
+
+
+def _place(blocks):
+    """Sayfanın salonları simülasyon merkezinin odalarıysa ('SimMan 3G Klinik Eğitim Odası', 'Simüle Hasta Odası')
+    salon adının önüne binası yazılır: 'Çok Amaçlı Salon 1' tek başına yeri anlatmıyor."""
+    heads = {up(c) for _, _, rows in blocks for hdr, _ in rows for c in hdr if c}
+    return "Simülasyon Merkezi – " if any(re.search(r"SİMMAN|SİMÜLE\s*HASTA", h) for h in heads) else ""
+
+
+def amfi_rows(src, donem, group_re=r"\b([A-H])\s*-?\s*GRUBU", warn=None):
+    """Haftalık amfi programından bu dönemin (Türkçe) satırları.
+    src: {sayfa adı: ızgara} (bütün sayfalar) ya da tek ızgara. Haftayı ilk sayfa belirler; diğer sayfalardan
+    (Dahili Bilimler derslikleri, Simülasyon Merkezi …) yalnız bu haftanın günleri alınır, eski haftalar atlanır."""
+    sheets = list(src.items()) if isinstance(src, dict) else [("", src)]
+    main = _amfi_blocks(sheets[0][1]) if sheets else []
+    days = [b[0] for b in main]
+    use = [(b, _place(main)) for b in main]
+    if days:
+        lo, hi = min(days) - dt.timedelta(days=2), max(days) + dt.timedelta(days=2)
+        for name, rows in sheets[1:]:
+            blocks = _amfi_blocks(rows)
+            place = _place(blocks)
+            for b in blocks:
+                if lo <= b[0] <= hi and _same_week_day(b[0], b[1]):
+                    use.append((b, place))
+                elif warn is not None and any(re.search(rf"(?:D|(?<![A-ZÇĞİÖŞÜ]))[ÖO]NEM\s*-?\s*{donem}(?!\d)", up(c))
+                                              for _, r in b[2] for c in r[1:] if c):
+                    warn.append(f"amfi: '{name}' sayfasındaki '{b[1]}' günü bu haftanın değil; okunmadı")
+    # 'DÖNEM 4', yazım hatasıyla 'ÖNEM 4'; bazen metnin ortasında ('İÇ HASTALIKLARI DÖNEM 4 -UYGULAMA')
+    pat = re.compile(rf"(?:D|(?<![A-ZÇĞİÖŞÜ]))[ÖO]NEM\s*-?\s*{donem}(?!\d)")
+    out = []
+    for (day, _, rows), place in use:
+        for hdr, r in rows:
+            s, e = time_range(cell(r, 0))
+            for i in range(1, len(r)):
+                cu = up(cell(r, i))
+                if not pat.search(cu) or ("İNGİLİZCE" in cu and "TÜRKÇE" not in cu):
+                    continue
+                if re.search(r"(?<![A-ZÇĞİÖŞÜ])İ\s*-?\s*\d\s*GRUBU", cu):
+                    continue   # İngilizce programın grubu ('DÖNEM 1 - İ 1 GRUBU', 'İ -3 GRUBU', 'i 2 GRUBU')
+                mg = re.search(group_re, cu)
+                room = cell(hdr, i)
+                out.append({"d": day.isoformat(), "s": s, "e": e, "r": place + room if room else room, "t": cell(r, i),
+                            "g": [mg.group(1)] if mg else None})
     week = ""
-    if seen:
-        a, b = min(seen), max(seen)
+    if days:
+        a, b = min(days), max(days)
         week = (f"{a.day}–{b.day} {MONTHS_TR[b.month-1]} {b.year}" if a.month == b.month
                 else f"{a.day} {MONTHS_TR[a.month-1]} – {b.day} {MONTHS_TR[b.month-1]} {b.year}")
-    # aynı hücre ardışık saatlerde tekrarlanır: tek kayıtta birleştir
+    # aynı hücre ardışık saatlerde tekrarlanır: tek kayıtta birleştir (kaynakta aynı saat satırı iki kez yazılmış
+    # olabilir, ör. 4 Aralık '08.30 - 09.10' iki satır: örtüşen satır da aynı kayda katılır)
+    mins = lambda t: int(t[:2]) * 60 + int(t[3:])  # noqa: E731
     merged = []
     for x in out:
-        p = next((m for m in reversed(merged) if m["d"] == x["d"] and m["r"] == x["r"] and m["t"] == x["t"] and m["e"] and x["s"]
-                  and 0 <= (int(x["s"][:2]) * 60 + int(x["s"][3:])) - (int(m["e"][:2]) * 60 + int(m["e"][3:])) <= 20), None)
+        p = next((m for m in reversed(merged) if m["d"] == x["d"] and m["r"] == x["r"] and m["t"] == x["t"] and m["s"] and m["e"]
+                  and x["s"] and mins(m["s"]) <= mins(x["s"]) and mins(x["s"]) - mins(m["e"]) <= 20), None)
         if p:
-            p["e"] = x["e"]
+            if x["e"] and mins(x["e"]) > mins(p["e"]):
+                p["e"] = x["e"]
         else:
             merged.append(dict(x))
+    # sayfalar arka arkaya okunur; gün ve saat sırasına konur (aynı saatte ilk sayfanın sütun sırası korunur)
+    merged.sort(key=lambda x: (x["d"], x["s"] or "99:99"))
     return week, merged
 
 

@@ -3,7 +3,7 @@ import argparse, csv, datetime as dt, hashlib, io, json, os, re, sys
 import openpyxl
 
 AP = argparse.ArgumentParser(description="Dönem 1 kişisel program verisini üretir")
-AP.add_argument("--data", default="/home/claude/data", help="ders.xlsx, uyg.xlsx, ogrenci.xlsx, amfi.csv (+ isteğe bağlı pdo.xlsx, secmeli.csv)")
+AP.add_argument("--data", default="/home/claude/data", help="ders.xlsx, uyg.xlsx, ogrenci.xlsx, amfi.json (yoksa amfi.csv) (+ isteğe bağlı pdo.xlsx, secmeli.csv)")
 AP.add_argument("--prev", default=None, help="önceki data.json (değişiklik karşılaştırması için)")
 AP.add_argument("--out", default="/home/claude/build/data.json")
 ARGS = AP.parse_args()
@@ -75,6 +75,8 @@ def tr_title(s):
         lw=low(w)
         if lw in ("ve","ile"):
             out.append(lw); continue
+        if re.fullmatch(r"[IVX]+", up(w)):   # Roma rakamı: "ROOM IV" -> "Room IV"
+            out.append(up(w)); continue
         f=w[0]; rest=low(w[1:])
         out.append(f+rest)
     return " ".join(out).replace("Iıı","III").replace("Iii","III").replace("Ii ","II ")
@@ -261,49 +263,30 @@ def uygulama():
 
 # ---------------- Haftalık amfi programı (Dönem 1 Türkçe satırları) ----------------
 def amfi():
-    text = open(f"{DATA}/amfi.csv", encoding="utf-8-sig").read()
-    if text.startswith("## Sheet name:"):
-        text = text.split("\n", 1)[1]
-    rows = list(csv.reader(io.StringIO(text)))
-    out, day, hdr, seen_days = [], None, None, set()
-    for r in rows:
-        if not r or not r[0]:
-            continue
-        cell0 = clean(r[0])
-        md = re.match(r"(\d{1,2})\s+([A-Za-zÇĞİÖŞÜçğıöşü]+)\s+(\d{4})", cell0)
-        if md:
-            d = parse_date(cell0)
-            # only the first block per date is the real weekly table; later copies are stale templates
-            # the first block of consecutive days is the real weekly table; later copies are stale templates
-            if d in seen_days or (seen_days and d < max(seen_days)):
-                break
-            seen_days.add(d)
-            day = d
-            continue
-        if cell0.upper() == "SAAT":
-            hdr = r
-            continue
-        if not day or not hdr:
-            continue
-        s, e = time_range(cell0)
-        for i, c in enumerate(r[1:], 1):
-            cu = clean(c).upper()
-            if not re.search(r"D[ÖO]NEM\s*-?\s*1(?!\d)", cu):
-                continue
-            if "İNGİLİZCE" in cu and "TÜRKÇE" not in cu:
-                continue
-            room = clean(hdr[i]) if i < len(hdr) else ""
-            room = tr_title(room)
-            grp = None
-            mg = re.search(r"\b([A-H])\s*-?\s*GRUBU", cu)
-            if mg:
-                grp = mg.group(1)
-            out.append({"d": day.isoformat(), "s": s, "e": e, "r": room, "t": clean(c), "g": grp})
-    if seen_days:
-        a, b = min(seen_days), max(seen_days)
-        week = f"{a.day}–{b.day} {MONTHS_TR[b.month-1]} {b.year}" if a.month == b.month else f"{a.day} {MONTHS_TR[a.month-1]} – {b.day} {MONTHS_TR[b.month-1]} {b.year}"
+    """Haftalık amfi programı: bütün sayfaları (amfi.json: ana amfiler, Dahili Bilimler derslikleri, Simülasyon Merkezi …;
+    yoksa yalnız ilk sayfa, amfi.csv). Okuyucu Dönem 2–5 ile ortaktır (tools/multi/common.py)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from multi.common import amfi_rows
+    f = f"{DATA}/amfi.json"
+    if os.path.exists(f):
+        src = json.load(open(f, encoding="utf-8"))
     else:
-        week = ""
+        text = open(f"{DATA}/amfi.csv", encoding="utf-8-sig").read()
+        if text.startswith("## Sheet name:"):
+            text = text.split("\n", 1)[1]
+        src = list(csv.reader(io.StringIO(text)))
+    week, rows = amfi_rows(src, 1, warn=WARN)
+    out = []
+    for a in rows:
+        room = a["r"]
+        x = {"d": a["d"], "s": a["s"], "e": a["e"], "r": tr_title(room) if room == up(room) else room, "t": a["t"],
+             "g": a["g"][0] if a["g"] else None}
+        # PDÖ telafi alt grubu ('DÖNEM 1 - A 1 PDÖ UYGULAMA' = uygulama tablosundaki 'Telafi a1 Grubu'): bütün Türkçe
+        # programın ders salonu sanılmasın diye alt grubuyla işaretlenir; salonu yalnız o PDÖ oturumuna yazılır
+        m = re.search(r"(?<![A-ZÇĞİÖŞÜ])([A-H])\s*-?\s*([1-9])\s*-?\s*PD[ÖO]", up(a["t"]))
+        if m and not x["g"]:
+            x["sub"] = [low(m.group(1)) + m.group(2)]
+        out.append(x)
     return week, out
 
 
@@ -415,6 +398,9 @@ def sig_sets(data, today):
         if a["d"] < today:
             continue
         k = ("amfi", a["d"], a["s"], a["t"][:60])
+        if k in out:   # aynı satır birden çok salonda (ör. Simülasyon Merkezi Salon 1 ve 2): salonlar birlikte karşılaştırılır
+            out[k]["y"] = ", ".join(sorted(set(out[k]["y"].split(", ")) | {a["r"]}))
+            continue
         out[k] = {"txt": a["t"], "g": a["g"] or "*", "e": a["e"], "y": a["r"]}
     return out, am_days
 

@@ -190,8 +190,12 @@ def amfi_tags(a, day_events, letters, donem):
     grup yazmıyorsa: aynı saatte adı aynı bölümü/sınavı anan dersi olan grup(lar) · hiçbiri: ['-'] (kimseye salon olarak gösterilmez)"""
     T = up(a["t"])
     m = re.search(r"(?<![A-ZÇĞİÖŞÜ])([A-H])\s*-?\s*(\d)?(?:\s*-\s*(\d))?\s*GRUBU", T)
+    if not m and re.search(r"(?<![A-ZÇĞİÖŞÜ])GRUBU", T):
+        # alt grup bölümden sonra yazılmış: 'DÖNEM 5 GRUBU - İÇ HASTALIKLARI- D - 1- NEFROLOJİ', 'ENFEKSİYON HAST. D -2 UYGULAMA'
+        m = re.search(r"GRUBU.*?(?<![A-ZÇĞİÖŞÜ])([A-H])\s*-?\s*([1-9])(?!\d)()", T)
     if m:
         L, n1, n2 = m.groups()
+        n2 = n2 or None
         if L not in letters:
             return ["-"]
         if not n1:
@@ -225,7 +229,7 @@ def build_common(donem, src, students):
         if not m or (donem == 4 and "GRUBU" not in up(name)):
             continue
         ev += weekly(grid, m.group(1), donem, warn, name)
-    week, am = amfi_rows(src["amfi"], donem)
+    week, am = amfi_rows(src["amfi"], donem, warn=warn)
     letters = {g for e in ev for g in e["g"] if len(g) == 1}
     by_day = {}
     for e in ev:

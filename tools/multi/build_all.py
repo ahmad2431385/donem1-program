@@ -130,7 +130,7 @@ def main():
                     grids[k] = None
                     continue
                 grids[k] = first(v) if spec[0] == "sheet" else v  # E-Tablo: ilk sayfa; Excel/Word: hepsi
-            grids["amfi"] = first(src.get(0, "amfi", AMFI))
+            grids["amfi"] = src.get(0, "amfi", AMFI)   # haftalık amfi programı: bütün sayfaları (ilk sayfa haftayı belirler)
             data, st, stats, need, warn = mod.build(grids)
             if donem in (2, 3):  # seçmeli ders amfi listesi Dönem 1–3 için ortak; her dersin dönem kontenjanı ayrı
                 data["secmeli"] = [x for x in (d1.get("secmeli") or []) if x.get(f"d{donem}")]

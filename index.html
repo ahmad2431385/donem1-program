@@ -2148,13 +2148,76 @@ function otherExam(t, n){
   const m = String(t || "").toLocaleUpperCase("tr").match(/D[ÖO]NEM\s*-?\s*(\d)\s*-?\s*S[İI]NAV/);
   return !!m && +m[1] !== (n || (me && me.d) || 1);
 }
-function roomFor(date, s, e, strict){
+// Sınavlar tek kuraldan okunur: ana ekrandaki "Yaklaşan sınav" kartı, Program'daki "Yaklaşan sınavlar" kutusu ve Sınav·Not.
+// Başka dönemin sınavı ("DÖNEM 2 SINAV") öğrencinin sınavı değildir; başlıkta saat yazıyorsa sınavın saati odur
+// ("GÖZ HASTALIKLARI SÖZLÜ SINAV 13:00" satırı tabloda 08:00'den başlasa da).
+function isSinav(t, n){ const U = String(t || "").toLocaleUpperCase("tr"); return /SINAV|SÖZLÜ/.test(U) && !/^SERBEST/.test(U) && !otherExam(U, n); }
+function sinavSaati(t){ const m = [...String(t || "").matchAll(/(\d{1,2})[.:](\d{2})/g)].pop(); return m ? `${m[1].padStart(2, "0")}:${m[2]}` : null; }
+const sinavAdi = t => String(t || "").replace(/\s*\(?\s*(SAAT:?\s*)?\d{1,2}[.:]\d{2}\s*\)?\s*$/i, "").trim() || String(t || "");
+function yaklasanSinavlar(data, test, n){
+  const now = istNow().date, seen = new Map(), ex = [];
+  const pool = data.events.filter(e => test(e.g)).concat((data.uyg || []).filter(u => /sınav/i.test(u.n) && test(u.g)).map(u => ({d:u.d, s:u.s, e:u.e, t:u.n, y:u.y, dl:u.dl})));
+  for (const e of pool){
+    if (e.d < now || !isSinav(e.t, n)) continue;
+    const ts = sinavSaati(e.t), t0 = sinavAdi(e.t);
+    const t = /^SINAV$/i.test(t0) && e.dl ? `${t0} · ${e.dl}` : t0;   // programda yalnız "SINAV" yazıyor: hangi dilimin olduğu
+    const k = e.d + "|" + t.toLocaleUpperCase("tr").replace(/SINAV(LARI|I)?/, "SINAV");
+    const same = seen.get(k);
+    if (same){
+      if (!ts && e.s && e.s < same.s) same.s = e.s;
+      if (!ts && e.e && same.e && e.e > same.e) same.e = e.e;
+      if (e.e && e.e > same.re) same.re = e.e;
+      if (!same.y && e.y) same.y = e.y;
+      continue;
+    }
+    const c = {d:e.d, s:ts || e.s, e:ts ? null : e.e, t, y:e.y, rs:e.s, re:e.e};
+    seen.set(k, c); ex.push(c);
+  }
+  ex.sort((a, b) => a.d.localeCompare(b.d) || String(a.s || "").localeCompare(String(b.s || "")));
+  // "SINAV HAFTASI" her gün ayrı satır yazılır: art arda günler tek kayıt (11–15 Oca)
+  const out = [];
+  for (const e of ex){
+    const p = /HAFTASI/i.test(e.t) && out.find(x => x.t === e.t && (Date.parse(e.d) - Date.parse(x.d2 || x.d)) / 864e5 <= 3);
+    if (p){ p.d2 = e.d; p.s = p.e = null; continue; }   // haftanın hangi günü olduğu henüz yazılmamış
+    out.push(e);
+  }
+  return out;
+}
+const sinavGunu = (e, withDay) => e.d2 ? `${fmtDate(e.d, false)} – ${fmtDate(e.d2, false)}` : fmtDate(e.d, withDay);
+const amKey = t => String(t || "").toLocaleUpperCase("tr").replace(/[^A-ZÇĞİÖŞÜ0-9]/g, "");
+const amW = t => new Set((String(t || "").toLocaleUpperCase("tr").match(/[A-ZÇĞİÖŞÜ]{4,}/g) || [])
+  .filter(w => !/^(DÖNEM|TÜRKÇE|DİLİMİ|GRUBU|UYGULAMA|UYGULAMASI|DERSİ|SAAT|TIBBİ)$/.test(w)).map(w => w.slice(0, 5)));
+// aynı oturumun salonları: "Simülasyon Merkezi – Çok Amaçlı Salon 1 · Çok Amaçlı Salon 2 (salonlar)"
+function roomsText(rooms){
+  rooms = [...new Set(rooms.filter(Boolean))];
+  if (rooms.length < 2) return rooms[0] || null;
+  const pre = rooms.every(r => r.startsWith(rooms[0].split(" – ")[0] + " – ")) ? rooms[0].split(" – ")[0] + " – " : "";
+  return pre + rooms.map(r => r.slice(pre.length)).join(" · ") + " (salonlar)";
+}
+// amfi satırının metninde saat aralığı yazıyorsa ("ÜROLOJİ … -10.20-11.40") ders o aralıkla da örtüşmeli: saat sütunu
+// (10.10–10.50 satırı) bazen yazılan saatten önce başlar
+function amOk(a, s, e){
+  const m = String(a.t).match(/(\d{1,2})[.:](\d{2})\s*-\s*(\d{1,2})[.:](\d{2})/), r = m && [+m[1] * 60 + +m[2], +m[3] * 60 + +m[4]];
+  return !r || r[1] <= r[0] || overlap(toMin(s), toMin(e), r[0], r[1]);
+}
+function roomFor(date, s, e, strict, title){
   // strict: yalnız öğrencinin grubuna/alt grubuna açıkça yazılmış amfi satırı (uygulamalar için)
-  const ok = (AM[date]||[]).filter(a => !a.g && !a.sub && (a.lg ? hit(a.lg) : !strict) && overlap(toMin(s),toMin(e),toMin(a.s),toMin(a.e)));
+  // PDÖ satırı yalnız PDÖ oturumunun salonudur; ders/sınav için kullanılmaz (ve tersi)
+  const P = /PD[ÖO]/i;
+  const ok = (AM[date]||[]).filter(a => !a.g && !a.sub && (a.lg ? hit(a.lg) : !strict) && overlap(toMin(s),toMin(e),toMin(a.s),toMin(a.e)) && amOk(a, s, e)
+    && (title == null || P.test(a.t) === P.test(title)));
+  return pickRoom(ok, title);
+}
+function pickRoom(ok, title){
   if (!ok.length) return null;
+  // aynı saatte birden çok satır varsa (ör. ders ve bir toplantı) adı dersin adıyla en çok örtüşen satır seçilir
+  let best = ok[0];
+  if (title && ok.length > 1){
+    const W = amW(title); let top = 0;
+    for (const a of ok){ let c = 0; for (const w of amW(a.t)) if (W.has(w)) c++; if (c > top){ top = c; best = a; } }
+  }
   // aynı ders/sınav birden çok salonda yapılıyorsa hepsi (öğrencinin salonu ayrıca ilan edilir)
-  const rooms = [...new Set(ok.filter(a => a.t === ok[0].t).map(a => a.r).filter(Boolean))];
-  return rooms.length > 1 ? `${rooms.join(" · ")} (salonlar)` : ok[0].r;
+  return roomsText(ok.filter(a => amKey(a.t) === amKey(best.t)).map(a => a.r));
 }
 function niceYer(y){
   if (!y) return "";
@@ -2219,7 +2282,7 @@ function buildDay(date){
     }
     const item = {kind:k, s:ev.s, e:ev.e, title:ev.t, raw:ev.t, hoca:ev.h, ad:ev.ad, dilim:ev.dl, src:"Ders programı"};
     if (k === "amfi" || k === "exam" || k === "pdo" || (k === "uyg" && me.d > 1 && !ev.y)){
-      const r = roomFor(date, ev.s, ev.e, k === "uyg");
+      const r = roomFor(date, ev.s, ev.e, k === "uyg", ev.t);
       item.where = r ? r : niceYer(ev.y);
       item.whereSrc = r ? "Haftalık amfi programı" : null;
     } else if (k === "sec" && SLOTS.includes(ev.s) && anySec){
@@ -2258,19 +2321,30 @@ function buildDay(date){
       raw:u.n, hoca:u.hoca, dilim:u.dl, where: isPdo && !u.pdoSub ? "PDÖ salonu – amfi programına bak" : (u.y || "Yeri fakülte sitesinde duyurulur"),
       note, grp:u.g, src: u.pdoSub ? "PDÖ grup listesi" : "Uygulama tablosu"});
   }
+  // uygulamanın amfi programındaki salonları: aynı oturum birden çok salonda olabilir (Simülasyon Merkezi Salon 1 ve 2)
+  const amRooms = new Map();
+  const setRoom = (o, r) => { const L = amRooms.get(o) || []; L.push(r); amRooms.set(o, L); o.where = roomsText(L); o.whereSrc = "Haftalık amfi programı"; };
   for (const a of (AM[date]||[])){
+    const m = a.t.match(/(\d{1,2})[.:](\d{2})\s*-\s*(\d{1,2})[.:](\d{2})/);
+    const s = m ? `${m[1].padStart(2,"0")}:${m[2]}` : a.s, e = m ? `${m[3].padStart(2,"0")}:${m[4]}` : a.e;
+    // Dönem 1 PDÖ telafi alt grubu ("A 1 PDÖ UYGULAMA" = uygulama tablosundaki "Telafi a1 Grubu"): yalnız o oturumun salonu
+    if (a.sub && me.d === 1){
+      for (const o of out) if (o.kind === "pdo" && o.src === "Uygulama tablosu" && overlap(toMin(o.s),toMin(o.e),toMin(s),toMin(e))
+        && a.sub.some(t => new RegExp(`(^|[^a-z0-9])${t}([^a-z0-9]|$)`, "i").test(String(o.grp || "")))) setRoom(o, a.r);
+      continue;
+    }
     const forMe = a.g && (Array.isArray(a.g) ? hit(a.g) : a.g === me.g);
     // bütün Türkçe grubuna yazılmış uygulama satırı (ör. "TÜRKÇE GRUBU - ŞİMDİ BURADA UYGULAMA"): yeni ders eklemez,
     // yalnız uygulama tablosundaki aynı uygulamanın yerini (amfisini) verir
     if (!forMe && (a.g || !/T[ÜU]RK[ÇC]E\s*(TIP\s*)?GRUBU/i.test(a.t))) continue;
-    const m = a.t.match(/(\d{1,2})[.:](\d{2})\s*-\s*(\d{1,2})[.:](\d{2})/);
-    const s = m ? `${m[1].padStart(2,"0")}:${m[2]}` : a.s, e = m ? `${m[3].padStart(2,"0")}:${m[4]}` : a.e;
     const U = a.t.toLocaleUpperCase("tr");
     const name = /ŞİMDİ/.test(U) ? "Şimdi ve Burada uygulaması" : /ÖĞRENME/.test(U) ? "Öğrenme uygulaması" : /BESLENME/.test(U) ? "Beslenme uygulaması" : a.t;
-    const dup = out.find(o => (o.kind==="uyg"||o.kind==="pdo") && overlap(toMin(o.s),toMin(o.e),toMin(s),toMin(e)) && similar(o.title, name));
-    if (!forMe){ if (dup && (!dup.where || /amfi programına bak/i.test(dup.where))){ dup.where = a.r; dup.whereSrc = "Haftalık amfi programı"; } continue; }
-    if (dup){ dup.where = a.r; dup.whereSrc = "Haftalık amfi programı"; continue; }
-    out.push({kind:"uyg", s, e, title:name, raw:name, where:a.r, whereSrc:"Haftalık amfi programı", src:"Haftalık amfi programı", note:"Uygulama tablosunda yok, amfi programında var"});
+    const dup = out.find(o => (o.kind==="uyg"||o.kind==="pdo") && overlap(toMin(o.s),toMin(o.e),toMin(s),toMin(e))
+      && (similar(o.title, name) || o.src === "Haftalık amfi programı" && amKey(o.raw) === amKey(name)));
+    if (!forMe){ if (dup && (!dup.where || /amfi programına bak/i.test(dup.where) || amRooms.has(dup))) setRoom(dup, a.r); continue; }
+    if (dup){ setRoom(dup, a.r); continue; }
+    const it = {kind:"uyg", s, e, title:name, raw:name, src:"Haftalık amfi programı", note:"Uygulama tablosunda yok, amfi programında var"};
+    out.push(it); setRoom(it, a.r);
   }
   if (date >= TERM_START && date <= TERM_END){
     const wd = (wday(date)+6)%7;
@@ -2440,19 +2514,8 @@ function hmDilim(today, items){
   }
   return best ? hmTitle(best[1]) : "";
 }
-function hmSinav(){
-  const now = istNow().date, seen = new Set(), ex = [];
-  const pool = D.events.filter(e => !e.g || hit(e.g)).concat((D.uyg || []).filter(u => /sınav/i.test(u.n) && hit(u.g)).map(u => ({d:u.d, s:u.s, t:u.n})));
-  for (const e of pool){
-    if (e.d < now) continue;
-    const U = String(e.t || "").toLocaleUpperCase("tr");
-    if (!/SINAV/.test(U) || /^SERBEST/.test(U)) continue;
-    const k = e.d + U.replace(/SINAV(LARI|I)?/, "SINAV"); if (seen.has(k)) continue; seen.add(k);
-    ex.push(e);
-  }
-  ex.sort((a, b) => a.d.localeCompare(b.d) || String(a.s || "").localeCompare(String(b.s || "")));
-  return ex[0] || null;
-}
+// ana ekrandaki kart: Program'daki "Yaklaşan sınavlar" kutusunun ilk satırı (aynı liste)
+function hmSinav(){ return yaklasanSinavlar(D, g => !g || hit(g), me.d)[0] || null; }
 let HMITEMS = [];
 function renderHome(){ try { _renderHome(); } catch(e){ console.error("ana ekran", e); } }
 function _renderHome(){
@@ -2508,7 +2571,7 @@ function _renderHome(){
   let exH;
   if (ex){
     const dn = Math.round((Date.parse(ex.d + "T12:00:00Z") - Date.parse(n.date + "T12:00:00Z")) / 864e5);
-    exH = `<span class="hm-big">${dn === 0 ? "Bugün" : dn + "<small>gün</small>"}</span><p><b>${esc(hmTitle(ex.t))}</b><br>${esc(fmtDate(ex.d, false))}${ex.s ? " · " + esc(ex.s) : ""}</p>`;
+    exH = `<span class="hm-big">${dn === 0 ? "Bugün" : dn + "<small>gün</small>"}</span><p><b>${esc(hmTitle(ex.t))}</b><br>${esc(sinavGunu(ex, false))}${ex.s ? " · " + esc(ex.s) : ""}</p>`;
   } else exH = `<span class="hm-big">–</span><p>Programında yaklaşan sınav görünmüyor.</p>`;
   let wxH = `<span class="hm-big">–</span><p>Hava durumu yükleniyor…</p>`;
   try {
@@ -2809,9 +2872,10 @@ function groupsOf(data){
   return [...s].sort();
 }
 const inGrp = (g, L) => g == null || (Array.isArray(g) ? g.includes("*") || (!!L && g.some(t => tagL(t) === L)) : (L ? matches(g, {g:L, a:null}) : /^\*$|TÜM/.test(String(g).toLocaleUpperCase("tr"))));
-function roomIn(data, L, date, s, e){
-  const r = (data.amfi || []).find(a => a.d === date && !a.g && !a.sub && (!a.lg || (!!L && a.lg.some(t => tagL(t) === L))) && overlap(toMin(s),toMin(e),toMin(a.s),toMin(a.e)));
-  return r ? r.r : null;
+function roomIn(data, L, date, s, e, title){
+  const P = /PD[ÖO]/i;
+  return pickRoom((data.amfi || []).filter(a => a.d === date && !a.g && !a.sub && (!a.lg || (!!L && a.lg.some(t => tagL(t) === L))) && overlap(toMin(s),toMin(e),toMin(a.s),toMin(a.e)) && amOk(a, s, e)
+    && (title == null || P.test(a.t) === P.test(title))), title);
 }
 async function renderExams(){
   if (!D) return;
@@ -2828,23 +2892,12 @@ async function renderExams(){
     }
     L = store.get("exGrp_" + n) || "";
   }
-  const now = istNow().date, seen = new Map(), ex = [];
+  const now = istNow().date;
   const test = own ? (g => !g || !me || hit(g)) : (g => inGrp(g, L));
-  const pool = data.events.filter(e => test(e.g)).concat((data.uyg||[]).filter(u => /sınav/i.test(u.n) && test(u.g)).map(u => ({d:u.d, s:u.s, e:u.e, t:u.n, y:u.y})));
-  for (const e of pool){
-    if (e.d < now) continue;
-    const u = e.t.toLocaleUpperCase("tr");
-    if (!/SINAV/.test(u) || /^SERBEST/.test(u) || otherExam(e.t, n)) continue;
-    const k = e.d+e.t.replace(/SINAV(LARI|I)?/,"SINAV");
-    const same = seen.get(k);
-    if (same){ if (e.s && e.s < same.s) same.s = e.s; if (e.e && e.e > same.e) same.e = e.e; if (!same.y && e.y) same.y = e.y; continue; }
-    const c = {...e}; seen.set(k, c); ex.push(c);
-  }
-  ex.sort((a,b)=> a.d.localeCompare(b.d) || String(a.s).localeCompare(String(b.s)));
-  const top = ex.slice(0,4);
-  const when = e => e.s ? `${esc(e.s)}${e.e? "–"+esc(e.e):""}` : "Saat henüz duyurulmadı";
+  const top = yaklasanSinavlar(data, test, n).slice(0,4);
+  const when = e => e.d2 ? "Kesin gün henüz programda yok" : e.s ? `${esc(e.s)}${e.e? "–"+esc(e.e):""}` : "Saat henüz duyurulmadı";
   const where = e => {
-    const r = own ? roomFor(e.d, e.s, e.e) : roomIn(data, L, e.d, e.s, e.e); if (r) return esc(r);
+    const r = own ? roomFor(e.d, e.rs, e.re, false, e.t) : roomIn(data, L, e.d, e.rs, e.re, e.t); if (r) return esc(r);
     const y = niceYer(e.y);
     return esc(!y || y === "Amfi programına bak" ? "Sınav yeri amfi programına daha işlenmemiş" : y);
   };
@@ -2866,7 +2919,7 @@ async function renderExams(){
     $("examHint").textContent = `Sıradaki: ${n.t.toLocaleLowerCase("tr").replace(/(^|\s)\S/g, m => m.toLocaleUpperCase("tr"))} · ${dn===0? "bugün" : dn+" gün kaldı"}`; }
   $("examList").innerHTML = top.map(e => {
     const days = daysTo(e.d);
-    return `<div class="ex"><div class="ei"><b>${esc(e.t)}</b><span>${fmtDate(e.d)} · ${when(e)}</span><span>${where(e)}</span></div><span class="d">${days===0?"bugün":days+" gün"}</span></div>`;
+    return `<div class="ex"><div class="ei"><b>${esc(e.t)}</b><span>${esc(sinavGunu(e, true))} · ${when(e)}</span><span>${where(e)}</span></div><span class="d">${days===0?"bugün":days+" gün"}</span></div>`;
   }).join("");
 }
 window.addEventListener("nt-donem", e => { exN = +e.detail || 0; renderExams(); });
@@ -3293,13 +3346,12 @@ window.PROG = {
     if (_snv && _snv.D === D && _snv.me === me) return _snv.r;
     const L = (me.tags || []).find(t => /^[A-H]$/.test(t)) || "";
     const ana = g => Array.isArray(g) && !!L && g.some(t => String(t).replace(/^(\d|mp):/, "").charAt(0) === L);
-    const saat = t => { const m = [...String(t).matchAll(/(\d{1,2})[.:](\d{2})/g)].pop(); return m ? `${m[1].padStart(2, "0")}:${m[2]}` : null; };
     const ex = [], seen = new Set(), dl = {};
     for (const e of D.events){
       const U = String(e.t || "").toLocaleUpperCase("tr"), own = !e.g || hit(e.g);
-      if (/SINAV|SÖZLÜ/.test(U) && !/^SERBEST/.test(U) && !otherExam(U, me.d)){
+      if (isSinav(U, me.d)){
         if (!own && !ana(e.g)) continue;
-        const s = saat(e.t) || e.s, k = e.d + "|" + U.replace(/\s*\(?\s*(SAAT:?\s*)?\d{1,2}[.:]\d{2}.*$/, "") + "|" + own;
+        const s = sinavSaati(e.t) || e.s, k = e.d + "|" + U.replace(/\s*\(?\s*(SAAT:?\s*)?\d{1,2}[.:]\d{2}.*$/, "") + "|" + own;
         if (seen.has(k)) continue; seen.add(k);
         ex.push({d:e.d, s, t:U, dl:e.dl || "", own});
       } else if (own && e.dl && !/TATİL|BAYRAM/.test(U)){
