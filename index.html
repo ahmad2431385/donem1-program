@@ -379,6 +379,7 @@ header.top{width:100%;max-width:648px;margin-left:auto;margin-right:auto;box-siz
 .blogo{width:40px;height:40px;border-radius:11px;flex:none;box-shadow:0 3px 10px rgba(6,70,54,.22)}
 .brand small.bsec{font-size:13.5px;text-transform:none;letter-spacing:0;color:var(--accent);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:999px){.brand,.brand > div{min-width:0}}
+body.guest .brand small.bsec{display:none}   /* giriş ekranında sekme adı yazmaz */
 @media (max-width:360px){.blogo{width:34px;height:34px;border-radius:9px}}
 .menubtn{position:relative;width:46px;height:46px;border-radius:13px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--ink);flex:none}
 .menubtn:hover{border-color:var(--accent)}
