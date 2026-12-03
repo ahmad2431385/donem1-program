@@ -3732,7 +3732,7 @@ ensure();
 })();
 </script>
 <script>
-/* Odak sayacı (Studydoro) bu sayfanın "Sayaç" sekmesinde açılır. Aynı adreste çalıştığı için kayıtlar ve ayarlar ortaktır.
+/* Odak sayacı (StudyHemdem) bu sayfanın "Sayaç" sekmesinde açılır. Aynı adreste çalıştığı için kayıtlar ve ayarlar ortaktır.
    Sayaç ilk kez açıldığında (ya da çalışan bir sayaç varsa sayfa açılırken) yüklenir; başka sekmeye geçince arka planda çalışmayı sürdürür. */
 (() => {
 const $ = id => document.getElementById(id);
@@ -3796,7 +3796,7 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
 /* ============ Menü ============ */
 (function(){
 "use strict";
-// eski sayaç bağlantıları (#sayac, #sayac/grafik …) Studydoro'nun aynı sayfasına gider
+// eski sayaç bağlantıları (#sayac, #sayac/grafik …) StudyHemdem'in aynı sayfasına gider
 const DOC_T = document.title;
 const $ = id => document.getElementById(id);
 const drawer = $("drawer"), scrim = $("drawerScrim"), menuBtn = $("menuBtn");
@@ -3809,7 +3809,7 @@ function setRoute(r){
   document.querySelectorAll("[data-go]").forEach(b => b.dataset.go === full || (b.dataset.go === r && b.closest("#tabbar")) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   if (r === "notlar"){ brandT.textContent = "Sınavlar ve notlar"; brandS.textContent = own; document.title = "Sınavlar ve notlar · Hemdem"; }
   else if (r === "hava"){ brandT.textContent = "Hava durumu"; brandS.textContent = "Türkiye · il ve ilçe"; document.title = "Hava durumu · Hemdem"; }
-  else if (r === "sayac"){ brandT.textContent = window.tmhTitle || "Odak sayacı"; brandS.textContent = "Studydoro"; document.title = window.tmhDocTitle || "Odak sayacı · Studydoro"; }
+  else if (r === "sayac"){ brandT.textContent = window.tmhTitle || "Odak sayacı"; brandS.textContent = "StudyHemdem"; document.title = window.tmhDocTitle || "Odak sayacı · StudyHemdem"; }
   else if (r === "harita"){ brandT.textContent = "Yerleşke haritası"; brandS.textContent = "İstanbul Tıp · Çapa"; document.title = "Yerleşke haritası · Hemdem"; }
   else { brandT.textContent = T0[0]; brandS.textContent = own; document.title = DOC_T; }
 }

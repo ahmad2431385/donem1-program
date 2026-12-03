@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="copyright" content="© 2026 Ahmad Omar Mukhtar. Tüm hakları saklıdır.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Studydoro · Odak sayacı</title>
+<title>StudyHemdem · Odak sayacı</title>
 <script>
 /* Sayaç, programın "Sayaç" sekmesinde açılır (programın sayac/ klasörü). Bu sayfa doğrudan açılırsa programa yönlendirilir. */
 (function(){ if (/[?&]gomulu=1/.test(location.search)) document.documentElement.classList.add("gomulu");
@@ -12,7 +12,7 @@
 </script>
 <meta name="theme-color" content="#0b6b55">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Studydoro">
+<meta name="apple-mobile-web-app-title" content="StudyHemdem">
 <link rel="manifest" href="../manifest.json">
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" href="../icon-180.png">
@@ -972,7 +972,7 @@ body.bgp-open{overflow:hidden}
 
   <header class="top">
     <div class="brand">
-      <small id="brandSmall">Studydoro</small>
+      <small id="brandSmall">StudyHemdem</small>
       <h1 id="brandTitle">Odak sayacı</h1>
     </div>
     <button class="menubtn" id="menuBtn" type="button" aria-label="Menüyü aç" aria-haspopup="true" aria-expanded="false" aria-controls="drawer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
@@ -2672,7 +2672,7 @@ drawer.addEventListener("click", e => {
 });
 $("tmPill").addEventListener("click", () => { location.hash = "#sayac"; });
 
-const progTitle = "Studydoro";
+const progTitle = "StudyHemdem";
 let curRoute = null;
 function route(){
   const h = location.hash;
@@ -2681,7 +2681,7 @@ function route(){
   const changed = r !== curRoute; curRoute = r;
   document.body.dataset.route = r;
   if (r !== "sayac" && document.body.classList.contains("tm-full")) setFull(false);
-  $("brandSmall").textContent = "Studydoro";
+  $("brandSmall").textContent = "StudyHemdem";
   const RT = {sayac:"Odak sayacı", grafik:"Çalışma grafiği", gorunum:"Görünüm", ses:"Arka plan sesi", ayar:"Alarm ve ayarlar"};
   $("brandTitle").textContent = RT[r] || "Hemdem";
   titleBase = RT[r] || progTitle;
