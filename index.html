@@ -1091,7 +1091,7 @@ body[data-route="ana"] #homeView{display:flex}
 #homeView #onayVerildi:not([open]) > summary small{font-size:12px;font-weight:400}
 #homeView #onayVerildi:not([open]) > summary small::before{content:"· "}
 #homeView #onayVerildi:not([open]) .onay-tik{width:16px;height:16px;font-size:9.5px}
-#homeView #onayVerildi:not([open]) > summary::after{content:"metni gör";margin-left:2px;font:600 12px var(--body);color:var(--accent);white-space:nowrap}
+#homeView #onayVerildi:not([open]) > summary::after{content:"";width:16px;height:16px;flex:none;margin-left:auto;background:var(--muted);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center/contain no-repeat}
 
 .hm-hello{padding:2px 2px 0}
 .hm-hello h2{font-size:24px;line-height:1.15;letter-spacing:-.015em}
@@ -1853,7 +1853,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
 
     <section class="ig" data-p="kilavuz">
       <div class="card"><h2>Kullanım kılavuzu</h2><p class="muted">Her bölümün ne işe yaradığı ve nasıl kullanıldığı. Başlığa dokunarak açabilirsiniz.</p></div>
-      <details class="card ig-acc" open><summary>Başlarken: giriş, onay ve sekmeler</summary><div>
+      <details class="card ig-acc"><summary>Başlarken: giriş, onay ve sekmeler</summary><div>
         <p><b>Giriş:</b> Giriş ekranına 10 haneli öğrenci numaranızı yazıp “Giriş yap”a dokunun. Numaranız birden fazla dönemin listesindeyse hangi dönemi görmek istediğiniz sorulur. Numaranız cihazınızda hatırlanır; bir dahaki açışınızda doğrudan ana ekran açılır.</p>
         <p><b>Yasal uyarı onayı:</b> İlk girişte ana ekranda yasal uyarı kartı çıkar. Önce <a href="#yasal">Yasal uyarı ve gizlilik</a> sayfasını açıp okuyun; ardından kutucuğu işaretleyip “Onaylıyorum”a dokunun. Onay verene kadar programınız ve diğer bölümler açılmaz. Onaydan sonra kart, onay tarihinizi gösteren küçük bir satıra dönüşür.</p>
         <p><b>Sekmeler:</b> Alttaki (bilgisayarda üstteki) çubukta <b>Ana ekran · Program · Sınav·Not · Hava · Daha fazla</b> sekmeleri vardır. <b>Daha fazla</b>'ya dokunduğunuzda menü açılır; Harita, Sayaç ve Hemdem hakkındaki sayfalar (bu kılavuz, Sık sorulan sorular, Yasal uyarı, İletişim) oradadır.</p>
@@ -4458,7 +4458,7 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
     sinif(!ne);
     $("onayYeni").hidden = !!ne; $("onayVerildi").hidden = !ne;
     if (ne){
-      $("onayTarih").textContent = tarih(ne);
+      $("onayTarih").textContent = tarih(ne).split(",")[0];
       const m = $("onayVerildi").querySelector(".onay-metin");
       if (!m.childElementCount){ m.innerHTML = $("onayYeni").querySelector(".onay-metin").innerHTML; }
       if (!m.querySelector(".onay-kayit")){ const p = document.createElement("p"); p.className = "onay-kayit"; m.appendChild(p); }
