@@ -401,47 +401,49 @@ header.top{width:100%;max-width:648px;margin-left:auto;margin-right:auto;box-siz
 body.guest[data-route="program"] .brand small.bsec{display:none}
 body.guest #infoLine{display:none !important}   /* giriş ekranında güncelleme çubuğu yok */   /* giriş ekranında sekme adı yazmaz */
 @media (max-width:360px){.blogo{width:34px;height:34px;border-radius:9px}}
-.menubtn{position:relative;width:46px;height:46px;border-radius:13px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--ink);flex:none}
-.menubtn:hover{border-color:var(--accent)}
-.menubtn[data-live="1"]::after{content:"";position:absolute;top:7px;right:7px;width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--surface)}
 .drawer-scrim{position:fixed;inset:0;background:rgba(5,15,12,.5);z-index:60;opacity:0;transition:opacity .2s}
 .drawer-scrim.show{opacity:1}
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(330px,88vw);background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow);z-index:61;transform:translateX(104%);visibility:hidden;transition:transform .25s ease,visibility .25s;display:flex;flex-direction:column;gap:3px;overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(360px,90vw);background:var(--bg);border-left:1px solid var(--line);box-shadow:var(--shadow);z-index:61;transform:translateX(104%);visibility:hidden;transition:transform .25s ease,visibility .25s;display:flex;flex-direction:column;overflow:hidden}
 .drawer.open{transform:none;visibility:visible}
-.drawer .dh{display:flex;align-items:center;gap:12px;padding:4px 2px 14px;margin:0 -14px 4px;padding-inline:16px;border-bottom:1px solid var(--line)}
-.drawer .dlogo{width:42px;height:42px;border-radius:11px;flex:none;box-shadow:0 3px 10px rgba(6,70,54,.25)}
+.drawer .dh{display:flex;align-items:center;gap:12px;padding:max(14px,env(safe-area-inset-top)) 16px 14px;background:var(--surface);border-bottom:1px solid var(--line);flex:none}
+.drawer .dlogo{width:40px;height:40px;border-radius:11px;flex:none;box-shadow:0 2px 8px rgba(6,70,54,.22)}
 .drawer .dname{flex:1;min-width:0}
 .drawer .dname b{display:block;font-family:var(--display);font-size:18px;line-height:1.15}
 .drawer .dname small{display:block;font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drawer .dh .x{flex:none}
-.drawer .dsec{margin:10px 6px 2px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.drawer .di{position:relative;display:flex;align-items:center;gap:12px;padding:10px 10px;border-radius:14px;border:1px solid transparent;color:var(--ink);background:none;text-align:left;width:100%;text-decoration:none;transition:background .15s}
-.drawer .di:hover{background:var(--bg)}
-.drawer .di:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.drawer .di .ic{width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
-.drawer .di .dt{flex:1;min-width:0}
-.drawer .di b{display:block;font-size:15px;line-height:1.25}
-.drawer .di small{display:block;color:var(--muted);font-size:12px;font-weight:500;line-height:1.35}
-.drawer .di .dch{flex:none;color:var(--muted);opacity:.7}
-.drawer .di[aria-current="page"]{background:var(--accent-soft)}
-.drawer .di-grp{position:relative}
-.drawer .di.di-has{padding-right:58px}
-.drawer .di-tog{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--muted);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.drawer .di-tog svg{transition:transform .2s ease}
-.drawer .di-tog[aria-expanded="true"] svg{transform:rotate(180deg)}
-.drawer .di-tog:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.drawer .di-alt{display:flex;flex-direction:column}
-.drawer .di-alt[hidden]{display:none}
-.drawer .di[aria-current="page"]::before{content:"";position:absolute;left:-4px;top:12px;bottom:12px;width:4px;border-radius:4px;background:var(--accent)}
-.drawer .di[aria-current="page"] .dch{color:var(--accent);opacity:1}
-.drawer .dfoot{margin-top:auto;padding:12px 6px 0;border-top:1px solid var(--line);display:grid;gap:6px}
-.drawer .dfoot a{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--accent);text-decoration:none}
-.drawer .dfoot small{font-size:11.5px;color:var(--muted)}
-.drawer .dfoot .dcopy{font-size:11px;line-height:1.45}
-.drawer .di.sub{margin-left:26px;width:calc(100% - 26px);padding:7px 10px;gap:10px}
-.drawer .di.sub .ic{width:30px;height:30px;border-radius:9px}
-.drawer .di.sub b{font-size:14px}
-.drawer .di.sub small{font-size:11.5px}
+.drawer .dbody{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:6px 14px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.drawer .dbody > *{flex:none}
+.drawer .dsec{margin:16px 4px 8px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.drawer .ic{display:grid;place-items:center;flex:none;color:#fff;background:var(--c)}
+.drawer .dgroup{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.drawer .dr{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:9px 14px;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent;transition:background .15s}
+.drawer .dgroup .dr + .dr::before{content:"";position:absolute;top:0;left:56px;right:0;height:1px;background:var(--line)}
+.drawer .dr .ic{width:30px;height:30px;border-radius:9px}
+.drawer .dr b{flex:1;min-width:0;font-size:15px;font-weight:600}
+.drawer .dr .dch{flex:none;color:var(--muted);opacity:.6}
+.drawer .dr:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.drawer .dr[aria-current="page"]{background:var(--accent-soft)}
+.drawer .dr[aria-current="page"] b,.drawer .dr[aria-current="page"] .dch{color:var(--accent);opacity:1}
+.drawer .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drawer .dt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:11px 12px 10px;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .15s,background .15s}
+.drawer .dt .ic{width:32px;height:32px;border-radius:10px;margin-bottom:6px}
+.drawer .dt b{font-size:14.5px;font-weight:600;line-height:1.2}
+.drawer .dt small{font-size:12px;color:var(--muted);line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drawer .dt:hover{border-color:color-mix(in srgb,var(--c) 55%,var(--line))}
+.drawer .dt[aria-current="page"]{border-color:var(--accent);background:var(--accent-soft)}
+.drawer .dt[aria-current="page"] b{color:var(--accent)}
+.drawer .dt:focus-visible,.drawer .dr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.drawer .dtog{margin-top:10px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.drawer .dtog .dchv{transition:transform .2s ease}
+.drawer .dtog[aria-expanded="true"]{border-radius:16px 16px 0 0;border-bottom-color:transparent}
+.drawer .dtog[aria-expanded="true"] .dchv{transform:rotate(180deg)}
+.drawer .dalt{border-top-left-radius:0;border-top-right-radius:0;border-top:0}
+.drawer .dalt[hidden]{display:none}
+.drawer .dalt .dr::before{content:"";position:absolute;top:0;left:56px;right:0;height:1px;background:var(--line)}
+.drawer .dfoot{margin-top:auto;padding:22px 4px 0;display:grid;justify-items:center;gap:8px;text-align:center}
+.drawer .dfoot a{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:13.5px;font-weight:600;color:var(--accent);text-decoration:none}
+.drawer .dfoot a:hover{border-color:var(--accent)}
+.drawer .dfoot .dcopy{font-size:11.5px;color:var(--muted)}
 @media (prefers-reduced-motion: reduce){.drawer,.drawer-scrim{transition:none}}
 
 /* ---------- route switching ---------- */
@@ -637,7 +639,7 @@ body.tm-full #tmCard .tm-hint{font-size:clamp(13px,2.2vmin,20px)}
 .tm-round{width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .tm-round:hover{border-color:var(--ph)}
 .tm-round[hidden]{display:grid !important;visibility:hidden}
-.tm-main,.tm-round,.tm-seg button,.tm-st .stp button,.tm-presets button,.tm-chips button,.menubtn,.drawer .di,.tm-pill,.tm-nav button,.tm-skin,.tm-opt,.tm-sw-c,.tm-col{-webkit-tap-highlight-color:transparent}
+.tm-main,.tm-round,.tm-seg button,.tm-st .stp button,.tm-presets button,.tm-chips button,.drawer .dr,.drawer .dt,.tm-pill,.tm-nav button,.tm-skin,.tm-opt,.tm-sw-c,.tm-col{-webkit-tap-highlight-color:transparent}
 @media (max-width:370px){.tm-ctl{gap:10px}.tm-main{min-width:0;height:54px;padding:0 20px;font-size:16px}.tm-round{width:44px;height:44px}.tm-card{padding:14px 10px 16px}}
 .tm-hint{font-size:13.5px;color:var(--muted);text-align:center;min-height:1.4em;margin:0}
 .tm-stopal{margin-top:-4px}
@@ -976,9 +978,6 @@ body.bgp-open{overflow:hidden}
 .tm-sub .bar{grid-column:1 / -1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
 .tm-sub .bar i{display:block;height:100%;border-radius:3px;background:var(--pdo)}
 .tm-empty{color:var(--muted);font-size:13.5px;margin:6px 0 0}
-.drawer .di.sub{margin-left:20px;width:calc(100% - 20px);padding:9px 12px;border-left:2px solid var(--line);border-radius:0 13px 13px 0}
-.drawer .di.sub .ic{font-size:19px;width:30px}
-.drawer .di.sub b{font-size:14.5px}
 .tm-statlink{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;font-size:14px;-webkit-tap-highlight-color:transparent}
 .tm-statlink:hover{border-color:var(--accent)}
 .tm-statlink .go{color:var(--accent);font-weight:600;white-space:nowrap}
@@ -1067,7 +1066,10 @@ body.onaysiz #hmBody{display:none !important}
 .onay details > .onay-metin{margin-top:12px}
 .onay .onay-tik{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--accent);color:#fff;font-weight:700;font-size:14px}
 @media (prefers-color-scheme:dark){.onay .onay-tik{color:#06231b}}
-.onay:has(#onayVerildi:not([hidden])){padding-top:12px;padding-bottom:12px}
+.onay:has(#onayVerildi:not([hidden])){padding:11px 14px;border-color:var(--line)}
+.onay #onayVerildi > summary b{font-size:14px;font-weight:600}
+.onay #onayVerildi > summary small{font-size:12px}
+.onay #onayVerildi .onay-tik{width:22px;height:22px;font-size:12px}
 /* ============ Ana ekran ============ */
 #homeView{display:none;flex-direction:column;gap:12px}
 body[data-route="ana"] #homeView{display:flex}
@@ -1076,33 +1078,36 @@ body[data-route="ana"] #homeView{display:flex}
 #homeView #hmWho:empty{display:none}
 .tabbar button{white-space:nowrap}
 #homeView #who .acct{border-radius:16px}
-.hm-hello h2{font-size:25px;line-height:1.15;letter-spacing:-.015em}
+.hm-hello{padding:2px 2px 0}
+.hm-hello h2{font-size:24px;line-height:1.15;letter-spacing:-.015em}
 .hm-hello p{margin:3px 0 0;color:var(--muted);font-size:14px}
-.hm-card{background:var(--surface);border:1px solid var(--line);border-radius:18px}
+.hm-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(10,30,25,.04)}
 .hm-lab{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 .hm-now{--c:var(--accent);padding:16px 16px 14px 20px;position:relative;overflow:hidden;border-color:color-mix(in srgb,var(--c) 40%,var(--line))}
-.hm-now::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--c)}
+.hm-now::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--c)}
 .hm-now > .hm-lab{color:var(--c)}
 .hm-pulse{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent);animation:hmP 2s ease-in-out infinite}
 @keyframes hmP{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--c) 8%,transparent)}}
 @media (prefers-reduced-motion:reduce){.hm-pulse{animation:none}}
-.hm-now h3{font-size:21px;line-height:1.22;margin:8px 0 4px;letter-spacing:-.01em}
+.hm-now h3{font-size:20px;line-height:1.25;margin:8px 0 6px;letter-spacing:-.01em}
 .hm-meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:13.5px}
 .hm-meta b{color:var(--ink);font-weight:600}
-.hm-meta .t{font-family:var(--mono);font-weight:600;color:var(--ink)}
+.hm-meta .t{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 .hm-meta .yer{display:inline-flex;align-items:center;gap:4px}.hm-meta .yer svg{color:var(--c)}
 .hm-prog{display:flex;align-items:center;gap:10px;margin:12px 0 2px}
 .hm-bar{flex:1;height:6px;border-radius:99px;background:color-mix(in srgb,var(--c) 16%,transparent);overflow:hidden}
 .hm-bar i{display:block;height:100%;border-radius:99px;background:var(--c)}
-.hm-prog span{font-size:12.5px;color:var(--muted);font-family:var(--mono);white-space:nowrap}
+.hm-prog span{font-size:12.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .hm-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .hm-btn{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;padding:9px 13px;border-radius:12px;font:600 13.5px/1.2 var(--body);border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .hm-btn:hover{border-color:var(--accent)}
 .hm-btn svg{color:var(--accent)}
+.hm-btn.pri{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.hm-btn.pri:hover{border-color:var(--accent)}
 .hm-next{display:flex;gap:12px;align-items:flex-start;width:100%;margin-top:14px;padding:12px 0 0;border:0;border-top:1px dashed var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .hm-next .in{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
 .hm-next b{font-size:15px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.hm-next .when{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--amfi);white-space:nowrap;text-align:right}
+.hm-next .when{font-size:13.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;padding:3px 9px;border-radius:9px;background:var(--bg)}
 .hm-next .when small{display:block;font-family:var(--body);font-weight:500;color:var(--muted);font-size:11.5px}
 .hm-chg{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:16px;background:var(--chg-bg);border:1px solid var(--chg-line);color:var(--chg-ink);font:inherit;text-align:left;cursor:pointer}
 .hm-chg .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--chg-ink) 12%,transparent);flex:none}
@@ -1125,8 +1130,8 @@ body[data-route="ana"] #homeView{display:flex}
 .hm-it{display:grid;grid-template-columns:48px 4px 1fr;gap:12px;align-items:stretch;width:100%;padding:9px 2px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left}
 button.hm-it{cursor:pointer}
 .hm-it:first-of-type{border-top:0}
-.hm-it .tm{font-family:var(--mono);font-size:13px;font-weight:600;line-height:1.3}
-.hm-it .tm small{display:block;color:var(--muted);font-weight:500;font-size:11.5px}
+.hm-it .tm{font-size:13.5px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
+.hm-it .tm small{display:block;color:var(--muted);font-weight:500;font-size:12px}
 .hm-it .ln{border-radius:99px;background:var(--c)}
 .hm-it .tx{min-width:0}
 .hm-it .tx b{display:block;font-size:14px;font-weight:600;line-height:1.35}
@@ -1977,30 +1982,34 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
 
 <div class="drawer-scrim" id="drawerScrim" hidden></div>
 <nav class="drawer" id="drawer" aria-label="Ana menü" inert>
-  <div class="dh"><img class="dlogo" src="icon.svg" width="42" height="42" alt=""><span class="dname"><b>Hemdem</b><small id="drawerSub">İstanbul Tıp Fakültesi</small></span><button class="x" id="drawerClose" type="button" aria-label="Menüyü kapat"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
-  <p class="dsec">Hemdem hakkında</p>
-  <button class="di" type="button" data-go="hakkinda"><span class="ic" style="--c:#12936f"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><span class="dt"><b>Hemdem nedir?</b><small>Ne işe yarar, nasıl çalışır</small></span></button>
-  <button class="di" type="button" data-go="kilavuz"><span class="ic" style="--c:#2f6fd0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg></span><span class="dt"><b>Kullanım kılavuzu</b><small>Her sekme adım adım</small></span></button>
-  <button class="di" type="button" data-go="sss"><span class="ic" style="--c:#d49a1f"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.8-2.5 2.2-2.5 4"/><path d="M12 17.5v.5"/></svg></span><span class="dt"><b>Kafanızda soru işareti mi var?</b><small>Sık sorulan sorular</small></span></button>
-  <button class="di" type="button" data-go="yasal"><span class="ic" style="--c:#8b5cc8"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="dt"><b>Yasal uyarı ve gizlilik</b><small>Resmî değildir · sorumluluk</small></span></button>
-  <button class="di" type="button" data-go="iletisim"><span class="ic" style="--c:#e2734a"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg></span><span class="dt"><b>İletişim</b><small>Hata, öneri, soru</small></span></button>
-  <p class="dsec">Bölümler</p>
-  <button class="di" type="button" data-go="ana"><span class="ic" style="--c:#0f7f86"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 10.5 8.5-7 8.5 7V19a1.5 1.5 0 0 1-1.5 1.5h-4.5v-6h-5v6H5A1.5 1.5 0 0 1 3.5 19z"/></svg></span><span class="dt"><b>Ana ekran</b><small>Şu an, bugün ve yaklaşanlar</small></span><svg class="dch" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <button class="di" type="button" data-go="program"><span class="ic" style="--c:#12936f"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="dt"><b>Ders programım</b><small>Günlük ve haftalık program</small></span><svg class="dch" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <button class="di" type="button" data-go="notlar"><span class="ic" style="--c:#2f6fd0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-3"/></svg></span><span class="dt"><b>Sınavlar ve notlar</b><small>Yaklaşan sınavlar, not hesaplama, AGNO</small></span><svg class="dch" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <button class="di" type="button" data-go="hava"><span class="ic" style="--c:#d49a1f"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 2.5v1M2.5 8h1M4.1 4.1l.7.7M11.9 4.1l-.7.7"/><path d="M9.5 19.5h7.5a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6 1.3A3 3 0 0 0 9.5 19.5z"/></svg></span><span class="dt"><b>Hava durumu</b><small>Türkiye, il ve ilçe: saatlik, haftalık, 14 günlük</small></span><svg class="dch" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <button class="di" type="button" data-go="harita"><span class="ic" style="--c:#8b5cc8"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z"/><path d="M9 4v14M15 6v14"/></svg></span><span class="dt"><b>Yerleşke haritası</b><small>Çapa: binalar, amfiler ve salonlar (3B)</small></span><svg class="dch" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <div class="di-grp">
-  <button class="di di-has" type="button" data-go="sayac"><span class="ic" style="--c:#e2734a"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.3 1.6M9.5 3.5h5"/></svg></span><span class="dt"><b>Odak sayacı</b><small id="drawerTimerHint">Pomodoro ve geri sayım</small></span></button>
-  <button class="di-tog" type="button" id="sayacTog" aria-expanded="false" aria-controls="sayacAlt" aria-label="Sayacın alt bölümlerini göster"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="dh"><img class="dlogo" src="icon.svg" width="40" height="40" alt=""><span class="dname"><b>Hemdem</b><small id="drawerSub">İstanbul Tıp Fakültesi</small></span><button class="x" id="drawerClose" type="button" aria-label="Menüyü kapat"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <div class="dbody">
+  <p class="dsec">Hemdem</p>
+  <div class="dgroup">
+    <button class="dr" type="button" data-go="hakkinda" style="--c:#12936f"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><b>Hemdem nedir?</b><svg class="dch" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="dr" type="button" data-go="kilavuz" style="--c:#2f6fd0"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg></span><b>Kullanım kılavuzu</b><svg class="dch" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="dr" type="button" data-go="sss" style="--c:#d49a1f"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.8-2.5 2.2-2.5 4"/><path d="M12 17.5v.5"/></svg></span><b>Sık sorulan sorular</b><svg class="dch" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="dr" type="button" data-go="yasal" style="--c:#8b5cc8"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><b>Yasal uyarı ve gizlilik</b><svg class="dch" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="dr" type="button" data-go="iletisim" style="--c:#e2734a"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg></span><b>İletişim</b><svg class="dch" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
-  <div class="di-alt" id="sayacAlt" hidden>
-    <button class="di sub" type="button" data-go="sayac/grafik"><span class="ic" style="--c:#e2734a"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-3"/></svg></span><span class="dt"><b>Çalışma grafiği</b><small>Hafta, ay ve konulara göre</small></span></button>
-    <button class="di sub" type="button" data-go="sayac/gorunum"><span class="ic" style="--c:#e2734a"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.9-.7-1.3-.7-2.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg></span><span class="dt"><b>Görünüm</b><small>Saat tasarımı, renk, fotoğraf</small></span></button>
-    <button class="di sub" type="button" data-go="sayac/ses"><span class="ic" style="--c:#e2734a"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></span><span class="dt"><b>Arka plan sesi</b><small>Yağmur, dalga, ateş…</small></span></button>
-    <button class="di sub" type="button" data-go="sayac/ayar"><span class="ic" style="--c:#e2734a"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></span><span class="dt"><b>Alarm ve ayarlar</b><small>Alarm, titreşim, ekran</small></span></button>
+  <p class="dsec">Bölümler</p>
+  <div class="dgrid">
+    <button class="dt" type="button" data-go="ana" style="--c:#0f7f86"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 10.5 8.5-7 8.5 7V19a1.5 1.5 0 0 1-1.5 1.5h-4.5v-6h-5v6H5A1.5 1.5 0 0 1 3.5 19z"/></svg></span><b>Ana ekran</b><small>Şu an ve bugün</small></button>
+    <button class="dt" type="button" data-go="program" style="--c:#12936f"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><b>Program</b><small>Gün ve hafta</small></button>
+    <button class="dt" type="button" data-go="notlar" style="--c:#2f6fd0"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-3"/></svg></span><b>Sınav·Not</b><small>Tarihler, not hesabı</small></button>
+    <button class="dt" type="button" data-go="hava" style="--c:#d49a1f"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 2.5v1M2.5 8h1M4.1 4.1l.7.7M11.9 4.1l-.7.7"/><path d="M9.5 19.5h7.5a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6 1.3A3 3 0 0 0 9.5 19.5z"/></svg></span><b>Hava</b><small>Fatih ve Türkiye</small></button>
+    <button class="dt" type="button" data-go="harita" style="--c:#8b5cc8"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z"/><path d="M9 4v14M15 6v14"/></svg></span><b>Harita</b><small>Çapa yerleşkesi</small></button>
+    <button class="dt" type="button" data-go="sayac" style="--c:#e2734a"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.3 1.6M9.5 3.5h5"/></svg></span><b>StudyHemdem</b><small><span id="drawerTimerHint">Pomodoro ve geri sayım</span></small></button>
+  </div>
+  <button class="dr dtog" type="button" id="sayacTog" aria-expanded="false" aria-controls="sayacAlt" aria-label="StudyHemdem araçlarını göster"><span class="ic" style="--c:#e2734a"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.3 1.6M9.5 3.5h5"/></svg></span><b>StudyHemdem araçları</b><svg class="dch dchv" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="dgroup dalt" id="sayacAlt" hidden>
+    <button class="dr" type="button" data-go="sayac/grafik" style="--c:#e2734a"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-3"/></svg></span><b>Çalışma grafiği</b><svg class="dch" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="dr" type="button" data-go="sayac/gorunum" style="--c:#e2734a"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-.9-.7-1.3-.7-2.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg></span><b>Görünüm</b><svg class="dch" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="dr" type="button" data-go="sayac/ses" style="--c:#e2734a"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg></span><b>Arka plan sesi</b><svg class="dch" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="dr" type="button" data-go="sayac/ayar" style="--c:#e2734a"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></span><b>Alarm ve ayarlar</b><svg class="dch" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
   <div class="dfoot"><a href="#contact" id="drawerContact"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg><span>Hata bildir · öneride bulun</span></a><small class="dcopy">© 2026 · Tüm hakları mahfuzdur.</small></div>
+  </div>
 </nav>
 
 <div class="scrim" id="scrim" hidden>
@@ -2395,7 +2404,7 @@ function _renderHome(){
     if (it.length){ next = it[0]; nextDay = d; }
   }
   const gunAdi = d => d === n.date ? "Bugün" : d === addDays(n.date, 1) ? "Yarın" : fmtDate(d);
-  const acts = x => `<div class="hm-acts">${hmYerVar(x.where) ? `<button type="button" class="hm-btn" data-hmmap="${esc(x.where)}">${HM_SVG.map}Haritada göster</button>` : ""}<button type="button" class="hm-btn" data-hmi="${ref(x)}">${HM_SVG.info}Dersin ayrıntısı</button></div>`;
+  const acts = x => `<div class="hm-acts">${hmYerVar(x.where) ? `<button type="button" class="hm-btn pri" data-hmmap="${esc(x.where)}">${HM_SVG.map}Haritada göster</button>` : ""}<button type="button" class="hm-btn" data-hmi="${ref(x)}">${HM_SVG.info}Dersin ayrıntısı</button></div>`;
   const meta = x => `<div class="hm-meta"><span class="t">${esc(x.s || "")}${x.e ? " – " + esc(x.e) : ""}</span>${x.where ? `<span class="yer">${HM_SVG.pin}<b>${esc(x.where)}</b></span>` : ""}</div>${x.hoca ? `<div class="hm-meta" style="margin-top:2px"><span>${esc(x.hoca)}</span></div>` : ""}`;
   let html = "";
   // şu an / sıradaki
@@ -4427,6 +4436,8 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
     }
     sinif(!ne);
     $("onayYeni").hidden = !!ne; $("onayVerildi").hidden = !ne;
+    // onay bekliyorsa kart ana ekranın üstünde; onay verildiyse küçük satır olarak en altta
+    { const hb = $("hmBody"); if (hb && hb.parentNode === kart.parentNode){ const once = !ne; if (once ? kart.nextElementSibling !== hb : hb.nextElementSibling !== kart) hb.parentNode.insertBefore(kart, once ? hb : hb.nextSibling); } }
     if (ne){
       $("onayTarih").textContent = tarih(ne);
       const m = $("onayVerildi").querySelector(".onay-metin");
@@ -4493,14 +4504,14 @@ window.addEventListener("hashchange", routeFromHash);
 new MutationObserver(routeFromHash).observe(document.body, {attributes:true, attributeFilter:["class"]});
 routeFromHash();
 const sayacTog = $("sayacTog"), sayacAlt = $("sayacAlt");
-const sayacAc = on => { sayacAlt.hidden = !on; sayacTog.setAttribute("aria-expanded", String(on)); sayacTog.setAttribute("aria-label", on ? "Sayacın alt bölümlerini gizle" : "Sayacın alt bölümlerini göster"); };
+const sayacAc = on => { sayacAlt.hidden = !on; sayacTog.setAttribute("aria-expanded", String(on)); sayacTog.setAttribute("aria-label", on ? "StudyHemdem araçlarını gizle" : "StudyHemdem araçlarını göster"); };
 sayacTog.addEventListener("click", e => { e.stopPropagation(); sayacAc(sayacAlt.hidden); });
 function openDrawer(){
   if (/^sayac\//.test(document.body.dataset.sub || "")) sayacAc(true);
   $("drawerSub").textContent = (!guest() && brandS.dataset.prog) || "İstanbul Tıp Fakültesi";
   scrim.hidden = false; requestAnimationFrame(() => scrim.classList.add("show"));
   drawer.classList.add("open"); drawer.removeAttribute("inert"); menuBtn.setAttribute("aria-expanded", "true");
-  setTimeout(() => { const c = drawer.querySelector('[aria-current="page"]') || drawer.querySelector(".di"); if (c) c.focus(); }, 60);
+  setTimeout(() => { const c = drawer.querySelector('[aria-current="page"]') || drawer.querySelector(".dr"); if (c) c.focus(); }, 60);
 }
 function closeDrawer(focusBack){
   drawer.classList.remove("open"); drawer.setAttribute("inert", ""); scrim.classList.remove("show"); menuBtn.setAttribute("aria-expanded", "false");
