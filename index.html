@@ -1051,6 +1051,8 @@ body.guest .ig-back{display:inline-block}
 .onay .onay-link{display:flex;flex-wrap:wrap;gap:6px 16px;margin:2px 0 10px}
 .onay .onay-link a,.onay .onay-ipucu a{color:var(--accent);font-weight:600;text-underline-offset:3px}
 .onay .onay-zorunlu{font-size:13.5px}
+/* onay verilmeden program ve diğer bölümler gizli (yalnız onay kartı ve Hemdem hakkında sayfaları açık) */
+body.onaysiz #mainView > :not(#onay){display:none !important}
 .onay .onay-kutu{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:13.5px;cursor:pointer;margin-bottom:6px}
 .onay .onay-kutu input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--accent)}
 .onay .onay-kutu.pasif{opacity:.55;cursor:not-allowed}
@@ -1483,7 +1485,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
           <p>Hemdem resmî değildir. Bilgiler fakültenin asıl programlarından otomatik olarak alınır; asıl programlardaki hatalar ve değişiklikler buraya da yansır. <b>Ders, uygulama, sınav ve yerleri asıl programlardan teyit etmek sizin sorumluluğunuzdadır.</b> Teyit edilmemesinden ya da herhangi bir hatadan doğan sonuçlardan Hemdem sorumlu değildir.</p>
           <div class="onay-link"><a href="#hakkinda">Hemdem nedir?</a><a href="#yasal">Yasal uyarı ve gizlilik</a></div>
         </div>
-        <p class="onay-zorunlu"><b>Hemdem'i kullanmaya başlamadan önce Yasal uyarı ve gizlilik bölümünü mutlaka okuyunuz.</b></p>
+        <p class="onay-zorunlu"><b>Hemdem'i kullanmaya başlamadan önce Yasal uyarı ve gizlilik bölümünü mutlaka okuyunuz.</b> Kutucuğu işaretleyip onaylayana kadar programınız ve diğer bölümler görüntülenmez.</p>
         <label class="onay-kutu" id="onayEtiket"><input type="checkbox" id="onayCb" disabled><span>Yasal uyarı ve gizlilik metnini okudum, anladım ve kabul ediyorum.</span></label>
         <p class="onay-ipucu" id="onayIpucu">Kutucuğu işaretleyebilmek için önce <a href="#yasal">Yasal uyarı ve gizlilik</a> sayfasını açıp okuyunuz.</p>
         <button type="button" class="primary" id="onayBtn" disabled>Onaylıyorum</button>
@@ -4153,9 +4155,12 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
     return `${+t.day} ${AY[+t.month - 1]} ${t.year}, ${t.hour}:${t.minute}`; };
   const okundu = () => ls.get(`yasalOkundu${ONAY_SURUM}`) === "1";
   const yenile = () => {
-    if (!ls.get("ogrNo")){ kart.hidden = true; return; }
+    const giris = !!ls.get("ogrNo") && !document.body.classList.contains("guest");
+    const sinif = on => { if (document.body.classList.contains("onaysiz") !== on) document.body.classList.toggle("onaysiz", on); };   // yalnız değişince yaz (gözlemciler birbirini tetiklemesin)
+    if (!giris){ kart.hidden = true; sinif(false); return; }
     kart.hidden = false;
     const ne = ls.get(anahtar());
+    sinif(!ne);
     $("onayYeni").hidden = !!ne; $("onayVerildi").hidden = !ne;
     if (ne){
       $("onayTarih").textContent = tarih(ne);
@@ -4172,7 +4177,14 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
   $("onayCb").addEventListener("change", yenile);
   $("onayBtn").addEventListener("click", () => { if (!okundu() || !$("onayCb").checked) return; ls.set(anahtar(), new Date().toISOString()); $("onayVerildi").open = false; yenile(); });
   // Yasal uyarı sayfası açılınca "okundu" sayılır
-  const izle = () => { if (document.body.dataset.route === "yasal" && !okundu()){ ls.set(`yasalOkundu${ONAY_SURUM}`, "1"); } yenile(); };
+  const KAPALI = ["notlar","hava","harita","sayac","grafik","gorunum","ses","ayar"];
+  const izle = () => {
+    const r = document.body.dataset.route;
+    if (r === "yasal" && !okundu()){ ls.set(`yasalOkundu${ONAY_SURUM}`, "1"); }
+    yenile();
+    // onay yokken Sınav·Not, Hava, Harita ve Sayaç açılmaz: program sayfasındaki onay kartına dönülür
+    if (document.body.classList.contains("onaysiz") && KAPALI.includes(r)){ history.replaceState(null, "", location.pathname + location.search); window.dispatchEvent(new HashChangeEvent("hashchange")); }
+  };
   new MutationObserver(izle).observe(document.body, {attributes:true, attributeFilter:["data-route", "class"]});
   window.addEventListener("prog-donem", yenile);
   izle();
