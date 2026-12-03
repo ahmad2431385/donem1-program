@@ -11,6 +11,6 @@
   "donem_kapali_bitis": "",
   "donem_kapali_mesaj": "Dönem {donem} için Hemdem şu an kapalıdır.",
 
-  "engelli_numaralar": ["0101250309"],
+  "engelli_numaralar": [],
   "engelli_mesaj": "Bu öğrenci numarası için Hemdem'e erişim kapatılmıştır."
 }
