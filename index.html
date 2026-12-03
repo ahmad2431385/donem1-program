@@ -4436,8 +4436,6 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
     }
     sinif(!ne);
     $("onayYeni").hidden = !!ne; $("onayVerildi").hidden = !ne;
-    // onay bekliyorsa kart ana ekranın üstünde; onay verildiyse küçük satır olarak en altta
-    { const hb = $("hmBody"); if (hb && hb.parentNode === kart.parentNode){ const once = !ne; if (once ? kart.nextElementSibling !== hb : hb.nextElementSibling !== kart) hb.parentNode.insertBefore(kart, once ? hb : hb.nextSibling); } }
     if (ne){
       $("onayTarih").textContent = tarih(ne);
       const m = $("onayVerildi").querySelector(".onay-metin");
