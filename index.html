@@ -1052,7 +1052,7 @@ body.guest .ig-back{display:inline-block}
 .onay .onay-link a,.onay .onay-ipucu a{color:var(--accent);font-weight:600;text-underline-offset:3px}
 .onay .onay-zorunlu{font-size:13.5px}
 /* onay verilmeden program ve diğer bölümler gizli (yalnız onay kartı ve Hemdem hakkında sayfaları açık) */
-body.onaysiz #mainView > :not(#onay){display:none !important}
+body.onaysiz #hmBody{display:none !important}
 .onay .onay-kutu{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font-size:13.5px;cursor:pointer;margin-bottom:6px}
 .onay .onay-kutu input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--accent)}
 .onay .onay-kutu.pasif{opacity:.55;cursor:not-allowed}
@@ -1263,17 +1263,18 @@ body[data-route="notlar"] #who{display:none !important}
 .tabbar button,.tabbar a{display:flex;align-items:center;gap:6px;border:none;background:none;color:var(--muted);font-weight:600;font-size:14px;padding:8px 11px;border-radius:10px;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .tabbar button:hover,.tabbar a:hover{color:var(--ink)}
 .tabbar [aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
-.tabbar .tb-more{display:none;position:relative}
+.tabbar .tb-more{position:relative}
 .tabbar .tb-more[data-live="1"]::after{content:"";position:absolute;top:4px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--surface)}
-.top{grid-template-columns:1fr auto auto}
+.top{grid-template-columns:1fr auto}
+/* tablet ve bilgisayar: sekmeler başlığın altında, tam genişlikte bir satır */
+@media (min-width:700px){.top .tabbar{grid-column:1/-1;justify-self:stretch;align-self:auto}.top .tabbar button{flex:1;justify-content:center}}
 /* giriş sayfası yalnızca giriştir: sekmeler ve menü giriş yapınca görünür */
-body.guest #tabbar,body.guest #menuBtn{display:none!important}
+body.guest #tabbar{display:none!important}
 body.guest .top{grid-template-columns:1fr}
 @media (max-width:699px){
-  .top{grid-template-columns:1fr auto}
+  .top{grid-template-columns:1fr}
   .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:25;border-radius:0;border:none;border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;gap:0;background:color-mix(in srgb,var(--surface) 94%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
   .tabbar button,.tabbar a{flex:1;flex-direction:column;gap:2px;font-size:11.5px;padding:6px 4px;border-radius:12px}
-  .tabbar .tb-more{display:flex}
   .wrap{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
   body.guest .wrap{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
   .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -1508,11 +1509,10 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
     <nav class="tabbar" id="tabbar" aria-label="Bölümler">
       <button type="button" data-go="ana" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 10.5 8.5-7 8.5 7V19a1.5 1.5 0 0 1-1.5 1.5h-4.5v-6h-5v6H5A1.5 1.5 0 0 1 3.5 19z"/></svg><span>Ana ekran</span></button>
       <button type="button" data-go="program"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Program</span></button>
+      <button type="button" data-go="notlar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-3"/></svg><span>Sınav·Not</span></button>
       <button type="button" data-go="hava"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 2.5v1M2.500 8h1M4.100 4.100l.7.7M11.900 4.100l-.7.7"/><path d="M9.500 19.500h7.500a3.500 3.500 0 0 0 .4-7 5 5 0 0 0-9.600 1.300A3 3 0 0 0 9.500 19.500z"/></svg><span>Hava</span></button>
-      <button type="button" data-go="harita"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z"/><path d="M9 4v14M15 6v14"/></svg><span>Harita</span></button>
-      <button type="button" class="tb-more" id="moreBtn" aria-label="Daha fazla bölüm: menüyü aç" aria-haspopup="true" aria-controls="drawer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Daha fazla</span></button>
+      <button type="button" class="tb-more" id="moreBtn" aria-label="Daha fazla: menüyü aç" aria-haspopup="true" aria-expanded="false" aria-controls="drawer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>Daha fazla</span></button>
     </nav>
-    <button class="menubtn" id="menuBtn" type="button" aria-label="Menüyü aç" aria-haspopup="true" aria-expanded="false" aria-controls="drawer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
     <div class="chips" id="who" hidden></div>
   </header>
 
@@ -1551,25 +1551,6 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
 
   <!-- main -->
   <main id="mainView" class="stack" hidden style="gap:14px">
-    <section class="card onay" id="onay" hidden>
-      <!-- onay verilmeden önce -->
-      <div id="onayYeni">
-        <h2>Hemdem'e hoş geldiniz!</h2>
-        <div class="onay-metin">
-          <p>Hemdem resmî değildir. Bilgiler fakültenin asıl programlarından otomatik olarak alınır; asıl programlardaki hatalar ve değişiklikler buraya da yansır. <b>Ders, uygulama, sınav ve yerleri asıl programlardan teyit etmek sizin sorumluluğunuzdadır.</b> Teyit edilmemesinden ya da herhangi bir hatadan doğan sonuçlardan Hemdem sorumlu değildir.</p>
-          <div class="onay-link"><a href="#hakkinda">Hemdem nedir?</a><a href="#yasal">Yasal uyarı ve gizlilik</a></div>
-        </div>
-        <p class="onay-zorunlu"><b>Hemdem'i kullanmaya başlamadan önce Yasal uyarı ve gizlilik bölümünü mutlaka okuyunuz.</b> Kutucuğu işaretleyip onaylayana kadar programınız ve diğer bölümler görüntülenmez.</p>
-        <label class="onay-kutu" id="onayEtiket"><input type="checkbox" id="onayCb" disabled><span>Yasal uyarı ve gizlilik metnini okudum, anladım ve kabul ediyorum.</span></label>
-        <p class="onay-ipucu" id="onayIpucu">Kutucuğu işaretleyebilmek için önce <a href="#yasal">Yasal uyarı ve gizlilik</a> sayfasını açıp okuyunuz.</p>
-        <button type="button" class="primary" id="onayBtn" disabled>Onaylıyorum</button>
-      </div>
-      <!-- onay verildikten sonra: açılır kapanır -->
-      <details id="onayVerildi" hidden>
-        <summary><span class="onay-tik" aria-hidden="true">✓</span><span><b>Yasal uyarıyı kabul ettiniz</b><small id="onayTarih"></small></span></summary>
-        <div class="onay-metin"></div>
-      </details>
-    </section>
     <section class="now" id="nowBox"></section>
 
     <details class="changes fold" id="chgBox" hidden>
@@ -1696,6 +1677,25 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
   <div id="homeView" aria-live="off">
     <section class="hm-hello"><h2 id="hmHello">Merhaba</h2><p id="hmSub"></p></section>
     <div id="hmWho"></div>
+    <section class="card onay" id="onay" hidden>
+      <!-- onay verilmeden önce -->
+      <div id="onayYeni">
+        <h2>Hemdem'e hoş geldiniz!</h2>
+        <div class="onay-metin">
+          <p>Hemdem resmî değildir. Bilgiler fakültenin asıl programlarından otomatik olarak alınır; asıl programlardaki hatalar ve değişiklikler buraya da yansır. <b>Ders, uygulama, sınav ve yerleri asıl programlardan teyit etmek sizin sorumluluğunuzdadır.</b> Teyit edilmemesinden ya da herhangi bir hatadan doğan sonuçlardan Hemdem sorumlu değildir.</p>
+          <div class="onay-link"><a href="#hakkinda">Hemdem nedir?</a><a href="#yasal">Yasal uyarı ve gizlilik</a></div>
+        </div>
+        <p class="onay-zorunlu"><b>Hemdem'i kullanmaya başlamadan önce Yasal uyarı ve gizlilik bölümünü mutlaka okuyunuz.</b> Kutucuğu işaretleyip onaylayana kadar programınız ve diğer bölümler görüntülenmez.</p>
+        <label class="onay-kutu" id="onayEtiket"><input type="checkbox" id="onayCb" disabled><span>Yasal uyarı ve gizlilik metnini okudum, anladım ve kabul ediyorum.</span></label>
+        <p class="onay-ipucu" id="onayIpucu">Kutucuğu işaretleyebilmek için önce <a href="#yasal">Yasal uyarı ve gizlilik</a> sayfasını açıp okuyunuz.</p>
+        <button type="button" class="primary" id="onayBtn" disabled>Onaylıyorum</button>
+      </div>
+      <!-- onay verildikten sonra: açılır kapanır -->
+      <details id="onayVerildi" hidden>
+        <summary><span class="onay-tik" aria-hidden="true">✓</span><span><b>Yasal uyarıyı kabul ettiniz</b><small id="onayTarih"></small></span></summary>
+        <div class="onay-metin"></div>
+      </details>
+    </section>
     <div id="hmBody"></div>
   </div>
 
@@ -1833,16 +1833,31 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
 
     <section class="ig" data-p="kilavuz">
       <div class="card"><h2>Kullanım kılavuzu</h2><p class="muted">Her bölümün ne işe yaradığı ve nasıl kullanıldığı. Başlığa dokunarak açabilirsiniz.</p></div>
-      <details class="card ig-acc" open><summary>Başlarken: giriş ve ana ekrana ekleme</summary><div>
-        <p><b>Giriş:</b> Giriş ekranına 10 haneli öğrenci numaranızı yazıp “Giriş yap”a dokunun. Numaranız birden fazla dönemin listesindeyse hangi dönemi görmek istediğiniz sorulur. Numaranız cihazınızda hatırlanır; bir dahaki açışınızda doğrudan programınız gelir. Başka bir numarayla girmek için program sayfasındaki “Çıkış” düğmesini kullanın.</p>
-        <p><b>Ana ekrana ekleme</b> (uygulama gibi açmak için):</p>
+      <details class="card ig-acc" open><summary>Başlarken: giriş, onay ve sekmeler</summary><div>
+        <p><b>Giriş:</b> Giriş ekranına 10 haneli öğrenci numaranızı yazıp “Giriş yap”a dokunun. Numaranız birden fazla dönemin listesindeyse hangi dönemi görmek istediğiniz sorulur. Numaranız cihazınızda hatırlanır; bir dahaki açışınızda doğrudan ana ekran açılır.</p>
+        <p><b>Yasal uyarı onayı:</b> İlk girişte ana ekranda yasal uyarı kartı çıkar. Önce <a href="#yasal">Yasal uyarı ve gizlilik</a> sayfasını açıp okuyun; ardından kutucuğu işaretleyip “Onaylıyorum”a dokunun. Onay verene kadar programınız ve diğer bölümler açılmaz. Onaydan sonra kart, onay tarihinizi gösteren küçük bir satıra dönüşür.</p>
+        <p><b>Sekmeler:</b> Alttaki (bilgisayarda üstteki) çubukta <b>Ana ekran · Program · Sınav·Not · Hava · Daha fazla</b> sekmeleri vardır. <b>Daha fazla</b>'ya dokunduğunuzda menü açılır; Harita, Sayaç ve Hemdem hakkındaki sayfalar (bu kılavuz, Sık sorulan sorular, Yasal uyarı, İletişim) oradadır.</p>
+        <p><b>Çıkış:</b> Başka bir numarayla girmek için ana ekrandaki ya da Program sekmesindeki öğrenci kartında bulunan “Çıkış” düğmesini kullanın.</p>
+        <p><b>Telefonun ana ekranına ekleme</b> (Hemdem'i uygulama gibi açmak için):</p>
         <ul class="ig-list"><li><b>iPhone:</b> Siteyi Safari'de açın, alttaki Paylaş düğmesine dokunun, “Ana Ekrana Ekle”yi seçin.</li>
         <li><b>Android:</b> Siteyi Chrome'da açın, sağ üstteki ⋮ menüsünden “Ana ekrana ekle” ya da “Uygulamayı yükle”yi seçin.</li></ul>
-        <p><b>Menü:</b> Sağ üstteki ☰ düğmesiyle bütün bölümlere ve bu sayfalara ulaşabilirsiniz. Telefonda alt çubuktaki sekmeleri de kullanabilirsiniz.</p>
+      </div></details>
+      <details class="card ig-acc"><summary>Ana ekran sekmesi</summary><div>
+        <p>Giriş yaptığınızda ilk açılan sayfadır; gününüzü tek bakışta özetler.</p>
+        <ul class="ig-list">
+          <li><b>Selamlama ve öğrenci kartı:</b> Saate göre selamlama, bugünün tarihi ve içinde bulunduğunuz dilim; altında öğrenci numaranız, grubunuz ve alt gruplarınız.</li>
+          <li><b>Şu an:</b> O anda süren dersiniz; saati, yeri, hocası ve dersin bitmesine ne kadar kaldığını gösteren çubuk. Ders yoksa sıradaki dersiniz ve ne zaman başlayacağı (ör. “45 dk sonra”, “Yarın”) görünür.</li>
+          <li><b>Haritada göster:</b> Dersin yapılacağı binayı haritada açar. <b>Dersin ayrıntısı:</b> Dersin bütün bilgilerini açar; oradan Google Takvim'e ekleyebilirsiniz.</li>
+          <li><b>Sıradaki / Ardından:</b> Kartın altında bir sonraki ders yazar; dokununca ayrıntısı açılır.</li>
+          <li><b>Değişiklik şeridi:</b> Son 48 saatte programınızda değişiklik olduysa mavi bir şerit çıkar; dokununca Program sekmesindeki değişiklik listesi açılır.</li>
+          <li><b>Yaklaşan sınav:</b> En yakın sınavınız ve kaç gün kaldığı. Dokununca Sınav·Not sekmesi açılır.</li>
+          <li><b>Hava:</b> Fatih'teki anlık hava, günün en yüksek ve en düşük sıcaklığı, yağış ihtimali. Dokununca Hava sekmesi açılır.</li>
+          <li><b>Bugün:</b> Günün bütün dersleri sırayla; biten dersler soluk, süren ders vurgulu görünür. Bir derse dokunursanız ayrıntısı açılır. Gün bitince bu liste sıradaki dersinizin olduğu günü (ör. “Yarın”) gösterir. “Programın tamamı” sizi Program sekmesine götürür.</li>
+        </ul>
       </div></details>
       <details class="card ig-acc"><summary>Program sekmesi</summary><div>
         <ul class="ig-list">
-          <li><b>Şu an / Sıradaki:</b> En üstte o anda süren ve sıradaki ders görünür.</li>
+          <li><b>Şu an / Sıradaki:</b> En üstte o anda süren ve sıradaki ders görünür (daha ayrıntılı hâli Ana ekrandadır).</li>
           <li><b>Gün / Hafta:</b> Programınızı günlük ya da haftalık görebilirsiniz. Oklarla gün ya da hafta değiştirir, “Tarihe git” ile istediğiniz güne gider, “Bugün” ile bugüne dönersiniz.</li>
           <li><b>Ders kartları:</b> Saat, ders türü (Amfi, Uygulama, PDÖ, Seçmeli, Sınav), dersin adı, hocası ve yeri yazar. Karta dokunursanız ayrıntıları açılır; oradan dersi Google Takvim'e ekleyebilirsiniz.</li>
           <li><b>Etiketler:</b> <i>Değişti</i>: o saatte programda yakın zamanda değişiklik oldu. <i>Telafi</i>: telafi oturumu. <i>Tüm gruplar</i>: bütün gruplara ortak oturum. “Uygulama saati – grubunuzun uygulaması yok”: tabloya göre o saatte size ait uygulama görünmüyor.</li>
@@ -1868,15 +1883,15 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       <details class="card ig-acc"><summary>Hava sekmesi</summary><div>
         <p>Varsayılan konum Fatih'tir (fakülte). Türkiye'nin istediğiniz il ve ilçesini seçerek günlük, saatlik ve 14 günlük tahmini görebilirsiniz. Tahminler Open-Meteo'dan alınır.</p>
       </div></details>
-      <details class="card ig-acc"><summary>Harita sekmesi</summary><div>
+      <details class="card ig-acc"><summary>Harita (Daha fazla menüsünde)</summary><div>
         <ul class="ig-list">
           <li><b>Arama:</b> Üstteki kutuya salon ya da bina adı yazın (ör. “Aziz Sancar”, “Cerrahi 1”); harita oraya gider.</li>
           <li><b>Binalar:</b> Bir binaya dokunduğunuzda adı ve bilgisi görünür. Renklerin anlamı “Renkler” düğmesindedir.</li>
           <li><b>Düğmeler:</b> 3B (üç boyutlu görünümü açıp kapatır), ⛶ (tam ekran), ⌂ (yerleşkenin tamamına döner), + / − (yakınlaştırma).</li>
         </ul>
       </div></details>
-      <details class="card ig-acc"><summary>Sayaç sekmesi</summary><div>
-        <p>StudyHemdem, ders çalışırken kullanabileceğiniz bir odak sayacıdır. Şu an geliştirme aşamasındadır; hazır olduğunda bu sekmeden kullanılabilecektir.</p>
+      <details class="card ig-acc"><summary>Sayaç (Daha fazla menüsünde)</summary><div>
+        <p>StudyHemdem, ders çalışırken kullanabileceğiniz bir odak sayacıdır. Şu an geliştirme aşamasındadır; hazır olduğunda Daha fazla menüsünden kullanılabilecektir.</p>
       </div></details>
     </section>
 
@@ -1892,9 +1907,8 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       <details class="card ig-acc"><summary>Girdiğim notlar nerede saklanıyor? Başka telefonda görünür mü?</summary><div><p>Notlarınız yalnız kullandığınız cihazın tarayıcısında saklanır; hiçbir yere gönderilmez. Bu yüzden başka bir cihazda görünmez. Tarayıcı verilerini silerseniz notlarınız da silinir.</p></div></details>
       <details class="card ig-acc"><summary>Not hesabı resmî mi?</summary><div><p>Hayır. Hesaplamalar sınav yönergelerindeki oranlara göre yapılan tahminlerdir. Geçerli olan, fakültenin ilan ettiği nottur.</p></div></details>
       <details class="card ig-acc"><summary>Öğrenci numaram güvende mi?</summary><div><p>Numaranız cihazınızda hatırlanır. Programınızı getirmek için sunucuya numaranızın kendisi değil, şifrelenmiş ve geri çevrilemeyen bir özeti gönderilir. Numaranızın kendisi yalnız yasal uyarı onay kaydında tutulur ve yalnız Hemdem geliştiricisi tarafından görülür.</p></div></details>
-      <details class="card ig-acc"><summary>Neden yasal uyarıyı onaylamam gerekiyor?</summary><div><p>Hemdem'deki bilgiler fakültenin programlarından otomatik olarak alınır ve resmî değildir. Onay, bu bilgileri asıl programlardan teyit etmenin sizin sorumluluğunuzda olduğunu bildiğinizi gösterir. Onay vermeden program ve diğer bölümler açılmaz.</p></div></details>
+      <details class="card ig-acc"><summary>Neden yasal uyarıyı onaylamam gerekiyor?</summary><div><p>Hemdem'deki bilgiler fakültenin programlarından otomatik olarak alınır ve resmî değildir. Onay, bu bilgileri asıl programlardan teyit etmenin sizin sorumluluğunuzda olduğunu bildiğinizi gösterir. Onay kartı ana ekrandadır; onay vermeden program ve diğer bölümler açılmaz.</p></div></details>
       <details class="card ig-acc"><summary>Onay verdiğimde hangi bilgilerim kaydediliyor?</summary><div><p>Öğrenci numaranız, döneminiz, grubunuz ve onay tarih-saatiniz. Bu kayıt yalnız onayın verildiğini belgelemek için tutulur, yalnız Hemdem geliştiricisi tarafından görülür ve kimseyle paylaşılmaz.</p></div></details>
-      <details class="card ig-acc"><summary>Onay kaydımın silinmesini isteyebilir miyim?</summary><div><p>Evet. <a href="#iletisim">İletişim</a> sayfasından yazmanız yeterlidir. Kaydınız silindikten sonra Hemdem'i kullanmaya devam etmek isterseniz yeniden onay vermeniz gerekir.</p></div></details>
       <details class="card ig-acc"><summary>Başka bir telefonda neden yeniden onay istiyor?</summary><div><p>Onayınız kullandığınız cihazda hatırlanır. Yeni bir cihazda, tarayıcı verilerini sildiğinizde ya da yasal uyarı metni güncellendiğinde yeniden onay vermeniz gerekir.</p></div></details>
       <details class="card ig-acc"><summary>Hemdem'deki bilgi asıl programla çelişirse hangisi geçerlidir?</summary><div><p>Her zaman fakültenin asıl programı ve duyuruları geçerlidir. Bir çelişki fark ederseniz bize bildirmeniz bizi çok sevindirir.</p></div></details>
       <details class="card ig-acc"><summary>İngilizce Tıp ya da Dönem 6 öğrencileri kullanabilir mi?</summary><div><p>Şu an Hemdem yalnız Dönem 1–5 Türkçe tıp öğrencilerinin programlarını içerir.</p></div></details>
@@ -1923,7 +1937,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
         <h3>Gizlilik</h3>
         <ul class="ig-list">
           <li>Hemdem kullanım verisi toplamaz ve sizi izlemez. Tek istisna, aşağıdaki yasal uyarı onayı kaydıdır.</li>
-          <li><b>Yasal uyarı onayı kaydı:</b> Yasal uyarı ve gizlilik metnini onayladığınızda öğrenci numaranız, döneminiz, grubunuz ve onay tarih-saatiniz kaydedilir. Bu kayıt yalnız onayın verildiğini belgelemek için tutulur, yalnız Hemdem geliştiricisi tarafından görülür ve kimseyle paylaşılmaz. Kaydınızın silinmesini <a href="#iletisim">İletişim</a> sayfasından isteyebilirsiniz.</li>
+          <li><b>Yasal uyarı onayı kaydı:</b> Yasal uyarı ve gizlilik metnini onayladığınızda öğrenci numaranız, döneminiz, grubunuz ve onay tarih-saatiniz kaydedilir. Bu kayıt yalnız onayın verildiğini belgelemek için tutulur, yalnız Hemdem geliştiricisi tarafından görülür ve kimseyle paylaşılmaz.</li>
           <li>Öğrenci numaranız cihazınızda hatırlanır. Programınızı getirmek için sunucuya numaranızın kendisi değil, şifrelenmiş ve geri çevrilemeyen özeti gönderilir.</li>
           <li>Girdiğiniz notlar, seçmeli ders seçiminiz ve görünüm tercihleriniz yalnız cihazınızda saklanır.</li>
           <li>Harita görüntüleri OpenStreetMap'ten, hava durumu Open-Meteo'dan, yazı tipleri Google Fonts'tan yüklenir. Bu hizmetler, her web sitesinde olduğu gibi, cihazınızın IP adresini görebilir.</li>
@@ -4361,7 +4375,7 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
   const L = live(), R = d.getElementById("tmCard");
   const pt = d.getElementById("tmPillTime"), pp = d.getElementById("tmPillPhase");
   $("drawerTimerHint").textContent = L && pt ? pt.textContent + (pp ? " · " + pp.textContent : "") : "Pomodoro ve geri sayım";
-  $("menuBtn").dataset.live = $("moreBtn").dataset.live = R && R.dataset.run === "1" ? "1" : "0";
+  $("moreBtn").dataset.live = R && R.dataset.run === "1" ? "1" : "0";
   if (active()){ pill.hidden = true; if (d.title) document.title = d.title; return; }
   pill.hidden = !L || guest();
   if (L){ const t = d.getElementById("tmPillTime"), p = d.getElementById("tmPillPhase"), sp = d.getElementById("tmPill");
@@ -4428,13 +4442,13 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
   $("onayCb").addEventListener("change", yenile);
   $("onayBtn").addEventListener("click", () => { if (!okundu() || !$("onayCb").checked) return; ls.set(anahtar(), new Date().toISOString()); $("onayVerildi").open = false; yenile(); gonder(); });
   // Yasal uyarı sayfası açılınca "okundu" sayılır
-  const KAPALI = ["ana","notlar","hava","harita","sayac","grafik","gorunum","ses","ayar"];
+  const KAPALI = ["program","notlar","hava","harita","sayac","grafik","gorunum","ses","ayar"];
   const izle = () => {
     const r = document.body.dataset.route;
     if (r === "yasal" && !okundu()){ ls.set(`yasalOkundu${ONAY_SURUM}`, "1"); }
     yenile();
-    // onay yokken Sınav·Not, Hava, Harita ve Sayaç açılmaz: program sayfasındaki onay kartına dönülür
-    if (document.body.classList.contains("onaysiz") && KAPALI.includes(r)){ history.replaceState(null, "", location.pathname + location.search + "#program"); window.dispatchEvent(new HashChangeEvent("hashchange")); }
+    // onay yokken Program, Sınav·Not, Hava, Harita ve Sayaç açılmaz: ana ekrandaki onay kartına dönülür
+    if (document.body.classList.contains("onaysiz") && KAPALI.includes(r)){ history.replaceState(null, "", location.pathname + location.search); window.dispatchEvent(new HashChangeEvent("hashchange")); }
   };
   new MutationObserver(izle).observe(document.body, {attributes:true, attributeFilter:["data-route", "class"]});
   window.addEventListener("prog-donem", () => { yenile(); gonder(); });
@@ -4448,7 +4462,7 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
 // eski sayaç bağlantıları (#sayac, #sayac/grafik …) StudyHemdem'in aynı sayfasına gider
 const DOC_T = document.title;
 const $ = id => document.getElementById(id);
-const drawer = $("drawer"), scrim = $("drawerScrim"), menuBtn = $("menuBtn");
+const drawer = $("drawer"), scrim = $("drawerScrim"), menuBtn = $("moreBtn");
 const brandT = $("brandTitle"), brandS = $("brandSmall"), brandSec = $("brandSec"), T0 = [brandT.textContent, brandS.textContent];
 const guest = () => document.body.classList.contains("guest");
 function setRoute(r){
@@ -4457,6 +4471,8 @@ function setRoute(r){
   const own = !guest() && brandS.dataset.prog || T0[1], full = r; r = r.split("/")[0];
   document.body.dataset.route = r; document.body.dataset.sub = full;
   document.querySelectorAll("[data-go]").forEach(b => b.dataset.go === full || (b.dataset.go === r && b.closest("#tabbar")) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  // menüdeki bir bölüm açıkken (Harita, Sayaç, Hemdem hakkında…) alt çubukta "Daha fazla" işaretli görünür
+  const more = $("moreBtn"); if (more){ if ($("tabbar").querySelector('[data-go][aria-current]')) more.removeAttribute("aria-current"); else more.setAttribute("aria-current", "page"); }
   // her sekmede üç satır: İstanbul Tıp (ve dönem) · Hemdem · sekmenin adı
   brandT.textContent = T0[0]; brandS.textContent = own;
   if (r === "notlar"){ brandSec.textContent = "Sınavlar ve notlar"; document.title = "Sınavlar ve notlar · Hemdem"; }
@@ -4491,7 +4507,6 @@ function closeDrawer(focusBack){
   setTimeout(() => { if (!drawer.classList.contains("open")) scrim.hidden = true; }, 220);
   if (focusBack) menuBtn.focus();
 }
-menuBtn.addEventListener("click", () => drawer.classList.contains("open") ? closeDrawer(true) : openDrawer());
 scrim.addEventListener("click", () => closeDrawer(true));
 $("drawerClose").addEventListener("click", () => closeDrawer(true));
 $("drawerContact").addEventListener("click", e => { e.preventDefault(); closeDrawer(false); if (location.hash !== "#iletisim") history.pushState(null, "", "#iletisim"); setRoute("iletisim"); window.scrollTo(0, 0); });
@@ -4504,7 +4519,7 @@ const onGo = e => {
   window.scrollTo(0, 0);
 };
 drawer.addEventListener("click", onGo); $("tabbar").addEventListener("click", onGo); $("infoView").addEventListener("click", onGo); $("tmhPill").addEventListener("click", () => onGo({target:drawer.querySelector('[data-go="sayac"]')}));
-$("moreBtn").addEventListener("click", () => drawer.classList.contains("open") ? closeDrawer(false) : openDrawer());
+menuBtn.addEventListener("click", () => drawer.classList.contains("open") ? closeDrawer(true) : openDrawer());
 window.addEventListener("popstate", routeFromHash);
 })();
 </script>
