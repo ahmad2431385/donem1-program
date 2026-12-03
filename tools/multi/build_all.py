@@ -45,8 +45,7 @@ OPTIONAL = {(2, "dikey")}   # açılamazsa dönem yine derlenir, yalnız bu ek b
 
 def drive_file(fid, path):
     url = f"https://drive.usercontent.google.com/download?id={fid}&export=download&confirm=t"
-    with urllib.request.urlopen(urllib.request.Request(url, headers=common.UA), timeout=120) as r:
-        data = r.read()
+    data = common.fetch(url, timeout=120)
     if data[:2] != b"PK":
         raise RuntimeError(f"{fid} beklenen dosya değil (Drive erişimi?)")
     open(path, "wb").write(data)

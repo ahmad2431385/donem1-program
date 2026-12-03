@@ -33,14 +33,20 @@ def _date(v):
         return None
 
 
+def _plus(hm, mins):
+    t = int(hm[:2]) * 60 + int(hm[3:]) + mins
+    return f"{t // 60:02d}:{t % 60:02d}"
+
+
 def weekly(grid, letter, donem, warn, sheet):
     out, title, days, block = [], "", None, []
+    last = None   # son saat satırı: (satır, (başlangıç, bitiş), alt grup)
 
     def flush():
         if not block:
             return
-        three = donem == 5 and any(re.fullmatch(rf"{letter}3", sp) for _, _, sp, _ in block)
-        for d, (s, e), sp, txt in block:
+        three = donem == 5 and any(re.fullmatch(rf"{letter}3", b[2]) for b in block)
+        for d, (s, e), sp, txt, *extra in block:
             if not sp or sp == letter:
                 g = [letter]
             elif donem == 5 and re.fullmatch(rf"{letter}[123]", sp):
@@ -53,6 +59,8 @@ def weekly(grid, letter, donem, warn, sheet):
             if len(parts) == 2 and re.search(r"(Dr\.|Prof|Doç|Öğr|Uzm|Gör|DR\.|PROF|DOÇ)", parts[1]):
                 konu, hoca = parts
             ev = {"d": d, "s": s, "e": e, "t": konu, "h": hoca, "dl": title, "ad": "", "y": "", "g": g}
+            if extra:
+                ev["not"] = extra[0]
             U = up(konu)
             if "UYGULAMA" in U and "SINAV" not in U:
                 ev["k"] = "uyg"
@@ -68,18 +76,38 @@ def weekly(grid, letter, donem, warn, sheet):
         t = _title(r)
         if t:
             flush()
+            last = None
             title = tr_title(re.sub(r"\s*DİLİMİ\s*$", " Dilimi", t))
             continue
         # hafta satırı: 'N. Hafta' + Pazartesi–Cuma tarihleri; bütünleme haftalarında ilk hücre boş, yalnız tarihler var
         dates = [_date(r[j]) if j < len(r) else None for j in range(2, 7)]
         if re.match(r"^\d+\s*\.\s*HAFTA", up(a)) or (not a and sum(1 for d in dates if d) >= 3):
             flush()
+            last = None
             days = [d.isoformat() if d else None for d in dates]
             continue
         if not days or SKIP.match(up(a)):
             continue
         s, e = time_range(a)
         if not s:
+            # Saat sütunu boş ama gün sütunlarında yeni ders var (kaynakta saat yazılmamış): ders kaybolmasın diye
+            # bir önceki saat satırının hemen ardındaki saate (10 dk ara, aynı süre) konur ve not düşülür.
+            # Üstteki hücreyle aynı metin (birleşik hücrenin devamı) yeni ders sayılmaz.
+            if a or not last or not last[1][0] or not last[1][1]:
+                continue
+            prev_r, (ps, pe), psp = last
+            new = [(j, r[j + 2]) for j in range(5) if days[j] and j + 2 < len(r) and r[j + 2] is not None and clean(r[j + 2])
+                   and not (j + 2 < len(prev_r) and prev_r[j + 2] is not None and clean(prev_r[j + 2]) == clean(r[j + 2]))]
+            if not new:
+                continue
+            dur = (int(pe[:2]) * 60 + int(pe[3:])) - (int(ps[:2]) * 60 + int(ps[3:]))
+            s = _plus(pe, 10)
+            e = _plus(s, dur)
+            sp = up(clean(r[1])).replace(" ", "") if len(r) > 1 and r[1] is not None and clean(r[1]) else psp
+            for j, v in new:
+                block.append((days[j], (s, e), sp, v, "Saat kaynak programda yazılmamış; önceki dersin ardından olduğu varsayıldı"))
+                warn.append(f"{sheet}: {days[j]} '{clean(v)[:30]}' saatsiz satırda; {s}-{e} varsayıldı")
+            last = (r, (s, e), sp)
             continue
         sp = up(clean(r[1])) if len(r) > 1 and r[1] is not None else ""
         sp = sp.replace(" ", "")
@@ -93,6 +121,7 @@ def weekly(grid, letter, donem, warn, sheet):
             if v is None or not clean(v):
                 continue
             block.append((days[j], (s, e), sp, v))
+        last = (r, (s, e), sp)
     flush()
     return out
 

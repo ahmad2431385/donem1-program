@@ -181,6 +181,10 @@ def dikey_enrich(uy, atamalar, warn):
         ayni = [u for u in uy if u["d"] == a["d"] and u["s"] == a["s"]]
         dl = next((u.get("dl", "") for u in ayni if u.get("dl")), "")
         if a["telafi"]:
+            # tabloda bu saatte konusuz yazılan Dikey Koridor oturumu bu telafinin kendisidir: iki kez gösterilmez
+            for u in ayni:
+                if u["n"] in GENEL_DK and u["e"] == a["e"]:
+                    u["g"] = []
             uy.append({"d": a["d"], "s": a["s"], "e": a["e"], "n": f"Dikey Koridor II · {a['konu']} (telafi)", "hoca": a["hoca"],
                        "g": ["*"], "y": a["y"], "dl": dl})
             continue

@@ -9,6 +9,7 @@ AP.add_argument("--out", default="/home/claude/build/data.json")
 ARGS = AP.parse_args()
 DATA, OUT = ARGS.data, ARGS.out
 TZ = dt.timezone(dt.timedelta(hours=3))
+WARN = []   # derlemeyi durdurmayan kaynak sorunları (iş akışı günlüğüne yazılır)
 
 TR_MONTHS = {"ocak": 1, "şubat": 2, "mart": 3, "nisan": 4, "mayıs": 5, "haziran": 6,
              "temmuz": 7, "ağustos": 8, "eylül": 9, "ekim": 10, "kasım": 11, "aralık": 12}
@@ -37,9 +38,14 @@ def parse_date(v):
         d = dt.date(int(m.group(3)), mm, int(m.group(1)))
     else:
         return None
-    # known typos in source: years outside the 2026-27 academic year
-    if d.year < 2026 or (d.year == 2026 and d.month < 8):
-        d = d.replace(year=2026 if d.month >= 8 else 2027)
+    # Kaynaklardaki yıl yazım hataları (ör. "30 Kasım 2027", "21 Mayıs 2026"): tarih her zaman 2026–2027 eğitim
+    # yılına yerleştirilir (Ağustos–Aralık 2026, Ocak–Temmuz 2027); Dönem 2–5 derleyicisiyle aynı kural.
+    y = 2026 if d.month >= 8 else 2027
+    if d.year != y:
+        try:
+            d = d.replace(year=y)
+        except ValueError:  # 29 Şubat
+            return None
     return d
 
 
@@ -201,6 +207,8 @@ def uygulama():
         a = clean(r[0])
         if a and "DİLİMİ" in a.upper() and not any(clean(x) for x in r[2:6]):
             last_title = tr_title(a)
+            header = None   # yeni dilim: önceki tablonun başlığı burada geçerli değil
+            continue
         if low(a).startswith("uygulama tarihi"):
             header = [clean(x) for x in r]
             # bazı tablolarda başlık iki satırdır: sütunun adı üst satırda, alt satırda yalnız hoca ya da hiçbir şey
@@ -215,23 +223,34 @@ def uygulama():
         if low(a).startswith("uygulama sayısı"):
             header = None
             continue
-        if not header:
-            continue
         d = parse_date(r[0])
-        if not d:
+        if not header:
+            # Tablosuz dilim (ör. Hayatın Evreleri): yalnız tarih ve saat yazılı satır = tüm sınıfın uygulaması
+            if d and last_title and clean(r[1]) and not any(clean(x) for x in r[2:]):
+                s, e = time_range(r[1])
+                name = re.sub(r"\s*Dilimi\s*$", "", last_title)
+                out.append({"d": d.isoformat(), "s": s, "e": e, "n": name, "hoca": "", "g": "*",
+                            "y": place_for(name), "dl": last_title})
+                WARN.append(f"uyg.xlsx satır {i+1}: {last_title} tablosuz oturum {d} {s}-{e} tüm sınıfa eklendi")
+            elif d:
+                WARN.append(f"uyg.xlsx satır {i+1}: tarihli satır bir tabloya ait değil, atlandı: {[clean(x)[:20] for x in r[:6]]}")
             continue
-        s, e = time_range(r[1])
+        s, e = time_range(r[1]) if d else (None, None)
         for ci in range(2, len(header)):
             val = clean(r[ci]) if ci < len(r) else ""
             h = header[ci]
             if not val or not h or low(h) == "saat":
                 continue
             if isinstance(r[ci], dt.datetime):
-                # Hareket dilimi: anatomy dates listed in their own column (with own time)
-                ad = r[ci].date()
+                # Hareket dilimi: anatomi tarihleri kendi sütununda (saati iki sütun sağda) ve tablonun
+                # diğer sütunları bittikten sonra da sürer (ilk sütunu boş satırlar)
+                ad = parse_date(r[ci])
                 ts, te = time_range(r[ci + 2] if ci + 2 < len(r) else "")
                 out.append({"d": ad.isoformat(), "s": ts, "e": te, "n": "Anatomi",
                             "hoca": "", "g": "*", "y": place_for("anatomi"), "dl": dilim})
+                continue
+            if not d:
+                WARN.append(f"uyg.xlsx satır {i+1} sütun {ci+1}: tarihsiz satırda grup hücresi ({val[:20]}), atlandı")
                 continue
             name, hoca = split_header(h)
             name = name.replace("Şimdi Burada", "Şimdi ve Burada").replace(" Ve ", " ve ")
@@ -433,12 +452,45 @@ def diff(prev, new, now):
     return ch
 
 
+def _mins(x):
+    return int(x[:2]) * 60 + int(x[3:]) if x else None
+
+
+def anatomi_birlestir(ev, uy):
+    """Hareket dilimi anatomi uygulaması hem ders programında ('Anatomi Uygulama 3 / 21') hem uygulama tablosunda yazılı.
+    Öğrenci aynı oturumu iki kez görmesin: ders programı satırı kalır (sıra numarasıyla), uygulama olarak gösterilir,
+    yeri uygulama tablosundan alınır; iki belgede saat farklıysa satıra not düşülür."""
+    keep, n_tab = [], 0
+    for u in uy:
+        if not (u["n"] == "Anatomi" and u["g"] == "*"):
+            keep.append(u)
+            continue
+        n_tab += 1
+        a, b = _mins(u["s"]), _mins(u["e"])
+        hits = [e for e in ev if e["d"] == u["d"] and "ANATOM" in e["t"].upper().replace("i", "İ") and "UYGULAMA" in e["t"].upper()
+                and e["s"] and e["e"] and a is not None and b is not None and _mins(e["s"]) < b and _mins(e["e"]) > a]
+        if not hits:
+            keep.append(u)
+            WARN.append(f"anatomi {u['d']} {u['s']}: ders programında yok, uygulama tablosundan eklendi")
+            continue
+        for e in hits:
+            e["k"] = "uyg"
+            e["uy"] = u["y"]
+            if (e["s"], e["e"]) != (u["s"], u["e"]):
+                e["not"] = f"Uygulama tablosunda saat {u['s']}–{u['e']} yazıyor"
+                WARN.append(f"anatomi {u['d']}: ders programı {e['s']}-{e['e']}, uygulama tablosu {u['s']}-{u['e']}")
+    n_ders = sum(1 for e in ev if re.search(r"ANATOM.*UYGULAMA\s*\d+\s*/\s*\d+", e["t"].upper().replace("i", "İ")))
+    if n_tab and n_ders != n_tab:
+        WARN.append(f"anatomi: ders programında {n_ders}, uygulama tablosunda {n_tab} oturum")
+    return keep
+
+
 def main():
     now = dt.datetime.now(TZ)
     prev = json.load(open(ARGS.prev, encoding="utf-8")) if ARGS.prev and os.path.exists(ARGS.prev) else None
     st = students()
     ev, weekly = ders()
-    uy = uygulama()
+    uy = anatomi_birlestir(ev, uygulama())
     week, am = amfi()
     pg, pm = pdo()
     prev_sk = {}
@@ -494,7 +546,9 @@ def main():
     json.dump(data, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(json.dumps({"changed": bool(prev) and prev.get("hash") != content_hash, "new_changes": len(new_ch),
                       "students": len(st), "events": len(ev), "uyg": len(uy), "amfi": len(am), "amfiWeek": week,
-                      "pdo": len(pm), "secmeli": len(sec or [])}, ensure_ascii=False))
+                      "pdo": len(pm), "secmeli": len(sec or []), "uyari": len(WARN)}, ensure_ascii=False))
+    for w in WARN:
+        print("uyarı:", w, file=sys.stderr)
 
 
 if __name__ == "__main__":

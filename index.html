@@ -2133,7 +2133,7 @@ const TERM_START = "2026-09-28", TERM_END = "2027-06-11";
 
 function kindOf(t){
   const u = t.toLocaleUpperCase("tr");
-  if (u.startsWith("ÖĞLE ARASI")) return "lunch";
+  if (/^ÖĞLE\s*(ARASI|TATİLİ|YEMEĞİ)/.test(u)) return "lunch";   // Dönem 1–2 "ÖĞLE ARASI", Dönem 3 "ÖĞLE TATİLİ"
   if (u.startsWith("SERBEST ÇALIŞMA")) return "free";
   if (/SEÇMELİ/.test(u)) return "sec";
   if (/SINAV/.test(u)) return "exam";
@@ -2142,6 +2142,11 @@ function kindOf(t){
   if (u.startsWith("UYGULAMA")) return "slot";
   if (u.startsWith("HASTA BAŞI")) return "uyg";
   return "amfi";
+}
+// "DÖNEM 2 SINAV" gibi satırlar başka dönemin sınavını bildirir (o saatte bu dönemin dersi yok): öğrencinin sınavı değildir
+function otherExam(t, n){
+  const m = String(t || "").toLocaleUpperCase("tr").match(/D[ÖO]NEM\s*-?\s*(\d)\s*-?\s*S[İI]NAV/);
+  return !!m && +m[1] !== (n || (me && me.d) || 1);
 }
 function roomFor(date, s, e, strict){
   // strict: yalnız öğrencinin grubuna/alt grubuna açıkça yazılmış amfi satırı (uygulamalar için)
@@ -2165,6 +2170,12 @@ function similar(a,b){
   const A = n(a), B = n(b);
   return ["şimdi","öğrenme","beslenme","iletişim","dikiş","nabız"].some(k => A.includes(k) && B.includes(k));
 }
+// ders programındaki uygulama satırı ile uygulama tablosundaki kayıt aynı oturum mu (ör. "FİZYOLOJİ UYGULAMA (…)" ~ "Fizyoloji")
+function sameSession(t, n){
+  const k = s => String(s || "").toLocaleLowerCase("tr").replace(/[^a-zçğıöşü ]/g, " ");
+  const T = k(t), w = k(n).trim().split(/\s+/)[0] || "";
+  return /uygulama/.test(T) && w.length >= 4 && T.includes(w);
+}
 let SLOTS = [...new Set((D.secmeli||[]).map(x => x.s).filter(Boolean))].sort();
 // seçmeli seçimi her dönem için ayrı saklanır (Dönem 1 eski anahtarını korur)
 const secKey = slot => (me && me.d > 1 ? `sec${me.d}_` : "sec_") + slot.replace(":","");
@@ -2177,14 +2188,33 @@ function buildDay(date){
   const out = [];
   const lectures = (EV[date] || []).filter(e => !e.g || hit(e.g));
   const PG = me.p && D.pdoGroups[me.p];
-  const prac = (UY[date] || []).filter(u => !(PG && /PDÖ/i.test(u.n)) && hit(u.g));
+  // tablodaki PDÖ satırları: PDÖ grubu bilinen öğrenciye PDÖ listesinden gelir; "G2" gibi tek bir PDÖ grubuna yazılmış satır
+  // (ör. "UYGULAMA (PDÖ-G2 Grubu)") aynı adlı uygulama alt grubuyla karıştırılmaz
+  const prac = (UY[date] || []).filter(u => !(/PDÖ/i.test(u.n) && (PG || /^[A-H][1-4]$/i.test(String(u.g).trim()))) && hit(u.g));
   if (PG) for (const ss of PG.ses) if (ss.d === date)
     prac.push({d:date, s:ss.s, e:ss.e, n:"PDÖ", hoca:PG.tutor, g:me.p, y:PG.room, dl:"Yaşamın Moleküler Temelleri Dilimi", pdoSub:true});
   const anySec = mySecIds().length > 0;
   for (const ev of lectures){
     const k = ev.k || kindOf(ev.t);
+    if (k === "exam" && otherExam(ev.t)){
+      out.push({kind:"free", s:ev.s, e:ev.e, title:"Serbest çalışma", sub:ev.t});
+      continue;
+    }
     if (k === "slot"){
-      out.push({kind:"free", slot:true, s:ev.s, e:ev.e, title:"Uygulama saati – grubunun uygulaması yok", sub:"Tabloya göre bu saatte sana ait bir uygulama görünmüyor."});
+      // "grubunun uygulaması yok" ancak uygulama tablosu bu saati kapsıyorsa (aynı programdaki bir gruba bu saatte uygulama
+      // yazılmışsa) söylenir. Tablo bu saati hiç kapsamıyorsa ders programındaki satır olduğu gibi, notla gösterilir.
+      const L = t => String(t).replace(/^(\d|mp|pdo):/i, "").charAt(0).toUpperCase();
+      const aud = Array.isArray(ev.g) && !ev.g.includes("*") ? ev.g.map(L) : null;
+      const a1 = toMin(ev.s), a2 = toMin(ev.e);
+      const covered = (UY[date] || []).some(u => overlap(a1, a2, toMin(u.s), toMin(u.e)) && (!aud || [].concat(u.g).some(t => t === "*" || aud.includes(L(t)))))
+        || prac.some(u => overlap(a1, a2, toMin(u.s), toMin(u.e)))
+        || Object.values(D.pdoGroups || {}).some(pg => (pg.ses || []).some(ss => ss.d === date && overlap(a1, a2, toMin(ss.s), toMin(ss.e))));
+      if (covered){
+        out.push({kind:"free", slot:true, s:ev.s, e:ev.e, title:"Uygulama saati – grubunun uygulaması yok", sub:"Tabloya göre bu saatte sana ait bir uygulama görünmüyor."});
+        continue;
+      }
+      out.push({kind:"uyg", s:ev.s, e:ev.e, title: /^UYGULAMA\s*$/i.test(ev.t) ? "Uygulama" : ev.t, raw:ev.t, hoca:ev.h, dilim:ev.dl,
+        where: niceYer(ev.y) || "Yeri fakülte sitesinde duyurulur", note:"Uygulama tablosunda bu saatin ayrıntısı yok", src:"Ders programı"});
       continue;
     }
     const item = {kind:k, s:ev.s, e:ev.e, title:ev.t, raw:ev.t, hoca:ev.h, ad:ev.ad, dilim:ev.dl, src:"Ders programı"};
@@ -2199,7 +2229,8 @@ function buildDay(date){
       item.title = c.ad; item.where = c.yer; item.hoca = c.hoca; item.dilim = "Seçmeli ders"; item.secId = c.id; item.bilgi = c.bilgi;
       item.src = "Seçmeli ders amfi programı";
       if (note){ item.note = note; item.changed = true; if (/yapılmayacak/i.test(note)) item.cancelled = true; }
-    } else item.where = niceYer(ev.y);
+    } else item.where = ev.uy || niceYer(ev.y);
+    if (ev.not) item.note = ev.not;   // kaynaktaki tutarsızlık notu (ör. iki belgede farklı saat, kaynakta yazılmamış saat)
     if (ev.an){   // Dönem 2 anatomi uygulaması: öğrencinin salonu ve masası
       const t = (me.tags || []).find(x => /^anyer:/.test(x)), ag = (me.tags || []).find(x => /^an:\d$/.test(x));
       if (t){ const [sa, ma] = t.slice(6).split("."); item.where = `${item.where ? item.where + " · " : ""}${sa}. salon, ${ma}. masa`; }
@@ -2209,7 +2240,19 @@ function buildDay(date){
   }
   for (const u of prac){
     const isPdo = /PDÖ/i.test(u.n);
-    const note = /TELAF/i.test(u.g) ? "Telafi" : (/TÜM|\*/i.test(u.g) ? "Tüm gruplar" : me.partial && !me.a && /^[A-H][12]$/i.test(String(u.g).trim()) ? `${String(u.g).trim().toUpperCase()} alt grubunun uygulaması · alt grubun listede yok, kendi alt grubunu kontrol et` : null);
+    const note = /TELAF/i.test(u.g) ? "Telafi" : (/TÜM|\*/i.test(u.g) ? "Tüm gruplar" : me.partial && !me.a && !u.pdoSub && /^[A-H][12]$/i.test(String(u.g).trim()) ? `${String(u.g).trim().toUpperCase()} alt grubunun uygulaması · alt grubun listede yok, kendi alt grubunu kontrol et` : null);
+    // Aynı oturum hem ders programında hem uygulama tablosunda / PDÖ listesinde yazılıysa bir kez gösterilir
+    // (ör. "FİZYOLOJİ 1. UYGULAMASI (TÜM GRUPLAR Amfide yapılacak)" + tablodaki "Fizyoloji"; "UYGULAMA (PDÖ-G2 Grubu)" + PDÖ oturumu)
+    const ti = out.findIndex(o => o.src === "Ders programı" && o.s === u.s && o.e === u.e &&
+      (isPdo ? o.kind === "pdo" : (o.kind === "amfi" || o.kind === "uyg") && sameSession(o.raw, u.n)));
+    if (ti >= 0 && isPdo) out.splice(ti, 1);   // PDÖ listesi/tablosu salon ve eğiticiyi de verir
+    else if (ti >= 0){
+      const o = out[ti];
+      o.kind = "uyg";
+      if (!o.where || /bak$/.test(o.where)) o.where = u.y || o.where;
+      o.hoca = o.hoca || u.hoca; o.note = o.note || note; o.grp = u.g;
+      continue;
+    }
     out.push({kind: isPdo? "pdo":"uyg", s:u.s, e:u.e,
       title: isPdo ? (u.pdoSub ? `PDÖ oturumu · ${u.g} grubu` : `PDÖ oturumu (grup ${u.g})`) : (/uygulama|sınav/i.test(u.n) ? u.n : u.n + " uygulaması"),
       raw:u.n, hoca:u.hoca, dilim:u.dl, where: isPdo && !u.pdoSub ? "PDÖ salonu – amfi programına bak" : (u.y || "Yeri fakülte sitesinde duyurulur"),
@@ -2791,7 +2834,7 @@ async function renderExams(){
   for (const e of pool){
     if (e.d < now) continue;
     const u = e.t.toLocaleUpperCase("tr");
-    if (!/SINAV/.test(u) || /^SERBEST/.test(u)) continue;
+    if (!/SINAV/.test(u) || /^SERBEST/.test(u) || otherExam(e.t, n)) continue;
     const k = e.d+e.t.replace(/SINAV(LARI|I)?/,"SINAV");
     const same = seen.get(k);
     if (same){ if (e.s && e.s < same.s) same.s = e.s; if (e.e && e.e > same.e) same.e = e.e; if (!same.y && e.y) same.y = e.y; continue; }
@@ -3254,7 +3297,7 @@ window.PROG = {
     const ex = [], seen = new Set(), dl = {};
     for (const e of D.events){
       const U = String(e.t || "").toLocaleUpperCase("tr"), own = !e.g || hit(e.g);
-      if (/SINAV|SÖZLÜ/.test(U) && !/^SERBEST/.test(U)){
+      if (/SINAV|SÖZLÜ/.test(U) && !/^SERBEST/.test(U) && !otherExam(U, me.d)){
         if (!own && !ana(e.g)) continue;
         const s = saat(e.t) || e.s, k = e.d + "|" + U.replace(/\s*\(?\s*(SAAT:?\s*)?\d{1,2}[.:]\d{2}.*$/, "") + "|" + own;
         if (seen.has(k)) continue; seen.add(k);

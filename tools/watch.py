@@ -34,9 +34,21 @@ FILES = [
 ]
 
 
-def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90) as r:
-        return r.read()
+def get(url, tries=3):
+    """Geçici ağ hatalarında (zaman aşımı, bağlantı kopması, 5xx, 429) 3 kez dener (5 ve 15 sn arayla)."""
+    import time
+    import urllib.error
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code < 500 and e.code != 429 or i == tries - 1:
+                raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError):
+            if i == tries - 1:
+                raise
+        time.sleep(5 if i == 0 else 15)
 
 
 def doc_text(raw):
