@@ -370,12 +370,15 @@ details.fold > summary:hover{background:color-mix(in srgb, currentColor 5%, tran
 
 /* ---------- header menu + drawer ---------- */
 .top{display:grid;grid-template-columns:1fr auto;align-items:start;gap:10px 12px}
+/* üst çubuk her sekmede (harita, sayaç ve haftalık görünüm geniş olsa da) program sekmesindeki genişlikte kalır */
+header.top{width:100%;max-width:648px;margin-left:auto;margin-right:auto;box-sizing:border-box}
 .top .chips{grid-column:1 / -1}
 .brand{display:flex;align-items:center;gap:11px}
 @media (min-width:1000px){body:not(.guest) .brand small{white-space:nowrap}}
 @media (min-width:700px) and (max-width:999px){body:not(.guest) .blogo{display:none}}
 .blogo{width:40px;height:40px;border-radius:11px;flex:none;box-shadow:0 3px 10px rgba(6,70,54,.22)}
-.brand small.bsec{font-size:13.5px;text-transform:none;letter-spacing:0;color:var(--accent);margin-top:2px}
+.brand small.bsec{font-size:13.5px;text-transform:none;letter-spacing:0;color:var(--accent);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:999px){.brand,.brand > div{min-width:0}}
 @media (max-width:360px){.blogo{width:34px;height:34px;border-radius:9px}}
 .menubtn{position:relative;width:46px;height:46px;border-radius:13px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--ink);flex:none}
 .menubtn:hover{border-color:var(--accent)}
