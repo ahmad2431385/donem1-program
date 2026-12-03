@@ -2560,10 +2560,15 @@ async function login(no, pick){
   no = canon(no);
   if (no.length < 8) return false;
   const h = await hashNo(no, (IDX && IDX.kdf) || D1.kdf);
+  // erişim ayarları (erisim.json, yayın sırasında giriş dizinine eklenir): engelli numara, kapalı dönem
+  const ER = (IDX && IDX.erisim) || {}, KD = ER.kapaliDonemler || {};
+  if ((ER.engel || []).includes(h)) return {error: ER.engelMesaj || "Bu öğrenci numarası için erişim kapatılmıştır.", sebep:"engelli numara"};
   let recs = IDX && IDX.sk ? IDX.sk[h] : null;
   if (!recs && D1.sk && D1.sk[h]) recs = {"1": D1.sk[h]};
   if (!recs) return false;
-  const ds = Object.keys(recs).map(Number).sort((a,b) => a-b);
+  const all = Object.keys(recs).map(Number).sort((a,b) => a-b);
+  const ds = all.filter(d => !KD[d]);
+  if (!ds.length) return {error: KD[all[0]] || "Dönemin için site şu an kapalıdır.", sebep:"dönem kapalı"};
   let n = pick || +store.get("ogrDonem");
   if (!ds.includes(n)) n = ds.length === 1 ? ds[0] : 0;
   if (!n) return {choose: ds, no};
@@ -2615,7 +2620,7 @@ $("loginForm").addEventListener("submit", async ev => {
   store.del("ogrDonem");
   const r = await login(v);
   if (r && r.choose){ askDonem(r.no, r.choose); return; }
-  if (r && r.error){ hataSay++; (window.KAYIT_Q = window.KAYIT_Q || []).push({olay:"başarısız giriş", denenen:canon(v).slice(0, 14), deneme:hataSay, sebep:"program yüklenemedi"}); if (window.KAYIT_VH) window.KAYIT_VH(r.error); $("loginErr").textContent = r.error; return; }
+  if (r && r.error){ hataSay++; (window.KAYIT_Q = window.KAYIT_Q || []).push({olay:"başarısız giriş", denenen:canon(v).slice(0, 14), deneme:hataSay, sebep:r.sebep || "program yüklenemedi"}); if (window.KAYIT_VH) window.KAYIT_VH(r.error); $("loginErr").textContent = r.error; return; }
   if (!r){ hataSay++; (window.KAYIT_Q = window.KAYIT_Q || []).push({olay:"başarısız giriş", denenen:canon(v).slice(0, 14), deneme:hataSay, sebep:"listede yok"}); $("loginErr").textContent = "Bu numara Dönem 1–5 Türkçe öğrenci listelerinde bulunamadı. Rakamları kontrol et: numara 10 hanelidir."; return; }
   $("loginErr").textContent = ""; view = istNow().date; toProgram(); show(); (window.KAYIT_Q = window.KAYIT_Q || []).push({olay:"giriş", deneme:hataSay + 1}); hataSay = 0;
 });
@@ -2637,7 +2642,7 @@ setInterval(() => {
 }, 60000);
 
 const saved = store.get("ogrNo");
-if (saved){ const r = await login(saved); if (r && r.choose){ show(); askDonem(r.no, r.choose); } else { show(); if (r === true) (window.KAYIT_Q = window.KAYIT_Q || []).push("açılış"); } }
+if (saved){ const r = await login(saved); if (r && r.choose){ show(); askDonem(r.no, r.choose); } else { show(); if (r === true) (window.KAYIT_Q = window.KAYIT_Q || []).push("açılış"); else if (r && r.sebep){ store.del("ogrNo"); store.del("ogrDonem"); $("loginErr").textContent = r.error; } } }
 else { show(); (window.KAYIT_Q = window.KAYIT_Q || []).push("misafir açılış"); }
 
 // odak sayacı sayfası için: bugünkü dersler ve sıradaki sınav

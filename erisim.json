@@ -1,0 +1,16 @@
+{
+  "NASIL": "Siteye erişim ayarları. Değiştirip kaydedince 1-2 dakikada sitede geçerli olur. Kapatmak için site_kapali: true; açmak için false. Tarih yazılırsa kapatma yalnız o aralıkta geçerli olur. Tarihler İstanbul saatiyle 'YYYY-AA-GG SS:DD' biçiminde yazılır (ör. 2027-01-15 09:00); boş bırakılırsa kullanılmaz. Dönemler sayı olarak yazılır (ör. [4, 5]). Engelli numaralar tırnak içinde yazılır (ör. [\"0101234567\"]); yayınlanan siteye numara değil yalnız karması gider.",
+
+  "site_kapali": false,
+  "site_kapali_baslangic": "",
+  "site_kapali_bitis": "",
+  "site_kapali_mesaj": "Hemdem şu an kapalıdır. Lütfen daha sonra tekrar deneyin.",
+
+  "kapali_donemler": [],
+  "donem_kapali_baslangic": "",
+  "donem_kapali_bitis": "",
+  "donem_kapali_mesaj": "Dönem {donem} için Hemdem şu an kapalıdır.",
+
+  "engelli_numaralar": [],
+  "engelli_mesaj": "Bu öğrenci numarası için Hemdem'e erişim kapatılmıştır."
+}
