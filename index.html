@@ -1028,34 +1028,17 @@ body[data-route="hakkinda"] #infoView .ig[data-p="hakkinda"],body[data-route="ki
 .ig-list,.ig-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px;line-height:1.55}
 .ig-steps li::marker{font-weight:700;color:var(--accent)}
 .ig-note{font-size:13.5px;color:var(--muted)}
-#infoView .ct-hero p{margin:0 0 14px;color:var(--muted);line-height:1.55}
-#infoView .ct-box{border:1px solid var(--line);border-radius:14px;overflow:hidden}
-#infoView .ct-who{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--accent-soft)}
-#infoView .ct-av{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(140deg,#13a07c,#0b6b55);color:#fff;font:700 15px/1 var(--display);letter-spacing:.02em}
-#infoView .ct-who b{display:block;font-size:15.5px}
-#infoView .ct-who small{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
-#infoView .ct-ch{--c:var(--accent);display:flex;align-items:center;gap:12px;padding:13px 14px;text-decoration:none;color:var(--ink);border-top:1px solid var(--line);transition:background .15s;-webkit-tap-highlight-color:transparent}
-#infoView .ct-ch:hover{background:color-mix(in srgb,var(--c) 6%,transparent)}
-#infoView .ct-ch:active{background:color-mix(in srgb,var(--c) 11%,transparent)}
-#infoView .ct-wa{--c:#1e9e57}
-#infoView .ct-ic{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;color:#fff;background:var(--c)}
-#infoView .ct-tx{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
-#infoView .ct-tx b{font-size:13px;font-weight:600;color:var(--muted)}
-#infoView .ct-val{font-size:15px;font-weight:600;color:var(--ink);overflow-wrap:break-word}
-#infoView .ct-mail .ct-val{font-size:14.5px}
-#infoView .ct-tx small{font-size:12.5px;font-weight:400;color:var(--muted);margin-top:2px;line-height:1.4}
-#infoView .ct-ar{flex:none;color:var(--muted)}
-#infoView .ct-ch:hover .ct-ar{color:var(--c)}
-#infoView .ct-tips h3{font-size:15px;margin:0 0 10px;font-family:var(--body);font-weight:700;letter-spacing:0}
-#infoView .ct-tips ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
-#infoView .ct-tips li{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.45}
-#infoView .ct-t{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);margin-top:-1px}
-#infoView .ct-faq{display:flex;align-items:center;gap:12px;padding:14px 16px;text-decoration:none;color:var(--ink)}
-#infoView .ct-faq span{flex:1}
-#infoView .ct-faq b{display:block;font-size:14.5px}
-#infoView .ct-faq small{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
-#infoView .ct-faq svg{color:var(--muted)}
-#infoView .ct-faq:hover{border-color:var(--accent)}
+#infoView .ct-list{margin:12px 0 0;border-top:1px solid var(--line)}
+#infoView .ct-list > div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.45}
+#infoView .ct-list dt{color:var(--muted)}
+#infoView .ct-list dd{margin:0;font-weight:500;overflow-wrap:break-word}
+#infoView .ct-list a{color:var(--accent);text-decoration:none}
+#infoView .ct-list a:hover{text-decoration:underline;text-underline-offset:3px}
+#infoView .ct-list > div:last-child{border-bottom:none;padding-bottom:0}
+#infoView .ig[data-p="iletisim"] h3{font:700 15px/1.4 var(--body);letter-spacing:0;margin-bottom:10px}
+#infoView .ig[data-p="iletisim"] .ig-list{font-size:14px;gap:5px}
+#infoView .ct-sss{margin-top:12px}
+#infoView .ct-sss a{color:var(--accent);font-weight:600}
 .ig-warn{border-color:color-mix(in srgb, var(--exam) 45%, var(--line));background:var(--exam-soft)}
 .ig-warn h3{color:var(--exam)}
 .ig-acc{padding:0}
@@ -1984,31 +1967,25 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
     </section>
 
     <section class="ig" data-p="iletisim">
-      <div class="card ct-hero">
+      <div class="card">
         <h2>İletişim</h2>
-        <p>Bir hata fark ettiyseniz, bir öneriniz ya da sorunuz varsa Hemdem'in geliştiricisine yazabilirsiniz. Her mesaj okunur ve Hemdem'i geliştirmek için kullanılır.</p>
-        <div class="ct-box">
-          <div class="ct-who"><span class="ct-av" aria-hidden="true">AM</span><span><b>Ahmad Omar Mukhtar</b><small>Hemdem geliştiricisi · İstanbul Tıp Fakültesi Dönem 1</small></span></div>
-          <a class="ct-ch ct-wa" href="https://wa.me/905518929758?text=Merhaba%2C%20Hemdem%20hakk%C4%B1nda%20yaz%C4%B1yorum." target="_blank" rel="noopener">
-          <span class="ct-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3.9 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg></span>
-          <span class="ct-tx"><b>WhatsApp</b><span class="ct-val">0551 892 97 58</span><small>Hızlı sorular ve kısa bildirimler için</small></span><svg class="ct-ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-        </a>
-          <a class="ct-ch ct-mail" href="mailto:ahmadomarmukhtar24@gmail.com?subject=Hemdem">
-          <span class="ct-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg></span>
-          <span class="ct-tx"><b>E-posta</b><span class="ct-val">ahmadomarmukhtar24<wbr>@gmail.com</span><small>Ayrıntılı bildirimler ve ekran görüntüleri için</small></span><svg class="ct-ar" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-        </a>
-        </div>
+        <p>Bir hata fark ettiyseniz, bir öneriniz ya da sorunuz varsa Hemdem'in geliştiricisine yazabilirsiniz.</p>
+        <dl class="ct-list">
+          <div><dt>Geliştirici</dt><dd>Ahmad Omar Mukhtar</dd></div>
+          <div><dt>WhatsApp</dt><dd><a href="https://wa.me/905518929758?text=Merhaba%2C%20Hemdem%20hakk%C4%B1nda%20yaz%C4%B1yorum." target="_blank" rel="noopener">0551 892 97 58</a></dd></div>
+          <div><dt>E-posta</dt><dd><a href="mailto:ahmadomarmukhtar24@gmail.com?subject=Hemdem">ahmadomarmukhtar24<wbr>@gmail.com</a></dd></div>
+        </dl>
       </div>
-      <div class="card ct-tips">
+      <div class="card">
         <h3>Hata bildirirken şunları eklerseniz çok yardımcı olur</h3>
-        <ul>
-          <li><span class="ct-t"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>Döneminiz ve grubunuz</li>
-          <li><span class="ct-t"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>Hatanın olduğu tarih ve saat</li>
-          <li><span class="ct-t"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>Hemdem'de ne gördüğünüz, asıl programda ne yazdığı</li>
-          <li><span class="ct-t"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>Mümkünse bir ekran görüntüsü</li>
+        <ul class="ig-list">
+          <li>Döneminiz ve grubunuz</li>
+          <li>Hatanın olduğu tarih ve saat</li>
+          <li>Hemdem'de ne gördüğünüz, asıl programda ne yazdığı</li>
+          <li>Mümkünse bir ekran görüntüsü</li>
         </ul>
+        <p class="ig-note ct-sss">Sorunuzun cevabı <a href="#sss">Sık sorulan sorular</a> sayfasında olabilir.</p>
       </div>
-      <a class="card ct-faq" href="#sss"><span><b>Sorunuzun cevabı hazır olabilir</b><small>Sık sorulan sorulara göz atın</small></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
     </section>
   </div>
 
