@@ -1,4 +1,4 @@
-name: Siteyi yayınla (GitHub Pages)
+name: Siteyi yayınla (Cloudflare Pages · hemdem.pages.dev)
 
 on:
   push:
@@ -8,8 +8,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -19,14 +17,10 @@ jobs:
   yayinla:
     runs-on: ubuntu-latest
     env:
-      # Cloudflare Pages: kod deposu gizli yapılınca sitenin asıl adresi (proje adı.pages.dev).
-      # CF_PROJE boşsa ya da CLOUDFLARE_API_TOKEN gizli anahtarı yoksa Cloudflare adımı atlanır.
+      # Site yalnız Cloudflare Pages'te yayınlanır: https://hemdem.pages.dev (proje adı.pages.dev).
       CF_PROJE: "hemdem"
       CLOUDFLARE_ACCOUNT_ID: e44c250634daabbeab5ae66fb5ea2322
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -67,33 +61,12 @@ jobs:
             && mv _site/sayac/index.obf.html _site/sayac/index.html \
             || echo "Sayaç karıştırılamadı; küçültülmüş hâli yayınlanıyor."
 
-      # Aynı (küçültülmüş ve karıştırılmış) site Cloudflare Pages'e de yüklenir.
-      # Bir hata olursa GitHub Pages yayını yine yapılır; site hiçbir zaman bozulmaz.
+      # Site Cloudflare Pages'e yüklenir. Geçici bir hata olursa 30 sn sonra bir kez daha denenir;
+      # yine olmazsa iş "başarısız" biter (GitHub depo sahibine e-posta atar) ve sitede önceki hâli kalır.
       - name: Cloudflare Pages'e yükle
-        if: env.CF_PROJE != '' && env.CLOUDFLARE_API_TOKEN != ''
-        continue-on-error: true
         run: |
-          npx --yes wrangler@3 pages project create "$CF_PROJE" --production-branch=main >/dev/null 2>&1 || true
-          npx --yes wrangler@3 pages deploy _site --project-name="$CF_PROJE" --branch=main --commit-dirty=true
-
-      - uses: actions/configure-pages@v5
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-
-      # GitHub tarafında geçici hatalar olabildiği için bir kez daha denenir.
-      - id: deploy1
-        uses: actions/deploy-pages@v4
-        continue-on-error: true
-
-      - name: Kısa bekleme (yeniden deneme öncesi)
-        if: steps.deploy1.outcome == 'failure'
-        run: sleep 30
-
-      - id: deploy2
-        if: steps.deploy1.outcome == 'failure'
-        uses: actions/deploy-pages@v4
-
-      - id: deployment
-        run: echo "page_url=${{ steps.deploy1.outputs.page_url || steps.deploy2.outputs.page_url }}" >> "$GITHUB_OUTPUT"
+          for i in 1 2; do
+            npx --yes wrangler@3 pages deploy _site --project-name="$CF_PROJE" --branch=main --commit-dirty=true && exit 0
+            [ "$i" = 1 ] && { echo "Yükleme başarısız, 30 sn sonra yeniden deneniyor"; sleep 30; }
+          done
+          exit 1

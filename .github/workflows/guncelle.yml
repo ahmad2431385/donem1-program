@@ -109,7 +109,7 @@ jobs:
           [ "${{ steps.watch.outputs.code }}" = "4" ] && echo "DİKKAT: Bazı sınav kuralları / kredi dosyaları değişti; Sınav·Not sayfasındaki kurallar gözden geçirilmeli (bkz. 'Sınav kuralları ve krediler' adımı)."
           exit 1
 
-  # Verinin kaydedildiği hâliyle siteyi GitHub Pages'te yayınla.
+  # Verinin kaydedildiği hâliyle siteyi Cloudflare Pages'te (hemdem.pages.dev) yayınla.
   # (GITHUB_TOKEN ile yapılan push başka iş akışlarını tetiklemediği için burada açıkça çağrılır.)
   # Bazı dönemler güncellenemese bile (iş "başarısız" görünür) kaydedilen veri yine yayınlanır.
   yayinla:
@@ -119,5 +119,3 @@ jobs:
     secrets: inherit
     permissions:
       contents: read
-      pages: write
-      id-token: write
