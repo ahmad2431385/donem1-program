@@ -1872,7 +1872,7 @@ function renderSync(){
   const when = "günde 24 kez, saatte bir";
   s.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px"><span class="dot" aria-hidden="true"></span><span><b>Otomatik güncelleme:</b> ${when}</span></span><span>·</span><span>Son kontrol ${fmtStamp(D.lastCheck)}</span><span>·</span><span>Son değişiklik ${fmtStamp(D.built)}</span>${D.amfiWeek? `<span>·</span><span>Amfi programı ${esc(D.amfiWeek)}</span>`:""}`;
 }
-const STALE_HOURS = 4;   // kontrol saatte bir yapılıyor; 4 saattir yapılmadıysa uyar
+const STALE_HOURS = 5;   // kontrol gündüz saatte bir, gece 3 saatte bir; 5 saattir yapılmadıysa uyar
 function renderStale(){
   const box = $("staleBox");
   try {

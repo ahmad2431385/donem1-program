@@ -101,6 +101,16 @@ def main():
     prev_ogr = json.load(open(prev_ogr_p, encoding="utf-8")) if os.path.exists(prev_ogr_p) else {"sk": {}}
     src = Src(a.cache, tmp)
     only = {int(x) for x in a.only.split(",") if x.strip()}
+    # kaynaklar önce paralel indirilir; hata olursa aşağıdaki asıl döngü aynı kaynağı yeniden dener ve hatayı orada bildirir
+    from concurrent.futures import ThreadPoolExecutor
+    jobs = [(0, "amfi", AMFI)] + [(d, k, sp) for d in sorted(SOURCES) if not only or d in only for k, sp in SOURCES[d].items()]
+    def _pre(j):
+        try:
+            src.get(*j)
+        except Exception:  # noqa: BLE001
+            src.mem.pop((f"d{j[0]}_{j[1]}" if j[0] else j[1], j[2][0]), None)
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        list(ex.map(_pre, jobs))
     import importlib
     report, failed, students = {}, [], {}
     for donem in sorted(SOURCES):
@@ -146,11 +156,14 @@ def main():
     sk = {}
     for h, rec in (d1.get("sk") or {}).items():
         sk.setdefault(h, {})["1"] = rec
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from hashpool import hash_many
+    HM = hash_many({no for st in students.values() for no in st}, salt, kdf["iter"])   # paralel; aynı sonuç
     for donem in sorted(SOURCES):
         if donem in students:
             an = d2mod.anatomi_static() if donem == 2 else None
             for no, tags in students[donem].items():
-                h = H(no)
+                h = HM[no]
                 if donem == 2:   # anatomi grubu, salonu ve masası (karma ile eşleşir; numara dosyada yok)
                     tags = tags + d2mod.anatomi_tags(h, (an or {}).get("ogr"))
                 sk.setdefault(h, {})[str(donem)] = tags

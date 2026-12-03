@@ -463,7 +463,10 @@ def main():
     # does not list student numbers. The page derives the same hash from the number the student types.
     kdf = (prev or {}).get("kdf") or {"salt": os.urandom(16).hex(), "iter": 200000}
     salt = bytes.fromhex(kdf["salt"])
-    H = lambda no: hashlib.pbkdf2_hmac("sha256", no.encode(), salt, kdf["iter"]).hex()[:24]
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from hashpool import hash_many
+    HM = hash_many(set(st) | set(pm), salt, kdf["iter"])   # çekirdek başına bir süreç: aynı sonuç, daha hızlı
+    H = HM.__getitem__
     sk = {}
     for no in sorted(set(st) | set(pm)):
         s_ = st.get(no)

@@ -3,7 +3,14 @@ name: Program verisini güncelle
 on:
   # Zamanlama GitHub'da değil, cron-job.org'da: orası saatte bir (günde 24 kez) GitHub API ile bu iş
   # akışını başlatır (workflow_dispatch). GitHub'ın kendi zamanlayıcısı saatinde çalışmadığı için kullanılmıyor.
-  workflow_dispatch: {}    # Actions sekmesinden elle çalıştırma düğmesi
+  # Gündüz (07:00–23:00) saatte bir; gece yalnız 02:00 ve 05:00'te (3 saatte bir) gerçekten çalışır.
+  # Diğer gece tetiklemeleri birkaç saniyede biter. Elle çalıştırırken "her saatte çalış" seçilirse saat bakılmaz.
+  workflow_dispatch:
+    inputs:
+      zorla:
+        description: "Saate bakmadan çalıştır"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -16,19 +23,33 @@ jobs:
   guncelle:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      calis: ${{ steps.saat.outputs.calis }}
     steps:
+      - name: Saat (İstanbul)
+        id: saat
+        run: |
+          h=$(TZ=Europe/Istanbul date +%-H)
+          if [ "${{ inputs.zorla }}" = "true" ] || [ "$h" -ge 7 ] || [ "$h" = 2 ] || [ "$h" = 5 ]; then c=1; else c=0; fi
+          echo "İstanbul saati $h → çalış=$c"
+          echo "calis=$c" >> "$GITHUB_OUTPUT"
+
       - uses: actions/checkout@v5
+        if: steps.saat.outputs.calis == '1'
 
       - uses: actions/setup-python@v6
+        if: steps.saat.outputs.calis == '1'
         with:
           python-version: "3.12"
 
       - name: Bağımlılıklar
+        if: steps.saat.outputs.calis == '1'
         run: pip install openpyxl==3.1.5
 
       # Dönem 1: indir, derle, kontrol et. Başarısız olursa önceki data.json korunur ve Dönem 2–5 yine
       # güncellenir; iş en sonda "başarısız" biter (GitHub depo sahibine e-posta atar).
       - name: Dönem 1 (indir, derle, kontrol et)
+        if: steps.saat.outputs.calis == '1'
         id: d1
         run: |
           set +e
@@ -44,6 +65,7 @@ jobs:
       # Dönem 2–5: her dönem bağımsız derlenir. Biri başarısız olursa o dönemin önceki dosyası korunur,
       # diğerleri yine yayınlanır; iş en sonda "başarısız" olarak biter ve GitHub depo sahibine e-posta atar.
       - name: Dönem 2–5 (indir, derle, kontrol et)
+        if: steps.saat.outputs.calis == '1'
         id: multi
         run: |
           set +e
@@ -52,6 +74,7 @@ jobs:
 
       # Sınav kuralları ve ders kredisi dosyaları (Dönem 1–5): açılıyor mu, değişti mi? (Sınav·Not sayfası için)
       - name: Sınav kuralları ve krediler
+        if: steps.saat.outputs.calis == '1'
         id: watch
         run: |
           set +e
@@ -59,6 +82,7 @@ jobs:
           echo "code=$?" >> "$GITHUB_OUTPUT"
 
       - name: Veriyi depoya kaydet
+        if: steps.saat.outputs.calis == '1'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -76,7 +100,7 @@ jobs:
           done
 
       - name: Sonuç
-        if: steps.d1.outputs.code != '0' || steps.d1.outputs.opt != '0' || steps.multi.outputs.code != '0' || steps.watch.outputs.code != '0'
+        if: steps.saat.outputs.calis == '1' && (steps.d1.outputs.code != '0' || steps.d1.outputs.opt != '0' || steps.multi.outputs.code != '0' || steps.watch.outputs.code != '0')
         run: |
           [ "${{ steps.d1.outputs.code }}" != "0" ] && echo "HATA: Dönem 1 güncellenemedi; önceki hâli korundu (bkz. 'Dönem 1' adımı)."
           [ "${{ steps.d1.outputs.opt }}" != "0" ] && echo "HATA: Dönem 1'in PDÖ ya da seçmeli ders dosyası indirilemedi; önceki hâli kullanıldı (bkz. 'Dönem 1' adımı)."
@@ -90,7 +114,7 @@ jobs:
   # Bazı dönemler güncellenemese bile (iş "başarısız" görünür) kaydedilen veri yine yayınlanır.
   yayinla:
     needs: guncelle
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.guncelle.outputs.calis == '1' }}
     uses: ./.github/workflows/pages.yml
     permissions:
       contents: read
