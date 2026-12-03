@@ -13,12 +13,20 @@ for f in ogr.json d2.json d3.json d4.json d5.json kampus.json; do [ -f "$f" ] &&
 # engelli numaralar giriş listesinden çıkar. Ayar dosyası bozuksa yayın yapılmaz (sitede önceki hâli kalır).
 python3 tools/erisim.py erisim.json _site || { echo "HATA: erisim.json uygulanamadı; yayın yapılmadı."; exit 1; }
 
+# veriler herkese açık olmaktan çıkar: dönem dosyaları gizli klasöre, öğrenci dizini kişi başına dosyalara;
+# yalnız sunucu fonksiyonları (functions/, sunucu/) yerlerini bilir
+[ -f _site/index.html ] && grep -q "Hemdem · kapalı" _site/index.html || python3 tools/kasa.py _site sunucu/veri.js || { echo "HATA: veri kasası hazırlanamadı; yayın yapılmadı."; exit 1; }
+[ -f sunucu/veri.js ] || printf 'export const VERI = "/_d/yok";\n' > sunucu/veri.js
+
+# adres kilidi: yayınlanan kopya yalnız hemdem.pages.dev'de çalışır
+for p in _site/index.html _site/sayac/index.html; do [ -f "$p" ] && sed -i 's/^const KILIT = false;/const KILIT = true;/' "$p"; done
+
 MIN='{"compress":{"passes":2},"mangle":{"toplevel":true},"format":{"comments":false}}'
 for p in index.html sayac/index.html; do
   [ -f "$p" ] && [ -f "_site/$p" ] || continue
   grep -q "Hemdem · kapalı" "_site/$p" && continue
   npx --yes html-minifier-terser@7.2.0 --collapse-whitespace --conservative-collapse --remove-comments --minify-css true \
-    --minify-js "$MIN" -o "_site/$p.min" "$p" && mv "_site/$p.min" "_site/$p" || echo "uyarı: $p küçültülemedi; olduğu gibi yayınlanıyor."
+    --minify-js "$MIN" -o "_site/$p.min" "_site/$p" && mv "_site/$p.min" "_site/$p" || echo "uyarı: $p küçültülemedi; olduğu gibi yayınlanıyor."
 done
 if npm i --no-save --no-audit --no-fund --silent javascript-obfuscator@4.1.1; then
   for p in index.html sayac/index.html; do

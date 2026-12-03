@@ -6,6 +6,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>StudyHemdem · Odak sayacı</title>
 <script>
+// adres kilidi: yayınlanan kopya yalnız Hemdem'in kendi adresinde çalışır (yayın sırasında true yapılır)
+const KILIT = false;
+if (KILIT && !/^(?:[a-z0-9-]+\.)?hemdem\.pages\.dev$/.test(location.hostname)){ document.documentElement.innerHTML = "<body>Bu sayfa Hemdem'in izinsiz bir kopyasıdır.</body>"; throw new Error("izinsiz kopya"); }
+</script>
+<script>
 /* Sayaç, programın "Sayaç" sekmesinde açılır (programın sayac/ klasörü). Bu sayfa doğrudan açılırsa programa yönlendirilir. */
 (function(){ if (/[?&]gomulu=1/.test(location.search)) document.documentElement.classList.add("gomulu");
   else if (window.top === window){ var h = location.hash; location.replace("../" + (h.indexOf("#sayac") === 0 ? h : "#sayac")); } })();
