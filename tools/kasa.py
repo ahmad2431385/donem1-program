@@ -47,6 +47,10 @@ def main():
     if os.path.exists(ogr_p):
         os.remove(ogr_p)
 
+    # eski herkese açık adreslere içi boş dosya: Cloudflare önbelleğindeki eski kopyaların yerini alır
+    for f in ("data.json", "ogr.json", "d2.json", "d3.json", "d4.json", "d5.json"):
+        open(os.path.join(site, f), "w").write('{"tasindi":true}')
+
     # olmayan bir dosya istenince Cloudflare ana sayfayı döndürmesin, gerçekten "bulunamadı" desin
     open(os.path.join(site, "404.html"), "w", encoding="utf-8").write(
         '<!DOCTYPE html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
