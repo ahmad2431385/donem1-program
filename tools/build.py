@@ -203,6 +203,13 @@ def uygulama():
             last_title = tr_title(a)
         if low(a).startswith("uygulama tarihi"):
             header = [clean(x) for x in r]
+            # bazı tablolarda başlık iki satırdır: sütunun adı üst satırda, alt satırda yalnız hoca ya da hiçbir şey
+            # yazar (ör. Hücre Dilimi: "Beslenme", "Şimdi Burada"). O sütunların adı üst satırdan alınır.
+            top = rows[i - 1] if i > 0 else ()
+            for ci in range(2, len(header)):
+                t = clean(top[ci]) if ci < len(top) else ""
+                if t and (not header[ci] or header[ci].startswith("(")) and "DİLİMİ" not in t.upper():
+                    header[ci] = t if not header[ci] or "(" in t else f"{t} {header[ci]}"
             dilim = last_title
             continue
         if low(a).startswith("uygulama sayısı"):
