@@ -3133,17 +3133,35 @@ async function refreshData(){
   if (_refreshing || !me) return;
   _refreshing = true;
   try {
-    const bust = "?t=" + Date.now();
-    const [a,b] = await Promise.all([veriAl(me.d||1), fetch("desc.json"+bust,{cache:"no-store"}).catch(()=>null)]);
+    const bust = "?t=" + Date.now(), n = me.d||1;
+    // Önce küçük durum dosyası (sunucu fonksiyonu çalışmaz, Cloudflare'in günlük istek sınırına sayılmaz):
+    // programın imzası aynıysa program yeniden indirilmez; saatlik kontrolde yalnız "son kontrol" saati değişir.
+    // Durum dosyası okunamazsa ya da imza farklıysa program eskisi gibi sunucudan indirilir.
+    if (API && D.sig){
+      const st = await fetch("durum.json"+bust,{cache:"no-store"}).then(r => r.ok ? r.json() : null).catch(() => null);
+      const k = st && st.donem && st.donem[n];
+      if (k && k.sig === D.sig && k.lastCheck){
+        _lastRefresh = Date.now();
+        if (k.lastCheck === D.lastCheck) return;
+        const b = await fetch("desc.json"+bust,{cache:"no-store"}).catch(()=>null);
+        const nodes = b && b.ok ? await b.json().catch(()=>null) : null;
+        if (nodes) DESC = nodes;
+        D.lastCheck = k.lastCheck;
+        renderSync(); renderStale(); renderWho(); renderChanges(); renderNow(); renderMain(); renderExams(); renderHome();
+        if (!document.querySelector("#secBody select:focus")) renderSec();
+        return;
+      }
+    }
+    const [a,b] = await Promise.all([veriAl(n), fetch("desc.json"+bust,{cache:"no-store"}).catch(()=>null)]);
     if (!a.ok) return;
     const nd = await a.json();
     _lastRefresh = Date.now();
     if (!nd || !nd.events || !nd.lastCheck) return;
-    if (nd.lastCheck === D.lastCheck && nd.hash === D.hash) return;
+    if (nd.lastCheck === D.lastCheck && nd.hash === D.hash && nd.sig === D.sig) return;
     const nodes = b && b.ok ? await b.json() : null;
     if (nodes) DESC = nodes;
-    if ((me.d||1) === 1) D1 = nd;
-    setData(nd, me.d||1);
+    if (n === 1) D1 = nd;
+    setData(nd, n);
     renderSync(); renderStale(); renderWho(); renderChanges(); renderNow(); renderMain(); renderExams(); renderHome();
     if (!document.querySelector("#secBody select:focus")) renderSec();
   } catch(e){ /* ağ yok: bir sonraki denemede */ }

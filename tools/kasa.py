@@ -7,13 +7,22 @@
   (k/<karma>.json). Böylece bütün öğrenci listesi kimseye toplu olarak gitmez.
 - Sayfanın açılışı için gereken herkese açık bilgiler (karma ayarı, son kontrol saati, erişim mesajları)
   durum.json'a yazılır.
+- Her dönem programının imzası ("sig": son kontrol saati dışındaki bütün içeriğin özeti) hem program dosyasına
+  hem durum.json'a (donem: {n: {sig, lastCheck}}) yazılır. Açık duran sayfa önce durum.json'a bakar (sunucu
+  fonksiyonu çalışmaz, günlük istek sınırına sayılmaz); programı yalnız imza değiştiyse yeniden indirir.
 Kullanım: python3 tools/kasa.py _site sunucu/veri.js
 """
+import hashlib
 import json
 import os
 import secrets
-import shutil
 import sys
+
+
+def imza(d):
+    """programın son kontrol saati dışındaki bütün içeriği (saatlik kontrolde yalnız lastCheck değişir)"""
+    return hashlib.sha256(json.dumps({k: v for k, v in d.items() if k not in ("lastCheck", "sig")},
+                                     sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
 
 
 def main():
@@ -35,15 +44,21 @@ def main():
     durum = {k: d1.get(k) for k in ("kdf", "lastCheck", "built", "hash", "amfiWeek", "schedule") if k in d1}
     durum["kdf"] = ogr.get("kdf") or d1["kdf"]
     durum["erisim"] = ogr.get("erisim") or {}
-    json.dump(durum, open(os.path.join(site, "durum.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
     d1.pop("sk", None)   # öğrenci dizini program dosyasında da durmaz
+    d1["sig"] = imza(d1)
+    durum["donem"] = {"1": {"sig": d1["sig"], "lastCheck": d1.get("lastCheck")}}
     json.dump(d1, open(os.path.join(kasa, "data.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     os.remove(os.path.join(site, "data.json"))
     for n in (2, 3, 4, 5):
         p = os.path.join(site, f"d{n}.json")
         if os.path.exists(p):
-            shutil.move(p, os.path.join(kasa, f"d{n}.json"))
+            d = json.load(open(p, encoding="utf-8"))
+            d["sig"] = imza(d)
+            durum["donem"][str(n)] = {"sig": d["sig"], "lastCheck": d.get("lastCheck")}
+            json.dump(d, open(os.path.join(kasa, f"d{n}.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+            os.remove(p)
+    json.dump(durum, open(os.path.join(site, "durum.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     if os.path.exists(ogr_p):
         os.remove(ogr_p)
 
