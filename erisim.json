@@ -6,7 +6,7 @@
   "site_kapali_bitis": "",
   "site_kapali_mesaj": "Hemdem şu an kapalıdır. Lütfen daha sonra tekrar deneyin.",
 
-  "kapali_donemler": [1],
+  "kapali_donemler": [],
   "donem_kapali_baslangic": "",
   "donem_kapali_bitis": "",
   "donem_kapali_mesaj": "Dönem {donem} için Hemdem şu an kapalıdır.",
