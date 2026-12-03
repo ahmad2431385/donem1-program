@@ -107,6 +107,7 @@ button{cursor:pointer}
 .secondary{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-weight:600}
 .secondary:hover{border-color:var(--accent)}
 .err{color:var(--exam);font-size:14px;min-height:1.2em}
+#loginErr:empty{display:none}
 
 /* now/next */
 .now{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -297,16 +298,27 @@ details.fold > summary:hover{background:color-mix(in srgb, currentColor 5%, tran
 .foot{font-size:12.5px;color:var(--muted);text-align:center;line-height:1.6}
 .lognote{margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
 .lognote[hidden]{display:none}
-.contact{margin-top:8px;padding:12px 4px 2px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);line-height:1.55;text-align:center;display:flex;flex-direction:column;gap:6px}
-.contact .ft-line{margin:0}
-.contact .ft-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px}
-.contact .ft-links a{font-size:12.5px;white-space:nowrap;text-decoration:none}
-.contact .ft-links a:hover,.contact .ft-line a:hover{text-decoration:underline}
-.contact .ft-line a{text-decoration:none}
+.contact{margin-top:8px;padding:18px 2px 4px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.5;display:flex;flex-direction:column;gap:14px}
+.contact .ft-top{display:flex;gap:28px;align-items:flex-start;justify-content:space-between}
+.contact .ft-brand{display:flex;gap:10px;align-items:flex-start;max-width:250px}
+.contact .ft-brand img{border-radius:9px;flex:none}
+.contact .ft-brand b{display:block;color:var(--ink);font-size:14.5px;font-family:var(--display);line-height:1.2;margin-bottom:2px}
+.contact .ft-brand small{display:block;font-size:12px;line-height:1.45}
+.contact .ft-links{display:grid;grid-template-columns:repeat(2,auto);gap:0 36px}
+.contact .ft-col{display:flex;flex-direction:column;gap:6px;min-width:0}
+.contact .ft-col h4{margin:0 0 2px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.contact .ft-col a{color:var(--ink);opacity:.82;font-weight:500;font-size:13px;text-decoration:none;white-space:nowrap}
+.contact .ft-col a:hover{color:var(--accent);opacity:1}
+@media (max-width:560px){
+  .contact .ft-top{flex-direction:column;gap:16px}
+  .contact .ft-brand{max-width:none}
+  .contact .ft-links{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+  .contact .ft-col a{white-space:normal}
+}
 /* alt bilgi yalnız giriş, program, sınav·not, hava, harita ve sayaç sayfalarında görünür */
 body[data-route="hakkinda"] #contact,body[data-route="kilavuz"] #contact,body[data-route="sss"] #contact,body[data-route="yasal"] #contact,body[data-route="iletisim"] #contact{display:none}
 .contact p{margin:0}
-.contact-c{margin:2px 0 0 !important;font-size:11.5px;line-height:1.5;opacity:.85;text-align:center}
+.contact-c{margin:0 !important;padding-top:10px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.5;opacity:.85;text-align:center}
 .contact-c img{width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
 .contact-l{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;margin-top:4px !important}
 .contact a{color:var(--accent);font-weight:600;overflow-wrap:anywhere}
@@ -387,7 +399,8 @@ header.top{width:100%;max-width:648px;margin-left:auto;margin-right:auto;box-siz
 .blogo{width:40px;height:40px;border-radius:11px;flex:none;box-shadow:0 3px 10px rgba(6,70,54,.22)}
 .brand small.bsec{font-size:13.5px;text-transform:none;letter-spacing:0;color:var(--accent);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:999px){.brand,.brand > div{min-width:0}}
-body.guest[data-route="program"] .brand small.bsec{display:none}   /* giriş ekranında sekme adı yazmaz */
+body.guest[data-route="program"] .brand small.bsec{display:none}
+body.guest #infoLine{display:none !important}   /* giriş ekranında güncelleme çubuğu yok */   /* giriş ekranında sekme adı yazmaz */
 @media (max-width:360px){.blogo{width:34px;height:34px;border-radius:9px}}
 .menubtn{position:relative;width:46px;height:46px;border-radius:13px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--ink);flex:none}
 .menubtn:hover{border-color:var(--accent)}
@@ -1033,8 +1046,6 @@ body[data-route="hakkinda"] #infoView .ig[data-p="hakkinda"],body[data-route="ki
 @media (prefers-color-scheme:dark){#infoView .ig-cbtn .ig-mail{color:#06231b}}
 .ig-back{display:none;align-self:flex-start;background:none;border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--accent);font-weight:600}
 body.guest .ig-back{display:inline-block}
-.login-links{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13.5px}
-.login-links a{color:var(--accent);font-weight:600;text-decoration:none}
 .welcome{border-color:color-mix(in srgb, var(--accent) 40%, var(--line))}
 .welcome .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #notView{display:none}
@@ -1441,7 +1452,6 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       <button class="primary" type="submit">Giriş yap</button>
     </form>
     <div class="err" id="loginErr" role="alert"></div>
-    <p class="login-links"><a href="#hakkinda">Hemdem nedir?</a><a href="#kilavuz">Kullanım kılavuzu</a><a href="#sss">Sık sorulan sorular</a><a href="#yasal">Yasal uyarı</a><a href="#iletisim">İletişim</a></p>
     <p class="lognote" id="logNote" hidden></p>
   </section>
 
@@ -1818,9 +1828,14 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
   </div>
 
   <footer class="contact" id="contact">
-    <p class="ft-line">Bir hata ya da öneriniz mi var? <a href="#iletisim">İletişim</a> sayfasından bize ulaşabilirsiniz.</p>
-    <nav class="ft-links" aria-label="Hemdem hakkında"><a href="#hakkinda">Hemdem nedir?</a><a href="#kilavuz">Kullanım kılavuzu</a><a href="#sss">SSS</a><a href="#yasal">Yasal uyarı ve gizlilik</a><a href="#iletisim">İletişim</a></nav>
-    <p class="contact-c"><img src="icon.svg" width="16" height="16" alt="">Hemdem · bağımsız bir öğrenci projesidir, fakülteyle resmî bağı yoktur · © 2026 · Tüm hakları mahfuzdur.</p>
+    <div class="ft-top">
+      <div class="ft-brand"><img src="icon.svg" width="32" height="32" alt=""><div><b>Hemdem</b><small>İstanbul Tıp öğrencileri için bağımsız bir öğrenci projesidir; fakülteyle resmî bir bağı yoktur.</small></div></div>
+      <nav class="ft-links" aria-label="Hemdem hakkında">
+        <div class="ft-col"><h4>Hemdem</h4><a href="#hakkinda">Hemdem nedir?</a><a href="#kilavuz">Kullanım kılavuzu</a><a href="#sss">Sık sorulan sorular</a></div>
+        <div class="ft-col"><h4>Destek</h4><a href="#iletisim">Hata bildir · öneride bulun</a><a href="#iletisim">İletişim</a><a href="#yasal">Yasal uyarı ve gizlilik</a></div>
+      </nav>
+    </div>
+    <p class="contact-c">© 2026 · Tüm hakları mahfuzdur.</p>
   </footer>
 </div>
 
