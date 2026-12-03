@@ -158,7 +158,25 @@ def main():
                 sk.pop(h)
         print("Yalnız izinli numaralar açık:", len(izinli))
 
-    ogr["erisim"] = {"kapaliDonemler": {str(d): dmesaj.replace("{donem}", str(d)) for d in donemler},
+    # 4) onay sıfırlama: {numara: "YYYY-AA-GG SS:DD"} → {karma: ISO zaman}; bu zamandan önceki yasal uyarı onayı geçersiz sayılır
+    sifirla = {}
+    oz = A.get("onay_sifirla") or {}
+    if not isinstance(oz, dict):
+        hata("'onay_sifirla' {\"numara\": \"YYYY-AA-GG SS:DD\"} biçiminde olmalı")
+    for no, z in oz.items():
+        no = re.sub(r"\D", "", str(no))
+        if 8 <= len(no) < 10:
+            no = no.zfill(10)
+        if len(no) < 8:
+            hata(f"'onay_sifirla' içinde geçersiz numara: '{no}'")
+        t = zaman(z, "onay_sifirla")
+        if t is None:
+            hata(f"'onay_sifirla' içinde {no} için tarih yazılmalı")
+        sifirla[hashlib.pbkdf2_hmac("sha256", no.encode(), salt, kdf["iter"]).hex()[:24]] = t.isoformat()
+    if sifirla:
+        print("Onayı sıfırlanan numara sayısı:", len(sifirla))
+
+    ogr["erisim"] = {"onaySifirla": sifirla, "kapaliDonemler": {str(d): dmesaj.replace("{donem}", str(d)) for d in donemler},
                      "engel": sorted(engel),
                      "engelMesaj": A.get("engelli_mesaj") or "Bu öğrenci numarası için Hemdem'e erişim kapatılmıştır.",
                      "yalnizIzinli": bool(izinli),

@@ -1941,10 +1941,12 @@ try{
     const S = await dr.json();
     D = D1 = Object.assign({events:[], uyg:[], amfi:[], weekly:[], secmeli:[], changes:[], pdoGroups:{}, secNot:"", _bos:true}, S);
     IDX = {kdf:S.kdf, erisim:S.erisim || {}};
+    window.ONAY_SIFIRLA = (S.erisim && S.erisim.onaySifirla) || {};
   } else if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){   // yalnız yerel denemede: eski düz dosyalar
     const [a, c] = await Promise.all([fetch("data.json"+bust,{cache:"no-store"}), fetch("ogr.json"+bust,{cache:"no-store"}).catch(()=>null)]);
     D = D1 = await a.json();
     if (c && c.ok) IDX = await c.json().catch(() => null);
+    window.ONAY_SIFIRLA = (IDX && IDX.erisim && IDX.erisim.onaySifirla) || {};
   } else throw new Error("durum.json yok");
   if (b && b.ok) DESC = await b.json();
 }catch(e){
@@ -2891,7 +2893,7 @@ async function login(no, pick){
     if (!recs && D1.sk && D1.sk[h]) recs = {"1": D1.sk[h]};
   }
   if (!recs) return ER.yalnizIzinli ? {error: ER.izinsizMesaj || "Hemdem şu an yalnız belirli öğrencilere açıktır.", sebep:"izinli değil"} : false;
-  ME_H = h;
+  ME_H = h; window.ME_KARMA = h;   // onay sıfırlama listesiyle karşılaştırmak için (numaranın kendisi değil)
   const all = Object.keys(recs).map(Number).sort((a,b) => a-b);
   const ds = all.filter(d => !KD[d]);
   if (!ds.length) return {error: KD[all[0]] || "Dönemin için site şu an kapalıdır.", sebep:"dönem kapalı"};
@@ -4171,9 +4173,9 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
     gonderiliyor = true;
     try {
       const me = window.KAYIT_ME && window.KAYIT_ME.no === no ? window.KAYIT_ME : {};
-      const kayit = [{olay:"yasal onay", no, donem:me.d || "", gruplar:me.gruplar || "", t:tarih(ne), not:`Yasal uyarı ve gizlilik metni (sürüm ${ONAY_SURUM}) okundu, anlaşıldı ve kabul edildi`, id:`onay${ONAY_SURUM}_${no}`}];
+      const kayit = [{olay:"yasal onay", no, donem:me.d || "", gruplar:me.gruplar || "", t:tarih(ne), not:`Yasal uyarı ve gizlilik metni (sürüm ${ONAY_SURUM}) okundu, anlaşıldı ve kabul edildi`, id:`onay${ONAY_SURUM}_${no}_${Date.parse(ne) || 0}`}];
       const r = await fetch(ONAY_KAYIT, {method:"POST", body:JSON.stringify(kayit), headers:{"Content-Type":"text/plain;charset=utf-8"}, redirect:"follow"});
-      if (r.ok && /tamam/.test(await r.text())) ls.set(`onayKayit${ONAY_SURUM}_${no}`, "1");
+      if (r.ok && /tamam/.test(await r.text()) && ls.get(anahtar()) === ne) ls.set(`onayKayit${ONAY_SURUM}_${no}`, "1");
     } catch(e){ /* sonraki açılışta yeniden denenir */ }
     finally { gonderiliyor = false; }
   };
@@ -4182,7 +4184,13 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
     const sinif = on => { if (document.body.classList.contains("onaysiz") !== on) document.body.classList.toggle("onaysiz", on); };   // yalnız değişince yaz (gözlemciler birbirini tetiklemesin)
     if (!giris){ kart.hidden = true; sinif(false); return; }
     kart.hidden = false;
-    const ne = ls.get(anahtar());
+    let ne = ls.get(anahtar());
+    // onay kaydı silindiyse (erisim.json · onay_sifirla), o tarihten önceki onay geçersizdir: yeniden onay istenir
+    const sf = (window.ONAY_SIFIRLA || {})[window.ME_KARMA || ""];
+    if (ne && sf && Date.parse(ne) < Date.parse(sf)){
+      try { localStorage.removeItem(anahtar()); localStorage.removeItem(`onayKayit${ONAY_SURUM}_${ls.get("ogrNo")}`); } catch(e){}
+      ne = null; $("onayCb").checked = false;
+    }
     sinif(!ne);
     $("onayYeni").hidden = !!ne; $("onayVerildi").hidden = !ne;
     if (ne){
