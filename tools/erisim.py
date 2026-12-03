@@ -100,6 +100,15 @@ def main():
     dk_bas, dk_bit = zaman(A.get("donem_kapali_baslangic"), "donem_kapali_baslangic"), zaman(A.get("donem_kapali_bitis"), "donem_kapali_bitis")
     if not aralikta(simdi, dk_bas, dk_bit):
         donemler = []
+    # "yalnız şu dönemler açık": listede olmayan bütün dönemler kapanır (tarih aralığından bağımsız)
+    try:
+        sadece_d = sorted({int(x) for x in (A.get("sadece_acik_donemler") or [])})
+    except (TypeError, ValueError):
+        hata("'sadece_acik_donemler' yalnız sayılardan oluşmalı, ör. [4, 5]")
+    if any(d < 1 or d > 6 for d in sadece_d):
+        hata("'sadece_acik_donemler' 1 ile 6 arasında olmalı")
+    if sadece_d:
+        donemler = sorted(set(donemler) | ({1, 2, 3, 4, 5} - set(sadece_d)))
     dmesaj = A.get("donem_kapali_mesaj") or "Dönem {donem} için Hemdem şu an kapalıdır."
 
     ogr_p, d1_p = os.path.join(site, "ogr.json"), os.path.join(site, "data.json")
@@ -122,28 +131,38 @@ def main():
     if donemler:
         print("Kapalı dönemler:", ", ".join(map(str, donemler)))
 
-    # 3) engelli numaralar (numara ya da hazır 24 haneli karma)
-    engel = set()
-    for x in A.get("engelli_numaralar") or []:
-        x = str(x).strip()
-        if re.fullmatch(r"[0-9a-f]{24}", x):
-            engel.add(x)
-        else:
+    # 3) engelli numaralar ve "yalnız şu numaralar açık" (numara ya da hazır 24 haneli karma)
+    def karmalar(alan):
+        out = set()
+        for x in A.get(alan) or []:
+            x = str(x).strip()
+            if re.fullmatch(r"[0-9a-f]{24}", x):
+                out.add(x)
+                continue
             no = re.sub(r"\D", "", x)
             if 8 <= len(no) < 10:
                 no = no.zfill(10)
             if len(no) < 8:
-                hata(f"'engelli_numaralar' içinde geçersiz numara: '{x}'")
-            engel.add(hashlib.pbkdf2_hmac("sha256", no.encode(), salt, kdf["iter"]).hex()[:24])
+                hata(f"'{alan}' içinde geçersiz numara: '{x}'")
+            out.add(hashlib.pbkdf2_hmac("sha256", no.encode(), salt, kdf["iter"]).hex()[:24])
+        return out
+    engel, izinli = karmalar("engelli_numaralar"), karmalar("sadece_acik_numaralar")
     for h in engel:
         ogr.get("sk", {}).pop(h, None)
         (d1.get("sk") or {}).pop(h, None)
     if engel:
         print("Engelli numara sayısı:", len(engel))
+    if izinli:   # listede olmayan herkes giriş dizininden çıkar (engelli listesi her zaman önceliklidir)
+        for sk in (ogr.get("sk", {}), d1.get("sk") or {}):
+            for h in [h for h in sk if h not in izinli]:
+                sk.pop(h)
+        print("Yalnız izinli numaralar açık:", len(izinli))
 
     ogr["erisim"] = {"kapaliDonemler": {str(d): dmesaj.replace("{donem}", str(d)) for d in donemler},
                      "engel": sorted(engel),
-                     "engelMesaj": A.get("engelli_mesaj") or "Bu öğrenci numarası için Hemdem'e erişim kapatılmıştır."}
+                     "engelMesaj": A.get("engelli_mesaj") or "Bu öğrenci numarası için Hemdem'e erişim kapatılmıştır.",
+                     "yalnizIzinli": bool(izinli),
+                     "izinsizMesaj": A.get("izinsiz_mesaj") or "Hemdem şu an yalnız belirli öğrencilere açıktır."}
     json.dump(ogr, open(ogr_p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     json.dump(d1, open(d1_p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("Erişim ayarları uygulandı.")

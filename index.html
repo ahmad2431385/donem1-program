@@ -2609,14 +2609,14 @@ async function login(no, pick){
   if (API){
     const r = await fetch(`/api/ogrenci?h=${h}`, {cache:"no-store"}).catch(() => null);
     if (!r) return {error:"Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.", sebep:"bağlantı"};
-    if (r.status === 404) return false;
+    if (r.status === 404) return ER.yalnizIzinli ? {error: ER.izinsizMesaj || "Hemdem şu an yalnız belirli öğrencilere açıktır.", sebep:"izinli değil"} : false;
     if (!r.ok) return {error:"Giriş şu an yapılamıyor. Biraz sonra tekrar dene.", sebep:"sunucu"};
     recs = await r.json().catch(() => null);
   } else {
     recs = IDX && IDX.sk ? IDX.sk[h] : null;
     if (!recs && D1.sk && D1.sk[h]) recs = {"1": D1.sk[h]};
   }
-  if (!recs) return false;
+  if (!recs) return ER.yalnizIzinli ? {error: ER.izinsizMesaj || "Hemdem şu an yalnız belirli öğrencilere açıktır.", sebep:"izinli değil"} : false;
   ME_H = h;
   const all = Object.keys(recs).map(Number).sort((a,b) => a-b);
   const ds = all.filter(d => !KD[d]);
@@ -2694,7 +2694,7 @@ setInterval(() => {
 }, 60000);
 
 const saved = store.get("ogrNo");
-if (saved){ const r = await login(saved); if (r && r.choose){ show(); askDonem(r.no, r.choose); } else { show(); if (r === true) (window.KAYIT_Q = window.KAYIT_Q || []).push("açılış"); else if (r && r.sebep){ if (/engelli|kapalı/.test(r.sebep)){ store.del("ogrNo"); store.del("ogrDonem"); } $("loginErr").textContent = r.error; } } }
+if (saved){ const r = await login(saved); if (r && r.choose){ show(); askDonem(r.no, r.choose); } else { show(); if (r === true) (window.KAYIT_Q = window.KAYIT_Q || []).push("açılış"); else if (r && r.sebep){ if (/engelli|kapalı|izinli/.test(r.sebep)){ store.del("ogrNo"); store.del("ogrDonem"); } $("loginErr").textContent = r.error; } } }
 else { show(); (window.KAYIT_Q = window.KAYIT_Q || []).push("misafir açılış"); }
 
 // odak sayacı sayfası için: bugünkü dersler ve sıradaki sınav
