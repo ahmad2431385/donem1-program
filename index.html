@@ -1794,12 +1794,16 @@ function buildDay(date){
       note, grp:u.g, src: u.pdoSub ? "PDÖ grup listesi" : "Uygulama tablosu"});
   }
   for (const a of (AM[date]||[])){
-    if (!(a.g && (Array.isArray(a.g) ? hit(a.g) : a.g === me.g))) continue;
+    const forMe = a.g && (Array.isArray(a.g) ? hit(a.g) : a.g === me.g);
+    // bütün Türkçe grubuna yazılmış uygulama satırı (ör. "TÜRKÇE GRUBU - ŞİMDİ BURADA UYGULAMA"): yeni ders eklemez,
+    // yalnız uygulama tablosundaki aynı uygulamanın yerini (amfisini) verir
+    if (!forMe && (a.g || !/T[ÜU]RK[ÇC]E\s*(TIP\s*)?GRUBU/i.test(a.t))) continue;
     const m = a.t.match(/(\d{1,2})[.:](\d{2})\s*-\s*(\d{1,2})[.:](\d{2})/);
     const s = m ? `${m[1].padStart(2,"0")}:${m[2]}` : a.s, e = m ? `${m[3].padStart(2,"0")}:${m[4]}` : a.e;
     const U = a.t.toLocaleUpperCase("tr");
     const name = /ŞİMDİ/.test(U) ? "Şimdi ve Burada uygulaması" : /ÖĞRENME/.test(U) ? "Öğrenme uygulaması" : /BESLENME/.test(U) ? "Beslenme uygulaması" : a.t;
     const dup = out.find(o => (o.kind==="uyg"||o.kind==="pdo") && overlap(toMin(o.s),toMin(o.e),toMin(s),toMin(e)) && similar(o.title, name));
+    if (!forMe){ if (dup && (!dup.where || /amfi programına bak/i.test(dup.where))){ dup.where = a.r; dup.whereSrc = "Haftalık amfi programı"; } continue; }
     if (dup){ dup.where = a.r; dup.whereSrc = "Haftalık amfi programı"; continue; }
     out.push({kind:"uyg", s, e, title:name, raw:name, where:a.r, whereSrc:"Haftalık amfi programı", src:"Haftalık amfi programı", note:"Uygulama tablosunda yok, amfi programında var"});
   }
@@ -1832,7 +1836,15 @@ function myChanges(){
   if (_myCh) return _myCh;
   const today = istNow().date;
   const mine = mySecIds();
-  _myCh = (D.changes||[]).filter(c => c.d >= today && c.g.some(g => g.startsWith("sec:") ? mine.includes(g.slice(4)) : (hitTag(g) || (me.p && g===me.p))));
+  let L = (D.changes||[]).filter(c => c.d >= today && c.g.some(g => g.startsWith("sec:") ? mine.includes(g.slice(4)) : (hitTag(g) || (me.p && g===me.p))));
+  // bir satır kaldırılıp sonra (yazımı az farklı da olsa) aynı gün ve saate geri eklendiyse ikisi de gösterilmez: program aslında değişmedi
+  const key = x => x ? String(typeof x === "string" ? x : x.t || "").toLocaleUpperCase("tr").replace(/\bTIP\b/g, "").replace(/[^A-ZÇĞİÖŞÜ0-9]/g, "") : "";
+  const drop = new Set();
+  for (const d of L) if (d.type === "del" && !drop.has(d)){
+    const back = L.find(a => a.type === "add" && !drop.has(a) && a.src === d.src && a.d === d.d && a.s === d.s && a.at > d.at && key(a.new) === key(d.old));
+    if (back){ drop.add(d); drop.add(back); }
+  }
+  _myCh = L.filter(c => !drop.has(c));
   return _myCh;
 }
 function renderChanges(){
@@ -1851,9 +1863,17 @@ function renderChanges(){
   $("chgCount").textContent = list.length + " yeni";
   $("chgBody").innerHTML = list.map(c => `
     <div class="chg"><span class="k">${fmtDate(c.d,false)} ${esc(c.s||"")}</span>
-    <span><span class="pill">${label[c.type]}</span>${chgText(c)} <span class="small" style="opacity:.75">· ${src[c.src]||""}, ${fmtStamp(c.at)} fark edildi</span></span></div>`).join("");
+    <span><span class="pill">${c.src === "amfi" && c.type === "del" ? "Amfi listesinden çıktı" : label[c.type]}</span>${chgText(c)} <span class="small" style="opacity:.75">· ${src[c.src]||""}, ${fmtStamp(c.at)} fark edildi</span>${halaVar(c) ? `<span class="small" style="display:block;font-weight:600">Ders, ders programında ve uygulama tablosunda hâlâ duruyor; yalnız amfi listesindeki satırı çıktı.</span>` : ""}</span></div>`).join("");
 }
 
+// amfi programından çıkan satırın dersi, ders programında ya da uygulama tablosunda hâlâ var mı?
+function halaVar(c){
+  if (c.src !== "amfi" || c.type !== "del") return false;
+  const t = String((c.old && c.old.t) || ""), m = t.match(/(\d{1,2})[.:](\d{2})\s*-\s*(\d{1,2})[.:](\d{2})/);
+  const s = m ? toMin(`${m[1].padStart(2,"0")}:${m[2]}`) : toMin(c.s), e = m ? toMin(`${m[3].padStart(2,"0")}:${m[4]}`) : toMin(c.e || c.s);
+  try { return buildDay(c.d).some(it => real(it) && it.src !== "Haftalık amfi programı" && overlap(toMin(it.s), toMin(it.e), s, e) && similar(it.title || "", t)); }
+  catch(x){ return false; }
+}
 function prettyT(t){ return String(t||"").replace(/^D[ÖO]NEM\s*\d\s*-?\s*(TÜRKÇE\s*(\+\s*İNGİLİZCE)?)?\s*-?\s*/i,"").replace(/\s*-\s*/g," – ").trim(); }
 function chgText(c){
   const o = c.old, n = c.new;
