@@ -1100,19 +1100,7 @@ body[data-route="ana"] #homeView{display:flex}
 #homeView #hmWho:empty{display:none}
 .tabbar button{white-space:nowrap}
 #homeView #who .acct{border-radius:16px}
-/* Taslak B · ince şerit: öğrenci kartı tek satır, kabul edilmiş onay küçük bir yazı */
-#homeView #who .acct{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 8px;border-radius:999px}
-#homeView #who .acct .av{width:30px;height:30px;flex:none}
-#homeView #who .acct .av svg{width:16px;height:16px}
-#homeView #who .acct .who{flex:none}
-#homeView #who .acct .who small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-#homeView #who .acct .who b{font-size:14px}
-#homeView #who .acct .grp{flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;border:none;padding:0;gap:5px;justify-content:flex-start;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 14px),transparent)}
-#homeView #who .acct .grp::-webkit-scrollbar{display:none}
-#homeView #who .acct .chip{font-size:12px;padding:3px 9px;flex:none}
-#homeView #who .outbtn{flex:none;width:34px;height:34px;padding:0;justify-content:center;border-radius:50%;background:var(--bg)}
-#homeView #who .outbtn span{display:none}
-@media (min-width:700px){#homeView #who .acct .grp{justify-content:flex-end;-webkit-mask-image:none;mask-image:none}}
+/* kabul edilmiş onay: öğrenci kartının altında küçük bir yazı */
 #homeView .onay:has(#onayVerildi:not([hidden]):not([open])){background:none;border:none;box-shadow:none;padding:0 6px;margin-top:-4px}
 #homeView #onayVerildi:not([open]) > summary{gap:7px}
 #homeView #onayVerildi:not([open]) > summary > span:last-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px}
