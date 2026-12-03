@@ -374,6 +374,7 @@ details.fold > summary:hover{background:color-mix(in srgb, currentColor 5%, tran
 @media (min-width:1000px){body:not(.guest) .brand small{white-space:nowrap}}
 @media (min-width:700px) and (max-width:999px){body:not(.guest) .blogo{display:none}}
 .blogo{width:40px;height:40px;border-radius:11px;flex:none;box-shadow:0 3px 10px rgba(6,70,54,.22)}
+.brand small.bsec{font-size:13.5px;text-transform:none;letter-spacing:0;color:var(--accent);margin-top:2px}
 @media (max-width:360px){.blogo{width:34px;height:34px;border-radius:9px}}
 .menubtn{position:relative;width:46px;height:46px;border-radius:13px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--ink);flex:none}
 .menubtn:hover{border-color:var(--accent)}
@@ -1342,7 +1343,8 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
   <header class="top">
     <div class="brand"><img class="blogo" src="icon.svg" width="40" height="40" alt="">
       <div><small id="brandSmall">İstanbul Tıp</small>
-      <h1 id="brandTitle">Hemdem</h1></div>
+      <h1 id="brandTitle">Hemdem</h1>
+      <small class="bsec" id="brandSec">Ders programı</small></div>
     </div>
     <nav class="tabbar" id="tabbar" aria-label="Bölümler">
       <button type="button" data-go="program" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Program</span></button>
@@ -3767,7 +3769,7 @@ function hook(){
     const h = iw.location.hash.slice(1) || "sayac", t = d.getElementById("brandTitle");
     window.tmhTitle = t ? t.textContent : "Odak sayacı";
     if (active() && location.hash.slice(1) !== h){ history.replaceState(null, "", "#" + h); window.dispatchEvent(new HashChangeEvent("hashchange")); }
-    else if (active()) $("brandTitle").textContent = window.tmhTitle;
+    else if (active()) $("brandSec").textContent = "StudyHemdem · " + window.tmhTitle;
   };
   iw.addEventListener("hashchange", fromFrame); fromFrame();
   new MutationObserver(() => { const on = d.body.classList.contains("tm-full"); body.classList.toggle("tmh-big", on); if (!on) requestAnimationFrame(fit); })
@@ -3800,18 +3802,20 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
 const DOC_T = document.title;
 const $ = id => document.getElementById(id);
 const drawer = $("drawer"), scrim = $("drawerScrim"), menuBtn = $("menuBtn");
-const brandT = $("brandTitle"), brandS = $("brandSmall"), T0 = [brandT.textContent, brandS.textContent];
+const brandT = $("brandTitle"), brandS = $("brandSmall"), brandSec = $("brandSec"), T0 = [brandT.textContent, brandS.textContent];
 const guest = () => document.body.classList.contains("guest");
 function setRoute(r){
   if (guest()) r = "program";   // giriş yapılmadan yalnız giriş sayfası
   const own = !guest() && brandS.dataset.prog || T0[1], full = r; r = r.split("/")[0];
   document.body.dataset.route = r; document.body.dataset.sub = full;
   document.querySelectorAll("[data-go]").forEach(b => b.dataset.go === full || (b.dataset.go === r && b.closest("#tabbar")) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
-  if (r === "notlar"){ brandT.textContent = "Sınavlar ve notlar"; brandS.textContent = own; document.title = "Sınavlar ve notlar · Hemdem"; }
-  else if (r === "hava"){ brandT.textContent = "Hava durumu"; brandS.textContent = "Türkiye · il ve ilçe"; document.title = "Hava durumu · Hemdem"; }
-  else if (r === "sayac"){ brandT.textContent = window.tmhTitle || "Odak sayacı"; brandS.textContent = "StudyHemdem"; document.title = window.tmhDocTitle || "Odak sayacı · StudyHemdem"; }
-  else if (r === "harita"){ brandT.textContent = "Yerleşke haritası"; brandS.textContent = "İstanbul Tıp · Çapa"; document.title = "Yerleşke haritası · Hemdem"; }
-  else { brandT.textContent = T0[0]; brandS.textContent = own; document.title = DOC_T; }
+  // her sekmede üç satır: İstanbul Tıp (ve dönem) · Hemdem · sekmenin adı
+  brandT.textContent = T0[0]; brandS.textContent = own;
+  if (r === "notlar"){ brandSec.textContent = "Sınavlar ve notlar"; document.title = "Sınavlar ve notlar · Hemdem"; }
+  else if (r === "hava"){ brandSec.textContent = "Hava durumu"; document.title = "Hava durumu · Hemdem"; }
+  else if (r === "sayac"){ brandSec.textContent = "StudyHemdem · " + (window.tmhTitle || "Odak sayacı"); document.title = window.tmhDocTitle || "Odak sayacı · StudyHemdem"; }
+  else if (r === "harita"){ brandSec.textContent = "Yerleşke haritası"; document.title = "Yerleşke haritası · Hemdem"; }
+  else { brandSec.textContent = "Ders programı"; document.title = DOC_T; }
 }
 const routeFromHash = () => setRoute(location.hash === "#notlar" ? "notlar" : location.hash === "#hava" ? "hava" : location.hash === "#harita" ? "harita" : /^#sayac(\/(grafik|gorunum|ses|ayar))?$/.test(location.hash) ? location.hash.slice(1) : "program");
 window.addEventListener("hashchange", routeFromHash);
