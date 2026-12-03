@@ -1619,7 +1619,7 @@ function mediaSync(){
   const ms = navigator.mediaSession; if (!ms || !window.MediaMetadata) return;
   try {
     const am = AMBS.find(a => a.id === S.amb) || AMBS[1], playing = !!ambNode;
-    ms.metadata = new MediaMetadata({title: playing ? am.n : "Odak sayacı", artist: playing ? "Arka plan sesi" : "Dönem 1 Programım", album: "Odak sayacı",
+    ms.metadata = new MediaMetadata({title: playing ? am.n : "Odak sayacı", artist: playing ? "Arka plan sesi" : "Hemdem", album: "Odak sayacı",
       artwork: [{src:"icon-512.png", sizes:"512x512", type:"image/png"}, {src:"icon-180.png", sizes:"180x180", type:"image/png"}]});
     ms.playbackState = playing ? "playing" : "paused";
     if (!msBound){
@@ -2683,7 +2683,7 @@ function route(){
   if (r !== "sayac" && document.body.classList.contains("tm-full")) setFull(false);
   $("brandSmall").textContent = "Studydoro";
   const RT = {sayac:"Odak sayacı", grafik:"Çalışma grafiği", gorunum:"Görünüm", ses:"Arka plan sesi", ayar:"Alarm ve ayarlar"};
-  $("brandTitle").textContent = RT[r] || "Programım";
+  $("brandTitle").textContent = RT[r] || "Hemdem";
   titleBase = RT[r] || progTitle;
   for (const a of drawer.querySelectorAll("[data-go]")){
     if (a.dataset.go === r) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");

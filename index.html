@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <script>window.KAYIT_EVQ = []; window.KAYIT_EV = (k, v) => window.KAYIT_EVQ.push([k, v]); window.LOG_URL = "https://script.google.com/macros/s/AKfycbxJTYYSvXdFhKfIUOYWtaBVEpca-Alui4nSL5V0HWpqWl5CRST-wUxeNNPmgRTCYzYxCw/exec";   /* kullanım kaydı: site yöneticisinin özel Google E-Tablosu (Apps Script web uygulaması adresi); boşsa kayıt yok */</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Programım · İstanbul Tıp</title>
+<title>Hemdem · İstanbul Tıp</title>
 <meta name="theme-color" content="#0b6b55">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Programım">
+<meta name="apple-mobile-web-app-title" content="Hemdem">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -1342,7 +1342,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
   <header class="top">
     <div class="brand"><img class="blogo" src="icon.svg" width="40" height="40" alt="">
       <div><small id="brandSmall">İstanbul Tıp</small>
-      <h1 id="brandTitle">Programım</h1></div>
+      <h1 id="brandTitle">Hemdem</h1></div>
     </div>
     <nav class="tabbar" id="tabbar" aria-label="Bölümler">
       <button type="button" data-go="program" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Program</span></button>
@@ -1602,7 +1602,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
 
 <div class="drawer-scrim" id="drawerScrim" hidden></div>
 <nav class="drawer" id="drawer" aria-label="Ana menü" inert>
-  <div class="dh"><img class="dlogo" src="icon.svg" width="42" height="42" alt=""><span class="dname"><b>Programım</b><small id="drawerSub">İstanbul Tıp Fakültesi</small></span><button class="x" id="drawerClose" type="button" aria-label="Menüyü kapat"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <div class="dh"><img class="dlogo" src="icon.svg" width="42" height="42" alt=""><span class="dname"><b>Hemdem</b><small id="drawerSub">İstanbul Tıp Fakültesi</small></span><button class="x" id="drawerClose" type="button" aria-label="Menüyü kapat"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
   <p class="dsec">Bölümler</p>
   <button class="di" type="button" data-go="program" aria-current="page"><span class="ic" style="--c:#12936f"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><span class="dt"><b>Ders programım</b><small>Günlük ve haftalık program</small></span><svg class="dch" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <button class="di" type="button" data-go="notlar"><span class="ic" style="--c:#2f6fd0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-3"/></svg></span><span class="dt"><b>Sınavlar ve notlar</b><small>Yaklaşan sınavlar, not hesaplama, AGNO</small></span><svg class="dch" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -2067,7 +2067,7 @@ function fold(line){ const out=[]; let s=line; while (s.length > 74){ out.push(s
 function buildIcs(items){
   const z = (d,t) => { const [h,m] = t.split(":").map(Number); return new Date(Date.UTC(+d.slice(0,4), +d.slice(5,7)-1, +d.slice(8,10), h-3, m)).toISOString().replace(/[-:]/g,"").slice(0,15)+"Z"; };
   const stamp = new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
-  const L = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Programim Istanbul Tip//TR","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Dönem " + (window.PROG_DONEM || 1) + " Programım","X-WR-TIMEZONE:Europe/Istanbul"];
+  const L = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Hemdem//TR","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Hemdem · Dönem " + (window.PROG_DONEM || 1),"X-WR-TIMEZONE:Europe/Istanbul"];
   for (const x of items){
     if (!x.s || !x.e) continue;
     const uid = (x.date + x.s + x.title).replace(/[^\wçğıöşüÇĞİÖŞÜ]/g,"").slice(0,60) + "@donem1";
@@ -2571,7 +2571,7 @@ function chipsOf(n, tags){
   }
   return out;
 }
-// numarayı girince her zaman Programım açılır (adres çubuğunda #notlar / #hava kalmışsa temizlenir)
+// numarayı girince her zaman program sayfası açılır (adres çubuğunda #notlar / #hava kalmışsa temizlenir)
 const toProgram = () => { if (location.hash) history.replaceState(null, "", location.pathname + location.search); };
 function askDonem(no, ds){
   pendingNo = no;
@@ -3807,10 +3807,10 @@ function setRoute(r){
   const own = !guest() && brandS.dataset.prog || T0[1], full = r; r = r.split("/")[0];
   document.body.dataset.route = r; document.body.dataset.sub = full;
   document.querySelectorAll("[data-go]").forEach(b => b.dataset.go === full || (b.dataset.go === r && b.closest("#tabbar")) ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
-  if (r === "notlar"){ brandT.textContent = "Sınavlar ve notlar"; brandS.textContent = own; document.title = "Sınavlar ve notlar · İstanbul Tıp"; }
-  else if (r === "hava"){ brandT.textContent = "Hava durumu"; brandS.textContent = "Türkiye · il ve ilçe"; document.title = "Hava durumu · Türkiye"; }
+  if (r === "notlar"){ brandT.textContent = "Sınavlar ve notlar"; brandS.textContent = own; document.title = "Sınavlar ve notlar · Hemdem"; }
+  else if (r === "hava"){ brandT.textContent = "Hava durumu"; brandS.textContent = "Türkiye · il ve ilçe"; document.title = "Hava durumu · Hemdem"; }
   else if (r === "sayac"){ brandT.textContent = window.tmhTitle || "Odak sayacı"; brandS.textContent = "Studydoro"; document.title = window.tmhDocTitle || "Odak sayacı · Studydoro"; }
-  else if (r === "harita"){ brandT.textContent = "Yerleşke haritası"; brandS.textContent = "İstanbul Tıp · Çapa"; document.title = "Yerleşke haritası · İstanbul Tıp"; }
+  else if (r === "harita"){ brandT.textContent = "Yerleşke haritası"; brandS.textContent = "İstanbul Tıp · Çapa"; document.title = "Yerleşke haritası · Hemdem"; }
   else { brandT.textContent = T0[0]; brandS.textContent = own; document.title = DOC_T; }
 }
 const routeFromHash = () => setRoute(location.hash === "#notlar" ? "notlar" : location.hash === "#hava" ? "hava" : location.hash === "#harita" ? "harita" : /^#sayac(\/(grafik|gorunum|ses|ayar))?$/.test(location.hash) ? location.hash.slice(1) : "program");
