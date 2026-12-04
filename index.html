@@ -1925,9 +1925,8 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       <details class="card ig-acc"><summary>Sınav tarihim neden “henüz programda yok” diyor?</summary><div><p>Özellikle Dönem 4 ve 5'te ileriki dilimlerin kesin sınav günleri programa henüz girilmemiş olabilir. Fakülte tarihi yayımladığında Hemdem'de kendiliğinden görünür.</p></div></details>
       <details class="card ig-acc"><summary>Girdiğim notlar nerede saklanıyor? Başka telefonda görünür mü?</summary><div><p>Notlarınız yalnız kullandığınız cihazın tarayıcısında saklanır; hiçbir yere gönderilmez. Bu yüzden başka bir cihazda görünmez. Tarayıcı verilerini silerseniz notlarınız da silinir.</p></div></details>
       <details class="card ig-acc"><summary>Not hesabı resmî mi?</summary><div><p>Hayır. Hesaplamalar sınav yönergelerindeki oranlara göre yapılan tahminlerdir. Geçerli olan, fakültenin ilan ettiği nottur.</p></div></details>
-      <details class="card ig-acc"><summary>Öğrenci numaram güvende mi?</summary><div><p>Numaranız cihazınızda hatırlanır. Programınızı getirmek için sunucuya numaranızın kendisi değil, şifrelenmiş ve geri çevrilemeyen bir özeti gönderilir. Numaranızın kendisi yalnız yasal uyarı onay kaydında tutulur ve yalnız Hemdem geliştiricisi tarafından görülür.</p></div></details>
+      <details class="card ig-acc"><summary>Öğrenci numaram güvende mi?</summary><div><p>Numaranız cihazınızda hatırlanır. Programınızı getirmek için sunucuya numaranızın kendisi değil, şifrelenmiş ve geri çevrilemeyen bir özeti gönderilir.</p></div></details>
       <details class="card ig-acc"><summary>Neden yasal uyarıyı onaylamam gerekiyor?</summary><div><p>Hemdem'deki bilgiler fakültenin programlarından otomatik olarak alınır ve resmî değildir. Onay, bu bilgileri asıl programlardan teyit etmenin sizin sorumluluğunuzda olduğunu bildiğinizi gösterir. Onay kartı ana ekrandadır; onay vermeden program ve diğer bölümler açılmaz.</p></div></details>
-      <details class="card ig-acc"><summary>Onay verdiğimde hangi bilgilerim kaydediliyor?</summary><div><p>Öğrenci numaranız, döneminiz, grubunuz ve onay tarih-saatiniz. Bu kayıt yalnız onayın verildiğini belgelemek için tutulur, yalnız Hemdem geliştiricisi tarafından görülür ve kimseyle paylaşılmaz.</p></div></details>
       <details class="card ig-acc"><summary>Başka bir telefonda neden yeniden onay istiyor?</summary><div><p>Onayınız kullandığınız cihazda hatırlanır. Yeni bir cihazda, tarayıcı verilerini sildiğinizde ya da yasal uyarı metni güncellendiğinde yeniden onay vermeniz gerekir.</p></div></details>
       <details class="card ig-acc"><summary>Hemdem'deki bilgi asıl programla çelişirse hangisi geçerlidir?</summary><div><p>Her zaman fakültenin asıl programı ve duyuruları geçerlidir. Bir çelişki fark ederseniz bize bildirmeniz bizi çok sevindirir.</p></div></details>
       <details class="card ig-acc"><summary>İngilizce Tıp ya da Dönem 6 öğrencileri kullanabilir mi?</summary><div><p>Şu an Hemdem yalnız Dönem 1–5 Türkçe tıp öğrencilerinin programlarını içerir.</p></div></details>
@@ -1955,8 +1954,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       <div class="card">
         <h3>Gizlilik</h3>
         <ul class="ig-list">
-          <li>Hemdem kullanım verisi toplamaz ve sizi izlemez. Tek istisna, aşağıdaki yasal uyarı onayı kaydıdır.</li>
-          <li><b>Yasal uyarı onayı kaydı:</b> Yasal uyarı ve gizlilik metnini onayladığınızda öğrenci numaranız, döneminiz, grubunuz ve onay tarih-saatiniz kaydedilir. Bu kayıt yalnız onayın verildiğini belgelemek için tutulur, yalnız Hemdem geliştiricisi tarafından görülür ve kimseyle paylaşılmaz.</li>
+          <li>Hemdem kullanım verisi toplamaz ve sizi izlemez.</li>
           <li>Öğrenci numaranız cihazınızda hatırlanır. Programınızı getirmek için sunucuya numaranızın kendisi değil, şifrelenmiş ve geri çevrilemeyen özeti gönderilir.</li>
           <li>Girdiğiniz notlar, seçmeli ders seçiminiz ve görünüm tercihleriniz yalnız cihazınızda saklanır.</li>
           <li>Harita görüntüleri OpenStreetMap'ten, hava durumu Open-Meteo'dan, yazı tipleri Google Fonts'tan yüklenir. Bu hizmetler, her web sitesinde olduğu gibi, cihazınızın IP adresini görebilir.</li>
@@ -4559,32 +4557,16 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
   const tarih = iso => { const d = new Date(iso); if (isNaN(d)) return ""; const t = new Intl.DateTimeFormat("tr-TR", {timeZone:"Europe/Istanbul", day:"numeric", month:"numeric", year:"numeric", hour:"2-digit", minute:"2-digit"}).formatToParts(d).reduce((o, p) => (o[p.type] = p.value, o), {});
     return `${+t.day} ${AY[+t.month - 1]} ${t.year}, ${t.hour}:${t.minute}`; };
   const okundu = () => ls.get(`yasalOkundu${ONAY_SURUM}`) === "1";
-  // Onay kaydı: öğrenci numarası ve onay zamanı, Hemdem geliştiricisinin Google E-Tablosuna gönderilir (Yasal uyarı · Gizlilik'te belirtilir).
-  // Gönderilemezse (ör. internet yok) bir sonraki açılışta yeniden denenir.
-  const ONAY_KAYIT = "https://script.google.com/macros/s/AKfycbxJTYYSvXdFhKfIUOYWtaBVEpca-Alui4nSL5V0HWpqWl5CRST-wUxeNNPmgRTCYzYxCw/exec";
-  let gonderiliyor = false;
-  const gonder = async () => {
-    const no = ls.get("ogrNo"), ne = no && ls.get(anahtar());
-    if (!ne || ls.get(`onayKayit${ONAY_SURUM}_${no}`) === "1" || gonderiliyor || !ONAY_KAYIT) return;
-    gonderiliyor = true;
-    try {
-      const me = window.KAYIT_ME && window.KAYIT_ME.no === no ? window.KAYIT_ME : {};
-      const kayit = [{olay:"yasal onay", no, donem:me.d || "", gruplar:me.gruplar || "", t:tarih(ne), not:`Yasal uyarı ve gizlilik metni (sürüm ${ONAY_SURUM}) okundu, anlaşıldı ve kabul edildi`, id:`onay${ONAY_SURUM}_${no}_${Date.parse(ne) || 0}`}];
-      const r = await fetch(ONAY_KAYIT, {method:"POST", body:JSON.stringify(kayit), headers:{"Content-Type":"text/plain;charset=utf-8"}, redirect:"follow"});
-      if (r.ok && /tamam/.test(await r.text()) && ls.get(anahtar()) === ne) ls.set(`onayKayit${ONAY_SURUM}_${no}`, "1");
-    } catch(e){ /* sonraki açılışta yeniden denenir */ }
-    finally { gonderiliyor = false; }
-  };
   const yenile = () => {
     const giris = !!ls.get("ogrNo") && !document.body.classList.contains("guest");
     const sinif = on => { if (document.body.classList.contains("onaysiz") !== on) document.body.classList.toggle("onaysiz", on); };   // yalnız değişince yaz (gözlemciler birbirini tetiklemesin)
     if (!giris){ kart.hidden = true; sinif(false); return; }
     kart.hidden = false;
     let ne = ls.get(anahtar());
-    // onay kaydı silindiyse (erisim.json · onay_sifirla), o tarihten önceki onay geçersizdir: yeniden onay istenir
+    // onay sıfırlandıysa (erisim.json · onay_sifirla), o tarihten önceki onay geçersizdir: yeniden onay istenir
     const sf = (window.ONAY_SIFIRLA || {})[window.ME_KARMA || ""];
     if (ne && sf && Date.parse(ne) < Date.parse(sf)){
-      try { localStorage.removeItem(anahtar()); localStorage.removeItem(`onayKayit${ONAY_SURUM}_${ls.get("ogrNo")}`); } catch(e){}
+      try { localStorage.removeItem(anahtar()); } catch(e){}
       ne = null; $("onayCb").checked = false;
     }
     sinif(!ne);
@@ -4602,7 +4584,7 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
     $("onayBtn").disabled = !(ok && cb.checked);
   };
   $("onayCb").addEventListener("change", yenile);
-  $("onayBtn").addEventListener("click", () => { if (!okundu() || !$("onayCb").checked) return; ls.set(anahtar(), new Date().toISOString()); $("onayVerildi").open = false; yenile(); gonder(); });
+  $("onayBtn").addEventListener("click", () => { if (!okundu() || !$("onayCb").checked) return; ls.set(anahtar(), new Date().toISOString()); $("onayVerildi").open = false; yenile(); });
   // Yasal uyarı sayfası açılınca "okundu" sayılır
   const KAPALI = ["program","notlar","hava","harita","sayac","grafik","gorunum","ses","ayar"];
   const izle = () => {
@@ -4613,8 +4595,8 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
     if (document.body.classList.contains("onaysiz") && KAPALI.includes(r)){ history.replaceState(null, "", location.pathname + location.search); window.dispatchEvent(new HashChangeEvent("hashchange")); }
   };
   new MutationObserver(izle).observe(document.body, {attributes:true, attributeFilter:["data-route", "class"]});
-  window.addEventListener("prog-donem", () => { yenile(); gonder(); });
-  izle(); setTimeout(gonder, 1500);
+  window.addEventListener("prog-donem", yenile);
+  izle();
 })();
 </script>
 <script>
