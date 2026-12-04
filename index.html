@@ -2252,6 +2252,9 @@ const secKey = slot => (me && me.d > 1 ? `sec${me.d}_` : "sec_") + slot.replace(
 function secFor(slot){ const i = store.get(secKey(slot)); return (D.secmeli||[]).find(x => x.id === i) || null; }
 function mySecIds(){ return SLOTS.map(secFor).filter(Boolean).map(x => x.id); }
 
+// uygulamanın konusu (Dönem 3: öğretim üyesi uygulaması, hasta başı, mikrobiyoloji-patoloji): metinler D.kn'de bir kez durur
+const konuOf = x => (x && x.kon && D.kn && D.kn[x.kon]) || "";
+const konuKisa = t => { const s = String(t || "").replace(/:\n/g, ": ").replace(/\n/g, " · "); return s.length > 150 ? s.slice(0, 147).replace(/\s+\S*$/, "") + "…" : s; };
 const dayCache = new Map();
 function buildDay(date){
   if (dayCache.has(date)) return dayCache.get(date);
@@ -2276,9 +2279,19 @@ function buildDay(date){
       const L = t => String(t).replace(/^(\d|mp|pdo):/i, "").charAt(0).toUpperCase();
       const aud = Array.isArray(ev.g) && !ev.g.includes("*") ? ev.g.map(L) : null;
       const a1 = toMin(ev.s), a2 = toMin(ev.e);
-      const covered = (UY[date] || []).some(u => overlap(a1, a2, toMin(u.s), toMin(u.e)) && (!aud || [].concat(u.g).some(t => t === "*" || aud.includes(L(t)))))
+      // Dönem 3 mikrobiyoloji-patoloji programı ("ab") iki grubun ortak uygulama saatini kapsar: o gün yalnız B alt grupları
+      // yazılıysa A grubunun aynı saatteki satırı da "uygulaman yok" olur
+      const covered = (UY[date] || []).some(u => overlap(a1, a2, toMin(u.s), toMin(u.e)) && (!aud || u.ab || [].concat(u.g).some(t => t === "*" || aud.includes(L(t)))))
         || prac.some(u => overlap(a1, a2, toMin(u.s), toMin(u.e)))
         || Object.values(D.pdoGroups || {}).some(pg => (pg.ses || []).some(ss => ss.d === date && overlap(a1, a2, toMin(ss.s), toMin(ss.e))));
+      // mikrobiyoloji-patoloji alt grubu listede olmayan öğrenci: kendi grubunun alt gruplarına bu saatte uygulama varsa söylenir
+      const mpYok = covered && me.d === 3 && !(me.tags || []).some(t => /^mp:/.test(t)) ? (UY[date] || []).filter(u => u.ab
+        && overlap(a1, a2, toMin(u.s), toMin(u.e)) && [].concat(u.g).some(t => !aud || aud.includes(L(t)))) : [];
+      if (mpYok.length){
+        out.push({kind:"uyg", s:ev.s, e:ev.e, title:ev.t, raw:ev.t, hoca:ev.h, dilim:ev.dl, where: niceYer(ev.y) || "Yeri fakülte sitesinde duyurulur",
+          note:`Mikrobiyoloji-patoloji alt grubun listede yok. Bu saatte ${[...new Set(mpYok.flatMap(u => [].concat(u.g)))].map(t => String(t).slice(3)).join(", ")} alt grubunun uygulaması var; kendi alt grubunu kontrol et.`, src:"Ders programı"});
+        continue;
+      }
       if (covered){
         out.push({kind:"free", slot:true, s:ev.s, e:ev.e, title:"Uygulama saati – grubunun uygulaması yok", sub:"Tabloya göre bu saatte sana ait bir uygulama görünmüyor."});
         continue;
@@ -2287,7 +2300,7 @@ function buildDay(date){
         where: niceYer(ev.y) || "Yeri fakülte sitesinde duyurulur", note:"Uygulama tablosunda bu saatin ayrıntısı yok", src:"Ders programı"});
       continue;
     }
-    const item = {kind:k, s:ev.s, e:ev.e, title:ev.t, raw:ev.t, hoca:ev.h, ad:ev.ad, dilim:ev.dl, src:"Ders programı"};
+    const item = {kind:k, s:ev.s, e:ev.e, title:ev.t, raw:ev.t, hoca:ev.h, ad:ev.ad, konu:konuOf(ev), dilim:ev.dl, src:"Ders programı"};
     if (k === "amfi" || k === "exam" || k === "pdo" || (k === "uyg" && me.d > 1 && !ev.y)){
       const r = roomFor(date, ev.s, ev.e, k === "uyg", ev.t);
       item.where = r ? r : niceYer(ev.y);
@@ -2310,7 +2323,7 @@ function buildDay(date){
   }
   for (const u of prac){
     const isPdo = /PDÖ/i.test(u.n);
-    const note = /TELAF/i.test(u.g) ? "Telafi" : (/TÜM|\*/i.test(u.g) ? "Tüm gruplar" : me.partial && !me.a && !u.pdoSub && /^[A-H][12]$/i.test(String(u.g).trim()) ? `${String(u.g).trim().toUpperCase()} alt grubunun uygulaması · alt grubun listede yok, kendi alt grubunu kontrol et` : null);
+    const note = u.not ? u.not : /TELAF/i.test(u.g) ? "Telafi" : (/TÜM|\*/i.test(u.g) ? "Tüm gruplar" : me.partial && !me.a && !u.pdoSub && /^[A-H][12]$/i.test(String(u.g).trim()) ? `${String(u.g).trim().toUpperCase()} alt grubunun uygulaması · alt grubun listede yok, kendi alt grubunu kontrol et` : null);
     // Aynı oturum hem ders programında hem uygulama tablosunda / PDÖ listesinde yazılıysa bir kez gösterilir
     // (ör. "FİZYOLOJİ 1. UYGULAMASI (TÜM GRUPLAR Amfide yapılacak)" + tablodaki "Fizyoloji"; "UYGULAMA (PDÖ-G2 Grubu)" + PDÖ oturumu)
     const ti = out.findIndex(o => o.src === "Ders programı" && o.s === u.s && o.e === u.e &&
@@ -2320,12 +2333,12 @@ function buildDay(date){
       const o = out[ti];
       o.kind = "uyg";
       if (!o.where || /bak$/.test(o.where)) o.where = u.y || o.where;
-      o.hoca = o.hoca || u.hoca; o.note = o.note || note; o.grp = u.g;
+      o.hoca = o.hoca || u.hoca; o.note = o.note || note; o.grp = u.g; o.konu = o.konu || konuOf(u);
       continue;
     }
     out.push({kind: isPdo? "pdo":"uyg", s:u.s, e:u.e,
       title: isPdo ? (u.pdoSub ? `PDÖ oturumu · ${u.g} grubu` : `PDÖ oturumu (grup ${u.g})`) : (/uygulama|sınav/i.test(u.n) ? u.n : u.n + " uygulaması"),
-      raw:u.n, hoca:u.hoca, dilim:u.dl, where: isPdo && !u.pdoSub ? "PDÖ salonu – amfi programına bak" : (u.y || "Yeri fakülte sitesinde duyurulur"),
+      raw:u.n, hoca:u.hoca, konu:konuOf(u), dilim:u.dl, where: isPdo && !u.pdoSub ? "PDÖ salonu – amfi programına bak" : (u.y || "Yeri fakülte sitesinde duyurulur"),
       note, grp:u.g, src: u.pdoSub ? "PDÖ grup listesi" : "Uygulama tablosu"});
   }
   // uygulamanın amfi programındaki salonları: aynı oturum birden çok salonda olabilir (Simülasyon Merkezi Salon 1 ve 2)
@@ -2629,7 +2642,7 @@ function evHTML(x, i, live){
   if (x.kind==="free") return `<div class="ev free"><div class="t"><b>${esc(x.s||"")}</b>${esc(x.e||"")}</div><div class="body"><div class="title">${esc(x.title)}</div>${x.sub? `<div class="sub">${esc(x.sub)}</div>`:""}</div></div>`;
   if (x.kind==="lunch") return `<div class="ev lunch"><div class="t">${esc(x.s)}</div><div class="body"><div class="title">Öğle arası</div></div></div>`;
   const tag = TAG(x);
-  const sub = [x.hoca, x.ad].filter(Boolean).join(" · ");
+  const sub = [x.hoca, x.ad, konuKisa(x.konu)].filter(Boolean).join(" · ");
   return `<button type="button" class="ev ${x.kind}${live?" live":""}" data-i="${i}" aria-label="${esc(x.title)} – ayrıntıları aç">
     <div class="t"><b>${esc(x.s||"")}</b>${esc(x.e||"")}</div>
     <div class="body">
@@ -2733,7 +2746,7 @@ function descFor(x){
 function gcalLink(x){
   const z = (d, t) => { const [h,m] = t.split(":").map(Number); const u = new Date(Date.UTC(+d.slice(0,4), +d.slice(5,7)-1, +d.slice(8,10), h-3, m)); return u.toISOString().replace(/[-:]/g,"").slice(0,15)+"Z"; };
   if (!x.s || !x.e) return null;
-  const q = new URLSearchParams({action:"TEMPLATE", text:x.title, dates:`${z(x.date,x.s)}/${z(x.date,x.e)}`, details:[x.hoca, x.dilim].filter(Boolean).join("\n"), location:x.where||""});
+  const q = new URLSearchParams({action:"TEMPLATE", text:x.title, dates:`${z(x.date,x.s)}/${z(x.date,x.e)}`, details:[x.hoca, x.konu && "Konu: " + x.konu, x.dilim].filter(Boolean).join("\n"), location:x.where||""});
   return "https://calendar.google.com/calendar/render?"+q.toString();
 }
 let lastFocus = null;
@@ -2749,6 +2762,7 @@ function openSheet(x){
     x.where && ["Yer", x.where + (x.whereSrc? ` (${x.whereSrc})`:"")],
     x.hoca && ["Öğretim üyesi", x.hoca],
     x.ad && ["Anabilim dalı", x.ad],
+    x.konu && ["Konu", x.konu],
     x.dilim && ["Dilim", x.dilim],
     x.grp && ["Grup", x.grp],
     x.src && ["Kaynak", x.src],
@@ -2759,7 +2773,7 @@ function openSheet(x){
     ${desc? `<div class="desc"><b>Bu ders ne hakkında</b>${esc(desc)}</div>`:""}
     ${x.changed? `<div class="note">Bu saatte programında yakın zamanda değişiklik yapıldı. Asıl programdan teyit et.</div>`:""}
     ${x.note? `<div class="note">${esc(x.note)}</div>`:""}
-    <dl class="facts">${facts.map(([k,v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+    <dl class="facts">${facts.map(([k,v]) => `<dt>${k}</dt><dd>${k === "Konu" ? esc(v).replace(/\n/g, "<br>") : esc(v)}</dd>`).join("")}</dl>
     <div class="btnrow">
       ${g? `<a class="secondary" href="${g}" target="_blank" rel="noopener">Google Takvim'e ekle</a>`:""}
     </div>`;
@@ -2789,7 +2803,7 @@ function buildIcs(items){
     L.push("BEGIN:VEVENT", "UID:"+uid, "DTSTAMP:"+stamp, "DTSTART:"+z(x.date,x.s), "DTEND:"+z(x.date,x.e),
       fold("SUMMARY:"+icsEsc((TAG(x)? TAG(x)+": ":"")+(x.kind==="amfi"? stripNo(x.title):x.title))),
       fold("LOCATION:"+icsEsc(x.where||"")),
-      fold("DESCRIPTION:"+icsEsc([x.hoca, x.dilim, "Kaynak: "+(x.src||""), "Değişiklikler için asıl programı kontrol et."].filter(Boolean).join("\n"))),
+      fold("DESCRIPTION:"+icsEsc([x.hoca, x.konu && "Konu: " + x.konu, x.dilim, "Kaynak: "+(x.src||""), "Değişiklikler için asıl programı kontrol et."].filter(Boolean).join("\n"))),
       "BEGIN:VALARM","TRIGGER:-PT15M","ACTION:DISPLAY","DESCRIPTION:Ders 15 dk sonra","END:VALARM","END:VEVENT");
   }
   L.push("END:VCALENDAR");
