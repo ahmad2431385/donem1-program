@@ -1966,6 +1966,13 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
           <li>Harita görüntüleri OpenStreetMap'ten, hava durumu Open-Meteo'dan, yazı tipleri Google Fonts'tan yüklenir. Bu hizmetler, her web sitesinde olduğu gibi, cihazınızın IP adresini görebilir.</li>
         </ul>
       </div>
+      <div class="card">
+        <h3>Değişiklik ve erişim hakkı</h3>
+        <ul class="ig-list">
+          <li>Hemdem'in geliştiricisi, Hemdem üzerinde her türlü yazılım ve tasarım değişikliğini yapma hakkına sahiptir.</li>
+          <li>Hemdem'in geliştiricisi, önceden haber vermeksizin Hemdem'in tamamını ya da belirli bölümlerini veya özelliklerini; belirli ya da belirsiz bir süre için herkese, belirli dönemlere, gruplara veya kişilere kapatma ya da askıya alma hakkını saklı tutar.</li>
+        </ul>
+      </div>
       <div class="card"><h3>Telif hakkı</h3><p>© 2026 · Tüm hakları mahfuzdur.</p></div>
     </section>
 
@@ -4534,7 +4541,7 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
    Öğrenci, Yasal uyarı ve gizlilik sayfasını açmadan kutucuğu işaretleyemez. Onay yalnız bu cihazda,
    öğrenci numarasına göre saklanır (sunucuya gönderilmez). Metin değişirse ONAY_SURUM artırılır, herkesten yeniden onay istenir. */
 (function(){
-  const ONAY_SURUM = 1;
+  const ONAY_SURUM = 2;   // 2: "Değişiklik ve erişim hakkı" eklendi (4 Aralık 2026)
   const $ = id => document.getElementById(id);
   const kart = $("onay"); if (!kart) return;
   const ls = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch(e){} } };
