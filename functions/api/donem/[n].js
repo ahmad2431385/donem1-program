@@ -1,7 +1,8 @@
 // GET /api/donem/<n>?h=<karma> → dönem programı; yalnız o dönemde kaydı olan öğrenciye verilir
-import { json, yabanci, kasa, KARMA } from "../../../sunucu/ortak.js";
+import { json, yabanci, kasa, KARMA, eski } from "../../../sunucu/ortak.js";
 
 export async function onRequestGet({ request, env, params }) {
+  if (eski(request)) return json({ hata: "bulunamadı" }, 404);
   if (yabanci(request)) return json({ hata: "izin yok" }, 403);
   const n = String(params.n || "");
   if (!/^[1-5]$/.test(n)) return json({ hata: "geçersiz" }, 400);

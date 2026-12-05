@@ -69,8 +69,8 @@ def main():
     # olmayan bir dosya istenince Cloudflare ana sayfayı döndürmesin, gerçekten "bulunamadı" desin
     open(os.path.join(site, "404.html"), "w", encoding="utf-8").write(
         '<!DOCTYPE html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-        '<title>Bulunamadı · Hemdem</title><meta name="robots" content="noindex">'
-        '<body style="font:16px system-ui;text-align:center;padding:48px 16px"><p>Bu sayfa bulunamadı.</p><p><a href="/">Hemdem</a></p></body></html>')
+        '<title>Bulunamadı · Hemsefer</title><meta name="robots" content="noindex">'
+        '<body style="font:16px system-ui;text-align:center;padding:48px 16px"><p>Bu sayfa bulunamadı.</p><p><a href="/">Hemsefer</a></p></body></html>')
 
     os.makedirs(os.path.dirname(veri_js) or ".", exist_ok=True)
     open(veri_js, "w").write(f'// yayın sırasında üretilir; depoya eklenmez\nexport const VERI = "/_d/{tok}";\n')

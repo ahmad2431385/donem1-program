@@ -1,7 +1,10 @@
 // Ortak yardımcılar: istek kontrolü ve kasadan dosya okuma
 import { VERI } from "./veri.js";
 
-const SITE = /^(?:[a-z0-9-]+\.)?hemdem\.pages\.dev$/;
+const SITE = /^(?:www\.)?hemsefer\.com$/;
+
+// eski adres (hemdem.pages.dev ve önizleme adresleri) kullanımdan kaldırıldı: "bulunamadı"
+export const eski = request => /\.pages\.dev$/.test(new URL(request.url).hostname);
 
 export function json(body, status = 200) {
   return new Response(typeof body === "string" ? body : JSON.stringify(body), {

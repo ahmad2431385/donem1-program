@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="copyright" content="© 2026 Ahmad Omar Mukhtar. Tüm hakları saklıdır.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StudyHemdem · Odak sayacı</title>
+<title>StudyHemsefer · Odak sayacı</title>
 <script>
-// adres kilidi: yayınlanan kopya yalnız Hemdem'in kendi adresinde çalışır (yayın sırasında true yapılır)
+// adres kilidi: yayınlanan kopya yalnız Hemsefer'in kendi adresinde çalışır (yayın sırasında true yapılır)
 const KILIT = false;
-if (KILIT && !/^(?:[a-z0-9-]+\.)?hemdem\.pages\.dev$/.test(location.hostname)){ document.documentElement.innerHTML = "<body>Bu sayfa Hemdem'in izinsiz bir kopyasıdır.</body>"; throw new Error("izinsiz kopya"); }
+if (KILIT && !/^(?:www\.)?hemsefer\.com$/.test(location.hostname)){ document.documentElement.innerHTML = "<head><title>Sayfa bulunamadı</title></head><body style=\"font:16px/1.5 system-ui;padding:48px 16px;text-align:center\">Sayfa bulunamadı.</body>"; throw new Error("sayfa bulunamadı"); }
 </script>
 <script>
 /* Sayaç, programın "Sayaç" sekmesinde açılır (programın sayac/ klasörü). Bu sayfa doğrudan açılırsa programa yönlendirilir. */
@@ -17,7 +17,7 @@ if (KILIT && !/^(?:[a-z0-9-]+\.)?hemdem\.pages\.dev$/.test(location.hostname)){ 
 </script>
 <meta name="theme-color" content="#0b6b55">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="StudyHemdem">
+<meta name="apple-mobile-web-app-title" content="StudyHemsefer">
 <link rel="manifest" href="../manifest.json">
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" href="../icon-180.png">
@@ -978,7 +978,7 @@ body.bgp-open{overflow:hidden}
 
   <header class="top">
     <div class="brand">
-      <small id="brandSmall">StudyHemdem</small>
+      <small id="brandSmall">StudyHemsefer</small>
       <h1 id="brandTitle">Odak sayacı</h1>
     </div>
     <button class="menubtn" id="menuBtn" type="button" aria-label="Menüyü aç" aria-haspopup="true" aria-expanded="false" aria-controls="drawer"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
@@ -1625,7 +1625,7 @@ function mediaSync(){
   const ms = navigator.mediaSession; if (!ms || !window.MediaMetadata) return;
   try {
     const am = AMBS.find(a => a.id === S.amb) || AMBS[1], playing = !!ambNode;
-    ms.metadata = new MediaMetadata({title: playing ? am.n : "Odak sayacı", artist: playing ? "Arka plan sesi" : "Hemdem", album: "Odak sayacı",
+    ms.metadata = new MediaMetadata({title: playing ? am.n : "Odak sayacı", artist: playing ? "Arka plan sesi" : "Hemsefer", album: "Odak sayacı",
       artwork: [{src:"icon-512.png", sizes:"512x512", type:"image/png"}, {src:"icon-180.png", sizes:"180x180", type:"image/png"}]});
     ms.playbackState = playing ? "playing" : "paused";
     if (!msBound){
@@ -2678,7 +2678,7 @@ drawer.addEventListener("click", e => {
 });
 $("tmPill").addEventListener("click", () => { location.hash = "#sayac"; });
 
-const progTitle = "StudyHemdem";
+const progTitle = "StudyHemsefer";
 let curRoute = null;
 function route(){
   const h = location.hash;
@@ -2687,9 +2687,9 @@ function route(){
   const changed = r !== curRoute; curRoute = r;
   document.body.dataset.route = r;
   if (r !== "sayac" && document.body.classList.contains("tm-full")) setFull(false);
-  $("brandSmall").textContent = "StudyHemdem";
+  $("brandSmall").textContent = "StudyHemsefer";
   const RT = {sayac:"Odak sayacı", grafik:"Çalışma grafiği", gorunum:"Görünüm", ses:"Arka plan sesi", ayar:"Alarm ve ayarlar"};
-  $("brandTitle").textContent = RT[r] || "Hemdem";
+  $("brandTitle").textContent = RT[r] || "Hemsefer";
   titleBase = RT[r] || progTitle;
   for (const a of drawer.querySelectorAll("[data-go]")){
     if (a.dataset.go === r) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");

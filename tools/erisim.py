@@ -49,7 +49,7 @@ def kapali_sayfa(mesaj):
     m = html.escape(mesaj)
     return f"""<!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hemdem · kapalı</title><meta name="theme-color" content="#0b6b55"><meta name="robots" content="noindex">
+<title>Hemsefer · kapalı</title><meta name="theme-color" content="#0b6b55"><meta name="robots" content="noindex">
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
 <style>
 :root{{--bg:#f3f5f4;--card:#fff;--ink:#12211c;--muted:#5d6d67;--line:#dfe6e3;--accent:#0b6b55}}
@@ -59,7 +59,7 @@ font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px 
 .k{{max-width:440px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 24px;text-align:center}}
 img{{width:72px;height:72px;border-radius:18px}}h1{{margin:14px 0 4px;font-size:24px}}small{{color:var(--muted);letter-spacing:.05em;text-transform:uppercase;font-weight:600;font-size:12px}}
 p{{margin:14px 0 0;color:var(--muted)}}
-</style></head><body><main class="k"><img src="icon.svg" alt=""><div><small>İstanbul Tıp</small></div><h1>Hemdem</h1><p>{m}</p></main></body></html>
+</style></head><body><main class="k"><img src="icon.svg" alt=""><div><small>İstanbul Tıp</small></div><h1>Hemsefer</h1><p>{m}</p></main></body></html>
 """
 
 
@@ -85,7 +85,7 @@ def main():
             p = os.path.join(site, f)
             if f not in keep:
                 shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
-        mesaj = A.get("site_kapali_mesaj") or "Hemdem şu an kapalıdır."
+        mesaj = A.get("site_kapali_mesaj") or "Hemsefer şu an kapalıdır."
         open(os.path.join(site, "index.html"), "w", encoding="utf-8").write(kapali_sayfa(mesaj))
         print("SİTE KAPALI: yalnız kapalı sayfası yayınlanıyor.")
         return
@@ -109,7 +109,7 @@ def main():
         hata("'sadece_acik_donemler' 1 ile 6 arasında olmalı")
     if sadece_d:
         donemler = sorted(set(donemler) | ({1, 2, 3, 4, 5} - set(sadece_d)))
-    dmesaj = A.get("donem_kapali_mesaj") or "Dönem {donem} için Hemdem şu an kapalıdır."
+    dmesaj = A.get("donem_kapali_mesaj") or "Dönem {donem} için Hemsefer şu an kapalıdır."
 
     ogr_p, d1_p = os.path.join(site, "ogr.json"), os.path.join(site, "data.json")
     ogr = json.load(open(ogr_p, encoding="utf-8")) if os.path.exists(ogr_p) else {"sk": {}}
@@ -178,9 +178,9 @@ def main():
 
     ogr["erisim"] = {"onaySifirla": sifirla, "kapaliDonemler": {str(d): dmesaj.replace("{donem}", str(d)) for d in donemler},
                      "engel": sorted(engel),
-                     "engelMesaj": A.get("engelli_mesaj") or "Bu öğrenci numarası için Hemdem'e erişim kapatılmıştır.",
+                     "engelMesaj": A.get("engelli_mesaj") or "Bu öğrenci numarası için Hemsefer'e erişim kapatılmıştır.",
                      "yalnizIzinli": bool(izinli),
-                     "izinsizMesaj": A.get("izinsiz_mesaj") or "Hemdem şu an yalnız belirli öğrencilere açıktır."}
+                     "izinsizMesaj": A.get("izinsiz_mesaj") or "Hemsefer şu an yalnız belirli öğrencilere açıktır."}
     json.dump(ogr, open(ogr_p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     json.dump(d1, open(d1_p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("Erişim ayarları uygulandı.")

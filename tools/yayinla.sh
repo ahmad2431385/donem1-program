@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Siteyi hazırlar (küçültür, betikleri karıştırır) ve Cloudflare Pages'e yükler: https://hemdem.pages.dev
+# Siteyi hazırlar (küçültür, betikleri karıştırır) ve Cloudflare Pages'e yükler: https://hemsefer.com
 # Gerekenler: CF_PROJE, CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN ortam değişkenleri.
 # Küçültme ya da karıştırma başarısız olursa sayfa bir önceki hâliyle (okunur ama çalışır) yayınlanır.
 set -uo pipefail
@@ -15,16 +15,16 @@ python3 tools/erisim.py erisim.json _site || { echo "HATA: erisim.json uygulanam
 
 # veriler herkese açık olmaktan çıkar: dönem dosyaları gizli klasöre, öğrenci dizini kişi başına dosyalara;
 # yalnız sunucu fonksiyonları (functions/, sunucu/) yerlerini bilir
-[ -f _site/index.html ] && grep -q "Hemdem · kapalı" _site/index.html || python3 tools/kasa.py _site sunucu/veri.js || { echo "HATA: veri kasası hazırlanamadı; yayın yapılmadı."; exit 1; }
+[ -f _site/index.html ] && grep -q "Hemsefer · kapalı" _site/index.html || python3 tools/kasa.py _site sunucu/veri.js || { echo "HATA: veri kasası hazırlanamadı; yayın yapılmadı."; exit 1; }
 [ -f sunucu/veri.js ] || printf 'export const VERI = "/_d/yok";\n' > sunucu/veri.js
 
-# adres kilidi: yayınlanan kopya yalnız hemdem.pages.dev'de çalışır
+# adres kilidi: yayınlanan kopya yalnız hemsefer.com'da çalışır (eski hemsefer.com: sayfa bulunamadı)
 for p in _site/index.html _site/sayac/index.html; do [ -f "$p" ] && sed -i 's/^const KILIT = false;/const KILIT = true;/' "$p"; done
 
 MIN='{"compress":{"passes":2},"mangle":{"toplevel":true},"format":{"comments":false}}'
 for p in index.html sayac/index.html; do
   [ -f "$p" ] && [ -f "_site/$p" ] || continue
-  grep -q "Hemdem · kapalı" "_site/$p" && continue
+  grep -q "Hemsefer · kapalı" "_site/$p" && continue
   npx --yes html-minifier-terser@7.2.0 --collapse-whitespace --conservative-collapse --remove-comments --minify-css true \
     --minify-js "$MIN" -o "_site/$p.min" "_site/$p" && mv "_site/$p.min" "_site/$p" || echo "uyarı: $p küçültülemedi; olduğu gibi yayınlanıyor."
 done
