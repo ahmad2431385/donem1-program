@@ -22,13 +22,17 @@ python3 tools/erisim.py erisim.json _site || { echo "HATA: erisim.json uygulanam
 for p in _site/index.html _site/sayac/index.html; do [ -f "$p" ] && sed -i 's/^const KILIT = false;/const KILIT = true;/' "$p"; done
 
 MIN='{"compress":{"passes":2},"mangle":{"toplevel":true},"format":{"comments":false}}'
+# araçlar: iş akışı önbellekten hazır verdiyse (ARACLAR klasörü) oradan, yoksa her seferinde indirilir (aynı sürümler)
+A="${ARACLAR:-}"
+if [ -n "$A" ] && [ -x "$A/node_modules/.bin/html-minifier-terser" ]; then KUCULT="$A/node_modules/.bin/html-minifier-terser"; else KUCULT="npx --yes html-minifier-terser@7.2.0"; fi
+if [ -n "$A" ] && [ -x "$A/node_modules/.bin/wrangler" ]; then WR="$A/node_modules/.bin/wrangler"; else WR="npx --yes wrangler@3"; fi
 for p in index.html sayac/index.html; do
   [ -f "$p" ] && [ -f "_site/$p" ] || continue
   grep -q "Hemsefer · kapalı" "_site/$p" && continue
-  npx --yes html-minifier-terser@7.2.0 --collapse-whitespace --conservative-collapse --remove-comments --minify-css true \
+  $KUCULT --collapse-whitespace --conservative-collapse --remove-comments --minify-css true \
     --minify-js "$MIN" -o "_site/$p.min" "_site/$p" && mv "_site/$p.min" "_site/$p" || echo "uyarı: $p küçültülemedi; olduğu gibi yayınlanıyor."
 done
-if npm i --no-save --no-audit --no-fund --silent javascript-obfuscator@4.1.1; then
+if { [ -n "$A" ] && [ -d "$A/node_modules/javascript-obfuscator" ] && export NODE_PATH="$A/node_modules"; } || npm i --no-save --no-audit --no-fund --silent javascript-obfuscator@4.1.1; then
   for p in index.html sayac/index.html; do
     [ -f "_site/$p" ] || continue
     node tools/obfuscate.js "_site/$p" "_site/$p.obf" && mv "_site/$p.obf" "_site/$p" || echo "uyarı: $p karıştırılamadı; küçültülmüş hâli yayınlanıyor."
@@ -37,7 +41,7 @@ else echo "uyarı: karıştırıcı kurulamadı; küçültülmüş sayfa yayınl
 
 # geçici bir hata olursa 30 sn sonra bir kez daha denenir
 for i in 1 2; do
-  npx --yes wrangler@3 pages deploy _site --project-name="$CF_PROJE" --branch=main --commit-dirty=true && exit 0
+  $WR pages deploy _site --project-name="$CF_PROJE" --branch=main --commit-dirty=true && exit 0
   [ "$i" = 1 ] && { echo "Yükleme başarısız, 30 sn sonra yeniden deneniyor"; sleep 30; }
 done
 echo "HATA: site Cloudflare'e yüklenemedi; sitede önceki hâli duruyor."; exit 1

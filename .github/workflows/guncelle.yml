@@ -1,14 +1,24 @@
 name: Program verisini güncelle
 
 on:
-  # Zamanlama GitHub'da değil, cron-job.org'da: orası saatte bir (günde 24 kez) GitHub API ile bu iş
-  # akışını başlatır (workflow_dispatch). GitHub'ın kendi zamanlayıcısı saatinde çalışmadığı için kullanılmıyor.
-  # Gündüz (07:00–23:00) saatte bir; gece yalnız 02:00 ve 05:00'te (3 saatte bir) gerçekten çalışır.
-  # Diğer gece tetiklemeleri birkaç saniyede biter. Elle çalıştırırken "her saatte çalış" seçilirse saat bakılmaz.
+  # Zamanlama GitHub'da değil, cron-job.org'da: orası yarım saatte bir GitHub API ile bu iş akışını başlatır
+  # (workflow_dispatch). GitHub'ın kendi zamanlayıcısı saatinde çalışmadığı için kullanılmıyor.
+  # - Saat başı (dakika < 20): TAM güncelleme. Gündüz 07:00–23:00 her saat, gece yalnız 02:00 ve 05:00.
+  #   Bütün kaynaklar indirilir, derlenir, kontrol edilir, kaydedilir, site yayınlanır (son kontrol saati de).
+  # - Buçuk (dakika ≥ 20, 07:30–22:30): HIZLI kontrol. Bütün kaynaklar indirilir ve son tam güncellemedeki
+  #   hâlleriyle karşılaştırılır (tools/kaynak_imza.txt). Biri bile değiştiyse aynı iş içinde TAM güncelleme
+  #   yapılır; hiçbiri değişmediyse iş biter (derleme, kayıt, yayın yok). Bir dosya indirilemezse karar
+  #   verilmez, bir sonraki saat başı tam güncelleme her şeyi yeniden dener ve hatayı bildirir.
+  # - Sınav kuralları ve kredi dosyaları (Sınav·Not) 14 günde bir kontrol edilir (tools/watch_son.txt).
+  # Diğer tetiklemeler birkaç saniyede biter. Elle çalıştırırken "saate bakmadan" seçilirse tam güncelleme yapılır.
   workflow_dispatch:
     inputs:
       zorla:
-        description: "Saate bakmadan çalıştır"
+        description: "Saate bakmadan tam güncelleme yap"
+        type: boolean
+        default: false
+      hizli:
+        description: "Saate bakmadan hızlı kontrol yap (deneme için)"
         type: boolean
         default: false
 
@@ -27,64 +37,101 @@ jobs:
       CF_PROJE: "hemdem"
       CLOUDFLARE_ACCOUNT_ID: e44c250634daabbeab5ae66fb5ea2322
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      ARACLAR: /home/runner/araclar
     steps:
-      - name: Saat (İstanbul)
+      - name: Saat (İstanbul) ve çalışma türü
         id: saat
         run: |
-          h=$(TZ=Europe/Istanbul date +%-H)
-          if [ "${{ inputs.zorla }}" = "true" ] || [ "$h" -ge 7 ] || [ "$h" = 2 ] || [ "$h" = 5 ]; then c=1; else c=0; fi
-          echo "İstanbul saati $h → çalış=$c"
-          echo "calis=$c" >> "$GITHUB_OUTPUT"
+          h=$(TZ=Europe/Istanbul date +%-H); m=$(TZ=Europe/Istanbul date +%-M)
+          if [ "${{ inputs.zorla }}" = "true" ]; then mod=tam
+          elif [ "${{ inputs.hizli }}" = "true" ]; then mod=hizli
+          elif [ "$m" -lt 20 ]; then { [ "$h" -ge 7 ] || [ "$h" = 2 ] || [ "$h" = 5 ]; } && mod=tam || mod=yok
+          else { [ "$h" -ge 7 ] && [ "$h" -le 22 ]; } && mod=hizli || mod=yok; fi
+          echo "İstanbul saati $h:$(printf %02d $m) → $mod"
+          echo "mod=$mod" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v5
-        if: steps.saat.outputs.calis == '1'
+        if: steps.saat.outputs.mod != 'yok'
 
       - uses: actions/setup-python@v6
-        if: steps.saat.outputs.calis == '1'
+        if: steps.saat.outputs.mod != 'yok'
         with:
           python-version: "3.12"
 
       - name: Bağımlılıklar
-        if: steps.saat.outputs.calis == '1'
+        if: steps.saat.outputs.mod != 'yok'
         run: pip install openpyxl==3.1.5
 
-      # Dönem 1: indir, derle, kontrol et. Başarısız olursa önceki data.json korunur ve Dönem 2–5 yine
-      # güncellenir; iş en sonda "başarısız" biter (GitHub depo sahibine e-posta atar).
-      - name: Dönem 1 (indir, derle, kontrol et)
-        if: steps.saat.outputs.calis == '1'
-        id: d1
+      # Bütün kaynaklar aynı anda indirilir: Dönem 1'in dosyaları (fetch.sh) ve Dönem 2–5 ile amfi programının
+      # dosyaları (kaynaklar.py, derleyicinin --cache ile okuduğu adlarla). Derleme mantığı değişmez.
+      - name: Kaynakları indir ve karşılaştır
+        if: steps.saat.outputs.mod != 'yok'
+        id: kaynak
         run: |
           set +e
           mkdir -p out
-          tools/fetch.sh data 2>&1 | tee out/d1_fetch.log
-          code=${PIPESTATUS[0]}
+          ( tools/fetch.sh data > out/d1_fetch.log 2>&1; echo $? > out/d1_fetch.code ) &
+          ( python3 tools/kaynaklar.py indir --out out/cache > out/cache.log 2>&1; echo $? > out/cache.code ) &
+          wait
+          cat out/d1_fetch.log out/cache.log
+          fc=$(cat out/d1_fetch.code); n=$(sed -n 's/^indirilemeyen: //p' out/cache.log); n=${n:-99}
+          opt=0; grep -q "^uyarı: .*indirilemedi" out/d1_fetch.log && opt=1
+          imza=$(python3 tools/kaynaklar.py imza data out/cache)
+          eski=$(cat tools/kaynak_imza.txt 2>/dev/null)
+          degisti=1; [ "$imza" = "$eski" ] && degisti=0
+          devam=1
+          if [ "${{ steps.saat.outputs.mod }}" = "hizli" ]; then
+            if [ "$fc" != 0 ] || [ "$n" != 0 ] || [ "$opt" != 0 ]; then devam=0; echo "Hızlı kontrol: bazı dosyalar indirilemedi; karar saat başındaki tam güncellemeye bırakıldı."
+            elif [ "$degisti" = 0 ]; then devam=0; echo "Hızlı kontrol: hiçbir kaynak değişmemiş."
+            else echo "Hızlı kontrol: kaynaklar değişmiş, tam güncelleme yapılıyor."; fi
+          fi
+          kurallar=0
+          if [ "$devam" = 1 ]; then
+            son=$(cat tools/watch_son.txt 2>/dev/null); gun=999
+            [ -n "$son" ] && gun=$(( ( $(date -u +%s) - $(date -u -d "$son" +%s) ) / 86400 ))
+            [ "$gun" -ge 14 ] && kurallar=1
+            echo "Sınav kuralları en son $gun gün önce kontrol edildi → kontrol=$kurallar"
+          fi
+          echo "imza: $imza (önceki: ${eski:-yok}) · değişti=$degisti · devam=$devam"
+          { echo "fetch_code=$fc"; echo "opt=$opt"; echo "imza=$imza"; echo "devam=$devam"; echo "kurallar=$kurallar"; } >> "$GITHUB_OUTPUT"
+
+      # Dönem 1: derle, kontrol et. İndirme ya da derleme başarısız olursa önceki data.json korunur ve Dönem 2–5
+      # yine güncellenir; iş en sonda "başarısız" biter (GitHub depo sahibine e-posta atar).
+      - name: Dönem 1 (derle, kontrol et)
+        if: steps.kaynak.outputs.devam == '1'
+        id: d1
+        run: |
+          set +e
+          code=${{ steps.kaynak.outputs.fetch_code }}
           if [ "$code" = 0 ]; then tools/update.sh data data.json out/data.json; code=$?; fi
           if [ "$code" != 0 ]; then cp data.json out/data.json; echo "HATA: Dönem 1 güncellenemedi, önceki hâli korundu."; fi
-          opt=0; grep -q "^uyarı: .*indirilemedi" out/d1_fetch.log && opt=1
           echo "code=$code" >> "$GITHUB_OUTPUT"
-          echo "opt=$opt" >> "$GITHUB_OUTPUT"
 
       # Dönem 2–5: her dönem bağımsız derlenir. Biri başarısız olursa o dönemin önceki dosyası korunur,
       # diğerleri yine yayınlanır; iş en sonda "başarısız" olarak biter ve GitHub depo sahibine e-posta atar.
-      - name: Dönem 2–5 (indir, derle, kontrol et)
-        if: steps.saat.outputs.calis == '1'
+      # İndirilemeyen bir dosyayı derleyici kendisi yeniden indirmeyi dener.
+      - name: Dönem 2–5 (derle, kontrol et)
+        if: steps.kaynak.outputs.devam == '1'
         id: multi
         run: |
           set +e
-          python3 tools/multi/build_all.py --d1 out/data.json --prev . --out out
+          python3 tools/multi/build_all.py --d1 out/data.json --prev . --out out --cache out/cache
           echo "code=$?" >> "$GITHUB_OUTPUT"
 
       # Sınav kuralları ve ders kredisi dosyaları (Dönem 1–5): açılıyor mu, değişti mi? (Sınav·Not sayfası için)
-      - name: Sınav kuralları ve krediler
-        if: steps.saat.outputs.calis == '1'
+      # 14 günde bir; açılamayan dosya olursa tarih yazılmaz, bir sonraki tam güncellemede yeniden denenir.
+      - name: Sınav kuralları ve krediler (14 günde bir)
+        if: steps.kaynak.outputs.devam == '1' && steps.kaynak.outputs.kurallar == '1'
         id: watch
         run: |
           set +e
           python3 tools/watch.py --state tools/watch.json --out out/watch.json
-          echo "code=$?" >> "$GITHUB_OUTPUT"
+          code=$?
+          [ "$code" = 0 ] || [ "$code" = 4 ] && date -u +%Y-%m-%d > out/watch_son.txt
+          echo "code=$code" >> "$GITHUB_OUTPUT"
 
       - name: Veriyi depoya kaydet
-        if: steps.saat.outputs.calis == '1'
+        if: steps.kaynak.outputs.devam == '1'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -94,25 +141,41 @@ jobs:
             cp out/data.json data.json
             cp out/ogr.json out/d[2-5].json . 2>/dev/null || true
             [ -f out/watch.json ] && cp out/watch.json tools/watch.json
-            git add data.json ogr.json d[2-5].json tools/watch.json 2>/dev/null || git add data.json
+            [ -f out/watch_son.txt ] && cp out/watch_son.txt tools/watch_son.txt
+            echo "${{ steps.kaynak.outputs.imza }}" > tools/kaynak_imza.txt
+            git add data.json ogr.json d[2-5].json tools/watch.json tools/watch_son.txt tools/kaynak_imza.txt 2>/dev/null || git add data.json tools/kaynak_imza.txt
             git commit -q -m "Program verisi güncellendi (otomatik kontrol)" || { echo "Değişiklik yok"; exit 0; }
             git push -q origin HEAD:main && break
             [ "$i" = 3 ] && exit 1
             echo "push reddedildi, yeniden deneniyor ($i)"; sleep 5
           done
 
+      # Yayın araçları (küçültücü, karıştırıcı, Cloudflare yükleyicisi) sürümleri sabit; önbellekten gelir
+      - name: Yayın araçları (önbellek)
+        if: steps.kaynak.outputs.devam == '1' && !cancelled()
+        id: araclar
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/araclar
+          key: araclar-html-minifier-terser-7.2.0-javascript-obfuscator-4.1.1-wrangler-3.114.17
+
+      - name: Yayın araçlarını kur (önbellekte yoksa)
+        if: steps.kaynak.outputs.devam == '1' && !cancelled() && steps.araclar.outputs.cache-hit != 'true'
+        run: |
+          npm i --prefix "$ARACLAR" --no-audit --no-fund --silent html-minifier-terser@7.2.0 javascript-obfuscator@4.1.1 wrangler@3.114.17 || echo "uyarı: araçlar önbelleğe kurulamadı; yayın betiği indirerek devam eder"
+
       # Kaydedilen veriyle site aynı işin içinde yayınlanır (ayrı iş açılmaz; GitHub her işi dakikaya yuvarladığı için
       # bu, dakika tasarrufu sağlar). Bazı dönemler güncellenemese bile kaydedilen veri yine yayınlanır.
       - name: Siteyi yayınla (Cloudflare Pages)
         id: yayin
-        if: steps.saat.outputs.calis == '1' && !cancelled()
+        if: steps.kaynak.outputs.devam == '1' && !cancelled()
         run: tools/yayinla.sh
 
       - name: Sonuç
-        if: steps.saat.outputs.calis == '1' && (steps.d1.outputs.code != '0' || steps.d1.outputs.opt != '0' || steps.multi.outputs.code != '0' || steps.watch.outputs.code != '0')
+        if: steps.kaynak.outputs.devam == '1' && (steps.d1.outputs.code != '0' || steps.kaynak.outputs.opt != '0' || steps.multi.outputs.code != '0' || (steps.watch.outputs.code != '' && steps.watch.outputs.code != '0'))
         run: |
-          [ "${{ steps.d1.outputs.code }}" != "0" ] && echo "HATA: Dönem 1 güncellenemedi; önceki hâli korundu (bkz. 'Dönem 1' adımı)."
-          [ "${{ steps.d1.outputs.opt }}" != "0" ] && echo "HATA: Dönem 1'in PDÖ ya da seçmeli ders dosyası indirilemedi; önceki hâli kullanıldı (bkz. 'Dönem 1' adımı)."
+          [ "${{ steps.d1.outputs.code }}" != "0" ] && echo "HATA: Dönem 1 güncellenemedi; önceki hâli korundu (bkz. 'Kaynakları indir' ve 'Dönem 1' adımları)."
+          [ "${{ steps.kaynak.outputs.opt }}" != "0" ] && echo "HATA: Dönem 1'in PDÖ ya da seçmeli ders dosyası indirilemedi; önceki hâli kullanıldı (bkz. 'Kaynakları indir' adımı)."
           [ "${{ steps.multi.outputs.code }}" != "0" ] && echo "HATA: Dönem 2–5'ten bazıları güncellenemedi; önceki hâlleri korundu (bkz. 'Dönem 2–5' adımı)."
           [ "${{ steps.watch.outputs.code }}" = "3" ] && echo "HATA: Bazı sınav kuralları / kredi dosyaları açılamadı (bkz. 'Sınav kuralları ve krediler' adımı)."
           [ "${{ steps.watch.outputs.code }}" = "4" ] && echo "DİKKAT: Bazı sınav kuralları / kredi dosyaları değişti; Sınav·Not sayfasındaki kurallar gözden geçirilmeli (bkz. 'Sınav kuralları ve krediler' adımı)."

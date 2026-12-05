@@ -26,5 +26,17 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: main
+      - name: Yayın araçları (önbellek)
+        id: araclar
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/araclar
+          key: araclar-html-minifier-terser-7.2.0-javascript-obfuscator-4.1.1-wrangler-3.114.17
+      - name: Yayın araçlarını kur (önbellekte yoksa)
+        if: steps.araclar.outputs.cache-hit != 'true'
+        run: |
+          npm i --prefix /home/runner/araclar --no-audit --no-fund --silent html-minifier-terser@7.2.0 javascript-obfuscator@4.1.1 wrangler@3.114.17 || echo "uyarı: araçlar önbelleğe kurulamadı; yayın betiği indirerek devam eder"
       - name: Siteyi hazırla ve Cloudflare'e yükle
+        env:
+          ARACLAR: /home/runner/araclar
         run: tools/yayinla.sh
