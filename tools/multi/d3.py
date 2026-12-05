@@ -520,7 +520,7 @@ def build(src):
                     blok = _birlesik(_blok_bul(dl["konu"], akey)) if dl else None
                     uy.append({"d": a["d"], "s": a_s, "e": a_e, "n": KEY_AD.get(akey, _ad(tail)), "hoca": "Öğretim üyesi uygulaması", "g": [sub],
                                "y": a["r"], "dl": DILIM_AD.get(dl["key"]) if dl else "", "_key": akey, "_yer": "",
-                               "_k": _konu_metni(blok), "not": "Uygulama tablosunda ve ders programında yok; haftalık amfi programında yazılı"})
+                               "_k": _konu_metni(blok), "am": 1, "not": "Uygulama tablosunda ve ders programında yok; haftalık amfi programında yazılı"})
                 continue
             u = next((u for u in hits if _uyumlu(u["_key"], akey)), None) or hits[0]
             if u["y"]:

@@ -436,10 +436,19 @@ def diff(prev, new, now):
     B, bd = _sig(new, today)
     both = ad & bd
     stamp = now.strftime("%Y-%m-%d %H:%M")
+    # yalnız haftalık amfi programından gelen uygulama kayıtları (Dönem 3: "am")
+    amk = {("uyg", u["d"], u["s"], u["n"], ",".join(u.get("g") or [])) for x in (prev, new) for u in x.get("uyg", []) if u.get("am")}
     ch = []
     for k in sorted(set(A) | set(B), key=str):
         if k[0] == "amfi" and k[1] not in both:
             continue
+        # yeni haftanın amfi programı yayımlanınca uygulamalara salon yazılması ya da yalnız amfi programında yazan
+        # oturumların eklenmesi değişiklik sayılmaz (amfi satırlarındaki kuralla aynı: yalnız iki hafta da o günü
+        # içeriyorsa); aynı hafta içinde salonun değişmesi değişikliktir
+        if k[0] == "uyg" and k[1] not in both:
+            a0, b0 = A.get(k), B.get(k)
+            if k in amk or (a0 and b0 and (a0["txt"], a0["e"]) == (b0["txt"], b0["e"])):
+                continue
         if k[0] == "sec" and not prev.get("secmeli"):
             continue  # seçmeli listesi bu dönemin dosyasına ilk kez giriyorsa "değişiklik" sayılmaz
         a, b = A.get(k), B.get(k)
