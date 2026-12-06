@@ -2359,12 +2359,18 @@ function buildDay(date){
   if (dayCache.has(date)) return dayCache.get(date);
   const out = [];
   const lectures = (EV[date] || []).filter(e => !e.g || hit(e.g));
-  const PG = me.p && D.pdoGroups[me.p];
+  // öğrencinin PDÖ grup(lar)ı: Dönem 1'de kayıttaki PDÖ grubu, Dönem 2'de PDÖ listesinden gelen 'pdo:a1' etiketi
+  // (bir numara listede iki gruba yazılmışsa ikisi de gösterilir, not düşülür)
+  const PGs = (me.d === 1 ? (me.p ? [me.p] : []) : (me.tags || []).filter(t => /^pdo:/.test(t)).map(t => t.slice(4)))
+    .map(p => [p, (D.pdoGroups || {})[p]]).filter(x => x[1]);
+  const PG = PGs.length ? PGs[0][1] : null;
   // tablodaki PDÖ satırları: PDÖ grubu bilinen öğrenciye PDÖ listesinden gelir; "G2" gibi tek bir PDÖ grubuna yazılmış satır
   // (ör. "UYGULAMA (PDÖ-G2 Grubu)") aynı adlı uygulama alt grubuyla karıştırılmaz
   const prac = (UY[date] || []).filter(u => !(/PDÖ/i.test(u.n) && (PG || /^[A-H][1-4]$/i.test(String(u.g).trim()))) && hit(u.g));
-  if (PG) for (const ss of PG.ses) if (ss.d === date)
-    prac.push({d:date, s:ss.s, e:ss.e, n:"PDÖ", hoca:PG.tutor, g:me.p, y:PG.room, dl:"Yaşamın Moleküler Temelleri Dilimi", pdoSub:true});
+  for (const [p, G] of PGs) for (const ss of G.ses) if (ss.d === date)
+    prac.push({d:date, s:ss.s, e:ss.e, n:"PDÖ", hoca: ss.hoca || G.tutor, g:p, y: ss.y !== undefined ? ss.y : G.room,
+      dl: ss.dl || G.dl || "Yaşamın Moleküler Temelleri Dilimi", pdoSub:true,
+      not: [ss.not, PGs.length > 1 ? `PDÖ listesinde ${PGs.map(x => x[0]).join(" ve ")} gruplarına yazılısın; hangisine katılacağını kontrol et.` : ""].filter(Boolean).join(" ") || undefined});
   const anySec = mySecIds().length > 0;
   for (const ev of lectures){
     const k = ev.k || kindOf(ev.t);
@@ -2437,8 +2443,8 @@ function buildDay(date){
     }
     out.push({kind: isPdo? "pdo":"uyg", s:u.s, e:u.e,
       title: isPdo ? (u.pdoSub ? `PDÖ oturumu · ${u.g} grubu` : `PDÖ oturumu (grup ${u.g})`) : (/uygulama|sınav/i.test(u.n) ? u.n : u.n + " uygulaması"),
-      raw:u.n, hoca:u.hoca, konu:konuOf(u), dilim:u.dl, where: isPdo && !u.pdoSub ? "PDÖ salonu – amfi programına bak" : (u.y || "Yeri fakülte sitesinde duyurulur"),
-      note, grp:u.g, src: u.pdoSub ? "PDÖ grup listesi" : "Uygulama tablosu"});
+      raw:u.n, hoca:u.hoca, konu:konuOf(u), dilim:u.dl, where: isPdo && !u.pdoSub ? "PDÖ salonu – amfi programına bak" : (u.y || (u.pdoSub ? "Salonu PDÖ listesinde yazmıyor" : "Yeri fakülte sitesinde duyurulur")),
+      note, grp:u.g, src: u.pdoSub ? "PDÖ grup listesi" : "Uygulama tablosu", her: u.her});
   }
   // uygulamanın amfi programındaki salonları: aynı oturum birden çok salonda olabilir (Simülasyon Merkezi Salon 1 ve 2)
   const amRooms = new Map();
@@ -2450,6 +2456,14 @@ function buildDay(date){
     if (a.sub && me.d === 1){
       for (const o of out) if (o.kind === "pdo" && o.src === "Uygulama tablosu" && overlap(toMin(o.s),toMin(o.e),toMin(s),toMin(e))
         && a.sub.some(t => new RegExp(`(^|[^a-z0-9])${t}([^a-z0-9]|$)`, "i").test(String(o.grp || "")))) setRoom(o, a.r);
+      continue;
+    }
+    // tek bir PDÖ grubuna yazılmış amfi satırı (Dönem 2 "F 4 GRUBU PDÖ"): o grubun PDÖ oturumunun salonu
+    if (a.pdo){
+      if (!hit(a.g)) continue;
+      const o = out.find(o => o.kind === "pdo" && overlap(toMin(o.s), toMin(o.e), toMin(s), toMin(e)));
+      if (o) setRoom(o, a.r);
+      else { const it = {kind:"pdo", s, e, title:`PDÖ oturumu · ${String(a.g[0]).slice(4)} grubu`, raw:a.t, src:"Haftalık amfi programı", note:"PDÖ listesinde yok, amfi programında var"}; out.push(it); setRoom(it, a.r); }
       continue;
     }
     const forMe = a.g && (Array.isArray(a.g) ? hit(a.g) : a.g === me.g);
@@ -2473,7 +2487,16 @@ function buildDay(date){
   }
   out.sort((a,b) => (toMin(a.s)??0)-(toMin(b.s)??0) || (toMin(a.e)??0)-(toMin(b.e)??0));
   const busy = out.filter(o => o.kind==="uyg" || o.kind==="pdo");
-  const kept = out.filter(o => !(o.slot && busy.some(b => overlap(toMin(o.s),toMin(o.e),toMin(b.s),toMin(b.e)))));
+  // Dönem 2: PDÖ oturumu, öğrencinin uygulama grubuna aynı saatte yazılmış başka bir uygulamayla (ör. Biyokimya sınavı)
+  // çakışıyorsa ikisi de gösterilir, hangisinin geçerli olduğu tahmin edilmez
+  if (me.d === 2) for (const p of out) if (p.kind === "pdo") for (const u of out)
+    if (u !== p && u.kind === "uyg" && !u.her && overlap(toMin(p.s),toMin(p.e),toMin(u.s),toMin(u.e))){
+      p.note = [p.note, `Aynı saatte grubunun şu oturumu da görünüyor: ${u.title}. Hangisine katılacağını kontrol et.`].filter(Boolean).join(" ");
+      u.note = [u.note, "Aynı saatte PDÖ oturumun da görünüyor. Hangisine katılacağını kontrol et."].filter(Boolean).join(" ");
+    }
+  // tabloda '*' ile yazılan oturum (o saatte başka uygulaması olmayan herkes, ör. Beceri): PDÖ oturumu olan öğrencide gösterilmez
+  const kept = out.filter(o => !(o.slot && busy.some(b => overlap(toMin(o.s),toMin(o.e),toMin(b.s),toMin(b.e))))
+    && !(o.her && out.some(b => b.kind === "pdo" && overlap(toMin(o.s),toMin(o.e),toMin(b.s),toMin(b.e)))));
   const merged = [];
   for (const x of kept){
     const p = merged[merged.length-1];
@@ -3382,6 +3405,7 @@ const LINKS = {
       ["Ders kredileri", "Dönem 1 Türkçe", GD("1saVjyvmWIgWBKupFP_AMM1ci3b9cV2pzWbzvkGgLAa4") + "/edit?tab=t.0"]],
   2: [["Ders programı", "Dönem 2 Türkçe Tıp", GS("1JMxqm8dnckDKS_EVS6GFut2BDjS63khIjQEzVhAOrj8") + "/edit?gid=1884416610#gid=1884416610"], L_AMFI,
       ["Uygulama tablosu", "Gruplara göre uygulamalar", GS("1SezCE6ZoHcNScL7Z1epqJQ9Q8B6GMFeO0ykp16Jr0rw") + "/edit?gid=1779555249#gid=1779555249"],
+      ["PDÖ programı", "Metabolizma Dilimi · gruplar, eğiticiler, salonlar", GF("1XCwSQVJ223NIv-ECBrr_7TFK2vZUMCFi")],
       ["Öğrenci listesi", "Grup ve alt gruplar", GS("1JKQHtNaOixMEVFfWKdo1vh2MKISbMaXMWQjDMl_gAAM") + "/edit?gid=143571180#gid=143571180"],
       ["Sınav kuralları", "Dönem 2 · 2026–2027", "https://cdn.istanbul.edu.tr/FileHandler2.ashx?f=donem-2-sinav-kurallari-2026-2027.pdf"],
       ["Ders kredileri", "Dönem 2 Türkçe", GD("1QXtQAkRzbdWfWizpJ6sVdaNmyXSQPW8E_ow2WA6z0Lg") + "/edit?tab=t.0"]],
@@ -3480,6 +3504,7 @@ function chipsOf(n, tags){
   if (n === 6) return t.length ? [`Staj grubu ${esc(t[t.length - 1])}`] : [];   // dörtlü grup (rotasyon tablosundaki sütun)
   for (const x of t){
     if (n === 2 && x === "an:?") continue;   // anatomi salon listesinde yok: etiket gösterilmez
+    if (/^pdo:/.test(x)){ out.push(`PDÖ ${esc(x.slice(4))}`); continue; }
     if (n === 2 && /^an:\d$/.test(x)){ out.push(`Anatomi ${esc(x.slice(3))}. grup`); continue; }
     if (n === 2 && /^anyer:\d+\.\d+$/.test(x)){ const [sa, ma] = x.slice(6).split("."); out.push(`${esc(sa)}. salon · ${esc(ma)}. masa`); continue; }
     if (n === 3 && /^mp:/.test(x)) out.push(`Mikro-Pato ${esc(x.slice(3))}`);

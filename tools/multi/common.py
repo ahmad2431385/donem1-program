@@ -435,6 +435,12 @@ def _sig(data, today):
             o["g"] = sorted(set(o["g"]) | set(g))
             continue
         out[k] = {"txt": a["t"], "y": a["r"], "e": a["e"], "g": list(g)}
+    # PDÖ grup listesi (Dönem 2): her grubun her oturumu (eğitici, salon)
+    for grp, G in (data.get("pdoGroups") or {}).items():
+        for x in G.get("ses", []):
+            if x["d"] >= today:
+                out[("pdo", x["d"], x["s"], grp)] = {"txt": f"PDÖ oturumu · {grp} · {x.get('hoca', '')}".rstrip(" ·"),
+                                                     "y": x.get("y", ""), "e": x["e"], "g": [f"pdo:{grp}"]}
     # Dönem 6: her alt grubun her haftaki stajı (rotasyon tablosu haftalık yazılır)
     for sub, lst in (data.get("rot") or {}).items():
         for x in lst:
@@ -467,6 +473,8 @@ def diff(prev, new, now):
                 continue
         if k[0] == "sec" and not prev.get("secmeli"):
             continue  # seçmeli listesi bu dönemin dosyasına ilk kez giriyorsa "değişiklik" sayılmaz
+        if k[0] == "pdo" and not prev.get("pdoGroups"):
+            continue  # PDÖ listesi ilk kez giriyor: oturumlar "eklendi" sayılmaz
         a, b = A.get(k), B.get(k)
         if a == b:
             continue

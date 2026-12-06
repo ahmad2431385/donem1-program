@@ -24,7 +24,8 @@ SOURCES = {
     2: {"ogrenci": ("sheet", "1JKQHtNaOixMEVFfWKdo1vh2MKISbMaXMWQjDMl_gAAM"),
         "ders": ("sheet", "1JMxqm8dnckDKS_EVS6GFut2BDjS63khIjQEzVhAOrj8"),
         "uyg": ("sheet", "1SezCE6ZoHcNScL7Z1epqJQ9Q8B6GMFeO0ykp16Jr0rw"),
-        "dikey": ("xlsx", "1-EigEZue7FVRoRxx0J_FXcZxypVbozVD")},   # Dikey Koridor 2 uygulama takvimi (konu/hoca/yer)
+        "dikey": ("xlsx", "1-EigEZue7FVRoRxx0J_FXcZxypVbozVD"),   # Dikey Koridor 2 uygulama takvimi (konu/hoca/yer)
+        "pdo": ("xlsx", "1XCwSQVJ223NIv-ECBrr_7TFK2vZUMCFi")},    # Metabolizma dilimi PDÖ grup listesi (eğitici, salon)
     3: {"ogrenci": ("sheet", "1qL-nbVICZHUK6mKP1xSuYIZiUOD3V_YeKUxNNxYsn-g"),
         "ders_A": ("sheet", "1Wk9h1Z3duYvQRX-krrDQ2xHXbmWk0j-VPNPU5y5Aj7A"),
         "ders_B": ("sheet", "1wlquiW3pDRiHzNp8mfFdGGzudfwF_3nyvkkygmHG-nU"),
@@ -43,7 +44,7 @@ SOURCES = {
         "rot": ("xlsx", "1sbQDjCbB2zaDzJjpxmj0i340D9TvTfB5")},
 }
 AMFI = ("sheet", "1uCfBw8_mRI47Am2SrijTiOYP71jl1ZWatu26sXrJLJw")
-OPTIONAL = {(2, "dikey")}   # açılamazsa dönem yine derlenir, yalnız bu ek bilgi eksik kalır
+OPTIONAL = {(2, "dikey"), (2, "pdo")}   # açılamazsa dönem yine derlenir, yalnız bu ek bilgi eksik kalır
 
 
 def drive_file(fid, path):
@@ -125,6 +126,7 @@ def main():
         list(ex.map(_pre, jobs))
     import importlib
     report, failed, students, rapor = {}, [], {}, []
+    eski_pdo = {}   # dönem -> True: PDÖ etiketleri önceki giriş dizininden taşınır
     for donem in sorted(SOURCES):
         if only and donem not in only:
             continue
@@ -160,6 +162,14 @@ def main():
                 raise RuntimeError("indirilemeyen ya da açılamayan dosya: " + ", ".join(rp["indirilemeyen"]))
             grids.son = None
             data, st, stats, need, warn = mod.build(grids)
+            if donem == 2 and (data.pop("_pdo_hata", None) or grids.get("pdo") is None) and "pdoGroups" not in data:
+                # PDÖ listesi indirilemedi ya da okunamadı: önceki yayındaki PDÖ grupları ve öğrencilerin PDÖ etiketleri korunur
+                hata = rp["istege_bagli"].get("pdo") or next((w for w in warn if w.startswith("PDÖ listesi kullanılamadı")), "okunamadı")
+                rp["istege_bagli"]["pdo"] = hata
+                if prev and prev.get("pdoGroups"):
+                    data["pdoGroups"] = prev["pdoGroups"]
+                    d2mod.pdo_bagla(data["events"], data["amfi"], data["pdoGroups"])
+                    eski_pdo[2] = True
             if donem in (2, 3):  # seçmeli ders amfi listesi Dönem 1–3 için ortak; her dersin dönem kontenjanı ayrı
                 data["secmeli"] = [x for x in (d1.get("secmeli") or []) if x.get(f"d{donem}")]
                 data["secNot"] = d1.get("secNot") or ""
@@ -198,6 +208,8 @@ def main():
                 h = HM[no]
                 if donem == 2:   # anatomi grubu, salonu ve masası (karma ile eşleşir; numara dosyada yok)
                     tags = tags + d2mod.anatomi_tags(h, (an or {}).get("ogr"))
+                if eski_pdo.get(donem):   # PDÖ listesi bu sefer okunamadı: önceki PDÖ etiketleri
+                    tags = [t for t in tags if not t.startswith("pdo:")] + [t for t in prev_ogr.get("sk", {}).get(h, {}).get(str(donem), []) if t.startswith("pdo:")]
                 sk.setdefault(h, {})[str(donem)] = tags
         else:  # bu dönem yeniden derlenemedi: önceki dizindeki kayıtları taşı
             for h, recs in prev_ogr.get("sk", {}).items():

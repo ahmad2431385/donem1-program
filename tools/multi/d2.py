@@ -99,7 +99,8 @@ def uygulama(grid):
                 continue
             out.append({"d": d, "s": s, "e": e, "n": name, "hoca": "", "g": g, "y": place, "dl": dilim, "_c": (i, j)})
         for j, d, s, e in star_cols:
-            out.append({"d": d, "s": s, "e": e, "n": name, "hoca": "", "g": ["*rest"], "y": place, "dl": dilim, "_c": (i, j)})
+            # "her": tabloda '*' (o saatte başka uygulamaya yazılmamış herkes); PDÖ oturumu olan öğrencide gösterilmez
+            out.append({"d": d, "s": s, "e": e, "n": name, "hoca": "", "g": ["*rest"], "y": place, "dl": dilim, "_c": (i, j), "her": 1})
     # '*' = o oturumda başka uygulamaya yazılmamış gruplar
     taken = {}
     for u in out:
@@ -232,8 +233,102 @@ def anatomi_tags(h, ogr):
     return [f"an:{g}", f"anyer:{s}.{m}"]
 
 
+# ---------------- PDÖ grup listesi (ör. "2026-2027 D2 TR Metabolizma PDÖ") ----------------
+# Düzen: başlık satırı (Grup Adı · Öğrenci No · Ad · Soyad · iki oturumun tarihi ve saati: "3 Aralık 2026 Perşembe
+# 8.30-10.20"), altında o PDÖ grubunun öğrencileri (a1 … h4); her hücrede eğitici ve salon. Gruplar bloklar hâlinde,
+# her blok kendi tarihleriyle. Salon "ilk oturum X … ikinci oturum ?" diye oturum oturum yazılabilir; "?" = belli değil.
+UNVAN = re.compile(r"(Prof\.|Doç\.|Dr\.|Uzm\.|Uzman|Öğr\.|Arş\.|Gör\.)", re.I)
+
+
+def _pdo_hucre(v, sira):
+    """hücre -> (eğitici, salon); sira: 0 = ilk oturum, 1 = ikinci oturum"""
+    lines = [clean(x) for x in str(v or "").split("\n") if clean(x)]
+    hoca = next((x for x in lines if UNVAN.search(x)), "")
+    rest = [x for x in lines if x != hoca]
+    salon = ""
+    ot = [re.match(r"(?i)^(ilk|birinci|1\.?)\s*oturum\s*:?\s*(.*)$", x) or re.match(r"(?i)^(ikinci|2\.?)\s*oturum\s*:?\s*(.*)$", x) for x in rest]
+    if any(ot):
+        for x, m in zip(rest, ot):
+            if m and (sira == 0) == bool(re.match(r"(?i)ilk|birinci|1", m.group(1))):
+                salon = m.group(2).strip()
+    else:
+        salon = " ".join(rest)
+    if salon.strip(" ?") == "":
+        salon = ""
+    return hoca, salon
+
+
+def pdo_listesi(grid, warn):
+    """-> ({grup: {"ses": [{d, s, e, hoca, y, not?}]}}, {numara: [grup, …]})
+    Bir numara iki gruba yazılmışsa ikisi de tutulur (hangisi doğru, tahmin edilmez; öğrenciye not gösterilir)."""
+    num = re.compile(r"^\d{9,11}(\.0)?$")
+    gruplar, ogr, cols = {}, {}, None
+    for i, r in enumerate(grid):
+        if cell(r, 2) == "Öğrenci No":
+            cols = []
+            for j in range(5, len(r)):
+                v = cell(r, j)
+                d = parse_date(v) if v else None
+                s, e = time_range(v) if v else (None, None)
+                if d and s and e:
+                    cols.append((j, d.isoformat(), s, e))
+            if not cols:
+                warn.append(f"PDÖ satır {i + 1}: başlıkta tarih/saat okunamadı")
+            continue
+        no = norm_no(cell(r, 2)) if num.match(cell(r, 2)) else ""
+        grp = low(cell(r, 1))
+        if not no or not cols:
+            continue
+        if not re.fullmatch(r"[a-h][1-9]", grp):
+            warn.append(f"PDÖ satır {i + 1}: grup adı okunamadı ({grp[:10]})")
+            continue
+        if no in ogr and grp not in ogr[no]:
+            warn.append(f"PDÖ: bir numara iki gruba yazılmış ({', '.join(ogr[no])} / {grp}); ikisi de gösterilir")
+        if grp not in ogr.setdefault(no, []):
+            ogr[no].append(grp)
+        G = gruplar.setdefault(grp, {"ses": {}})
+        for sira, (j, d, s, e) in enumerate(cols):
+            hoca, y = _pdo_hucre(r[j] if j < len(r) else None, sira)
+            k = (d, s, e)
+            if k not in G["ses"]:
+                G["ses"][k] = {"d": d, "s": s, "e": e, "hoca": hoca, "y": y}
+            elif (G["ses"][k]["hoca"], G["ses"][k]["y"]) != (hoca, y):
+                warn.append(f"PDÖ {grp} {d}: grubun öğrencilerinde farklı eğitici/salon yazılmış; ilki alındı")
+    for grp, G in gruplar.items():
+        G["ses"] = sorted(G["ses"].values(), key=lambda x: (x["d"], x["s"]))
+    # aynı gün diğer gruplardan farklı saat yazılmışsa (ör. 10.20 yerine 10.00) kaynaktaki saat gösterilir, not düşülür
+    from collections import Counter
+    cnt = Counter((x["d"], x["s"], x["e"]) for G in gruplar.values() for x in G["ses"])
+    for grp, G in gruplar.items():
+        for x in G["ses"]:
+            ayni = [(k, n) for k, n in cnt.items() if k[0] == x["d"] and k != (x["d"], x["s"], x["e"])]
+            if ayni and max(n for _, n in ayni) > cnt[(x["d"], x["s"], x["e"])]:
+                k = max(ayni, key=lambda t: t[1])[0]
+                x["not"] = f"PDÖ listesinde bu grubun saati {x['s']}–{x['e']} yazılmış; diğer gruplarda {k[1]}–{k[2]}."
+                warn.append(f"PDÖ {grp} {x['d']}: saat {x['s']}–{x['e']} (diğer gruplarda {k[1]}–{k[2]})")
+    return gruplar, ogr
+
+
+def pdo_bagla(ev, am, gruplar):
+    """Ders programında ("PDÖ- F2 Grubu") ve amfi programında ("DÖNEM 2 F 4 GRUBU PDÖ") tek bir PDÖ grubuna yazılmış
+    satırlar yalnız o PDÖ grubuna (etiket 'pdo:f2') ait olur; uygulama alt gruplarıyla (a1, a2 …) karışmaz."""
+    rx = re.compile(r"(?<![A-ZÇĞİÖŞÜ])([A-H])\s*-?\s*([1-9])\s*GRUBU")
+    for e in ev:
+        U = up(e["t"])
+        m = "PDÖ" in U and rx.search(U)
+        if m and f"{m.group(1).lower()}{m.group(2)}" in gruplar:
+            e["g"] = [f"pdo:{m.group(1).lower()}{m.group(2)}"]
+            e["k"] = "pdo"
+    for a in am:
+        U = up(a["t"])
+        m = "PDÖ" in U and rx.search(U)
+        if m and f"{m.group(1).lower()}{m.group(2)}" in gruplar:
+            a["g"] = [f"pdo:{m.group(1).lower()}{m.group(2)}"]
+            a["pdo"] = 1
+
+
 def build(src):
-    """src: {'ogrenci': ızgara, 'ders': ızgara, 'uyg': ızgara, 'amfi': ızgara}"""
+    """src: {'ogrenci': ızgara, 'ders': ızgara, 'uyg': ızgara, 'amfi': ızgara, 'pdo': {sayfa: ızgara} | None}"""
     st = students(src["ogrenci"])
     ev = ders_rows(src["ders"])
     uy, warn = uygulama(src["uyg"])
@@ -249,6 +344,35 @@ def build(src):
     week, am = amfi_rows(src["amfi"], 2, warn=warn)
     data = {"v": 1, "donem": 2, "amfiWeek": week, "events": ev, "uyg": uy, "amfi": am,
             "groups": {"g": GROUPS}}
-    stats = {"students": len(st), "events": len(ev), "uyg": len(uy), "amfi": len(am)}
+    # PDÖ grup listesi: öğrenciye 'pdo:a1' etiketi, gruplara oturumlar (eğitici, salon). Okunamazsa ya da öğrencilerin
+    # çoğu eşleşmezse kullanılmaz: derleyici (build_all) önceki PDÖ verisini korur ve bildirir.
+    pdo = src.get("pdo")
+    n_pdo = 0
+    if pdo:
+        try:
+            gruplar, ogr = pdo_listesi(next(iter(pdo.values())), warn)
+            eslesen = {no: g for no, g in ogr.items() if no in st}
+            if len(eslesen) < 200 or len(gruplar) < 8:
+                raise ValueError(f"PDÖ listesinden {len(eslesen)} öğrenci ve {len(gruplar)} grup okundu (en az 200 öğrenci, 8 grup beklenir)")
+            dl = {}
+            for e in ev:   # oturumun dilimi: o günün ders programındaki dilim
+                if e.get("dl"):
+                    dl.setdefault(e["d"], {}).setdefault(e["dl"], 0)
+                    dl[e["d"]][e["dl"]] += 1
+            for G in gruplar.values():
+                for x in G["ses"]:
+                    if dl.get(x["d"]):
+                        x["dl"] = max(dl[x["d"]], key=dl[x["d"]].get)
+            for no, gs in eslesen.items():
+                st[no] = st[no] + [f"pdo:{g}" for g in gs]
+            data["pdoGroups"] = gruplar
+            pdo_bagla(ev, am, gruplar)
+            n_pdo = len(eslesen)
+            if len(ogr) > len(eslesen):
+                warn.append(f"PDÖ listesindeki {len(ogr) - len(eslesen)} numara Dönem 2 öğrenci listesinde yok")
+        except Exception as ex:  # noqa: BLE001
+            data["_pdo_hata"] = str(ex)[:200]
+            warn.append("PDÖ listesi kullanılamadı: " + str(ex)[:160])
+    stats = {"students": len(st), "events": len(ev), "uyg": len(uy), "amfi": len(am), "pdo": n_pdo}
     need = {"students": 300, "events": 900, "uyg": 100}
     return data, st, stats, need, warn

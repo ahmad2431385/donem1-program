@@ -41,6 +41,7 @@ ADLAR = {
     (0, "amfi"): "Haftalık amfi programı",
     (2, "ogrenci"): "Öğrenci listesi", (2, "ders"): "Ders programı", (2, "uyg"): "Uygulama tablosu",
     (2, "dikey"): "Dikey Koridor 2 uygulama takvimi",
+    (2, "pdo"): "Metabolizma PDÖ listesi",
     (3, "ogrenci"): "Öğrenci listesi", (3, "ders_A"): "3A ders programı", (3, "ders_B"): "3B ders programı",
     (3, "hastabasi_A"): "Hasta başı · A grubu", (3, "hastabasi_B"): "Hasta başı · B grubu",
     (3, "mikpat_liste"): "Mikrobiyoloji-patoloji öğrenci listesi", (3, "mikpat_prog"): "Mikrobiyoloji-patoloji uygulama programı",
@@ -203,7 +204,9 @@ def topla(out, steps, mod, devam, kurallar):
             ekle(n, k, f"İndirilemedi ya da açılamadı ({hata_tr(e)[:160]}).", etki)
         for k, e in (r.get("istege_bagli") or {}).items():
             ekle(n, k, f"İndirilemedi ya da açılamadı ({hata_tr(e)[:160]}).",
-                 f"Dönem {n}{IN[n]} geri kalanı güncellendi; bu dosyadaki bilgiler (konu, öğretim üyesi, yer) önceki hâliyle kullanılıyor."
+                 (f"Dönem {n}{IN[n]} geri kalanı güncellendi; PDÖ grupları ve oturumları (eğitici, salon) önceki hâliyle kullanılıyor."
+                  if k == "pdo" else
+                  f"Dönem {n}{IN[n]} geri kalanı güncellendi; bu dosyadaki bilgiler (konu, öğretim üyesi, yer) önceki hâliyle kullanılıyor.")
                  if (n, k) in OPTIONAL else etki)
         for sayi, (bulunan, gereken) in (r.get("kontrol") or {}).items():
             for k in SAYI_DOSYA.get(n, {}).get(sayi, []) or [None]:
