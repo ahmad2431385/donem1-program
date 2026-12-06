@@ -21,9 +21,15 @@ on:
         description: "Saate bakmadan hızlı kontrol yap (deneme için)"
         type: boolean
         default: false
+      bildirim_denemesi:
+        description: "Yalnız örnek bir sorun bildirimi gönder (e-posta geliyor mu diye denemek için)"
+        type: boolean
+        default: false
 
+# issues: sorun bildirimi (tools/rapor.py) depoda bir kayıt açar; GitHub depo sahibine e-posta atar
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: program-verisi
@@ -43,7 +49,8 @@ jobs:
         id: saat
         run: |
           h=$(TZ=Europe/Istanbul date +%-H); m=$(TZ=Europe/Istanbul date +%-M)
-          if [ "${{ inputs.zorla }}" = "true" ]; then mod=tam
+          if [ "${{ inputs.bildirim_denemesi }}" = "true" ]; then mod=yok
+          elif [ "${{ inputs.zorla }}" = "true" ]; then mod=tam
           elif [ "${{ inputs.hizli }}" = "true" ]; then mod=hizli
           elif [ "$m" -lt 20 ]; then { [ "$h" -ge 7 ] || [ "$h" = 2 ] || [ "$h" = 5 ]; } && mod=tam || mod=yok
           else { [ "$h" -ge 7 ] && [ "$h" -le 22 ]; } && mod=hizli || mod=yok; fi
@@ -51,14 +58,23 @@ jobs:
           echo "mod=$mod" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v5
-        if: steps.saat.outputs.mod != 'yok'
+        id: cekme
+        if: steps.saat.outputs.mod != 'yok' || inputs.bildirim_denemesi
 
       - uses: actions/setup-python@v6
-        if: steps.saat.outputs.mod != 'yok'
+        id: python
+        if: steps.saat.outputs.mod != 'yok' || inputs.bildirim_denemesi
         with:
           python-version: "3.12"
 
+      - name: Bildirim denemesi
+        if: inputs.bildirim_denemesi
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/rapor.py --deneme
+
       - name: Bağımlılıklar
+        id: bagimlilik
         if: steps.saat.outputs.mod != 'yok'
         run: pip install openpyxl==3.1.5
 
@@ -95,27 +111,27 @@ jobs:
           echo "imza: $imza (önceki: ${eski:-yok}) · değişti=$degisti · devam=$devam"
           { echo "fetch_code=$fc"; echo "opt=$opt"; echo "imza=$imza"; echo "devam=$devam"; echo "kurallar=$kurallar"; } >> "$GITHUB_OUTPUT"
 
-      # Dönem 1: derle, kontrol et. İndirme ya da derleme başarısız olursa önceki data.json korunur ve Dönem 2–5
-      # yine güncellenir; iş en sonda "başarısız" biter (GitHub depo sahibine e-posta atar).
+      # Dönem 1: derle, kontrol et. İndirme ya da derleme başarısız olursa önceki data.json korunur ve Dönem 2–6
+      # yine güncellenir; hangi dosya olduğu en sondaki "Bildirim" adımıyla e-postayla bildirilir.
       - name: Dönem 1 (derle, kontrol et)
         if: steps.kaynak.outputs.devam == '1'
         id: d1
         run: |
           set +e
           code=${{ steps.kaynak.outputs.fetch_code }}
-          if [ "$code" = 0 ]; then tools/update.sh data data.json out/data.json; code=$?; fi
+          if [ "$code" = 0 ]; then tools/update.sh data data.json out/data.json 2>&1 | tee out/d1_update.log; code=${PIPESTATUS[0]}; fi
           if [ "$code" != 0 ]; then cp data.json out/data.json; echo "HATA: Dönem 1 güncellenemedi, önceki hâli korundu."; fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
 
-      # Dönem 2–5: her dönem bağımsız derlenir. Biri başarısız olursa o dönemin önceki dosyası korunur,
-      # diğerleri yine yayınlanır; iş en sonda "başarısız" olarak biter ve GitHub depo sahibine e-posta atar.
+      # Dönem 2–6: her dönem bağımsız derlenir. Biri başarısız olursa o dönemin önceki dosyası korunur,
+      # diğerleri yine yayınlanır; hangi dönemin hangi dosyası olduğu out/rapor_multi.json'a yazılır ve bildirilir.
       # İndirilemeyen bir dosyayı derleyici kendisi yeniden indirmeyi dener.
       - name: Dönem 2–6 (derle, kontrol et)
         if: steps.kaynak.outputs.devam == '1'
         id: multi
         run: |
           set +e
-          python3 tools/multi/build_all.py --d1 out/data.json --prev . --out out --cache out/cache
+          python3 tools/multi/build_all.py --d1 out/data.json --prev . --out out --cache out/cache --rapor out/rapor_multi.json
           echo "code=$?" >> "$GITHUB_OUTPUT"
 
       # Sınav kuralları ve ders kredisi dosyaları (Dönem 1–5): açılıyor mu, değişti mi? (Sınav·Not sayfası için)
@@ -125,12 +141,13 @@ jobs:
         id: watch
         run: |
           set +e
-          python3 tools/watch.py --state tools/watch.json --out out/watch.json
+          python3 tools/watch.py --state tools/watch.json --out out/watch.json --rapor out/watch_rapor.json
           code=$?
           [ "$code" = 0 ] || [ "$code" = 4 ] && date -u +%Y-%m-%d > out/watch_son.txt
           echo "code=$code" >> "$GITHUB_OUTPUT"
 
       - name: Veriyi depoya kaydet
+        id: kaydet
         if: steps.kaynak.outputs.devam == '1'
         run: |
           git config user.name "github-actions[bot]"
@@ -160,6 +177,7 @@ jobs:
           key: araclar-html-minifier-terser-7.2.0-javascript-obfuscator-4.1.1-wrangler-3.114.17
 
       - name: Yayın araçlarını kur (önbellekte yoksa)
+        id: kur
         if: steps.kaynak.outputs.devam == '1' && !cancelled() && steps.araclar.outputs.cache-hit != 'true'
         run: |
           npm i --prefix "$ARACLAR" --no-audit --no-fund --silent html-minifier-terser@7.2.0 javascript-obfuscator@4.1.1 wrangler@3.114.17 || echo "uyarı: araçlar önbelleğe kurulamadı; yayın betiği indirerek devam eder"
@@ -171,12 +189,16 @@ jobs:
         if: steps.kaynak.outputs.devam == '1' && !cancelled()
         run: tools/yayinla.sh
 
-      - name: Sonuç
-        if: steps.kaynak.outputs.devam == '1' && (steps.d1.outputs.code != '0' || steps.kaynak.outputs.opt != '0' || steps.multi.outputs.code != '0' || (steps.watch.outputs.code != '' && steps.watch.outputs.code != '0'))
-        run: |
-          [ "${{ steps.d1.outputs.code }}" != "0" ] && echo "HATA: Dönem 1 güncellenemedi; önceki hâli korundu (bkz. 'Kaynakları indir' ve 'Dönem 1' adımları)."
-          [ "${{ steps.kaynak.outputs.opt }}" != "0" ] && echo "HATA: Dönem 1'in PDÖ ya da seçmeli ders dosyası indirilemedi; önceki hâli kullanıldı (bkz. 'Kaynakları indir' adımı)."
-          [ "${{ steps.multi.outputs.code }}" != "0" ] && echo "HATA: Dönem 2–6'dan bazıları güncellenemedi; önceki hâlleri korundu (bkz. 'Dönem 2–6' adımı)."
-          [ "${{ steps.watch.outputs.code }}" = "3" ] && echo "HATA: Bazı sınav kuralları / kredi dosyaları açılamadı (bkz. 'Sınav kuralları ve krediler' adımı)."
-          [ "${{ steps.watch.outputs.code }}" = "4" ] && echo "DİKKAT: Bazı sınav kuralları / kredi dosyaları değişti; Sınav·Not sayfasındaki kurallar gözden geçirilmeli (bkz. 'Sınav kuralları ve krediler' adımı)."
-          exit 1
+      # Bildirim: hangi dönemin hangi dosyası hatasız indirilip işlenemedi ya da siteye yansımadı (tools/rapor.py).
+      # Sorun olursa depoda bir kayıt açılır ve depo sahibi anılır: GitHub e-posta atar. Aynı sorun her saat e-posta
+      # atmaz: sorun başlayınca, değişince, sürerse günde bir kez ve giderilince haber verilir. Bildirim gönderilemezse
+      # iş "başarısız" biter (GitHub'ın kendi e-postası yedek olarak gelir).
+      - name: Bildirim
+        if: always() && steps.saat.outputs.mod != 'yok'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          STEPS: ${{ toJSON(steps) }}
+          MOD: ${{ steps.saat.outputs.mod }}
+          DEVAM: ${{ steps.kaynak.outputs.devam }}
+          KURALLAR: ${{ steps.kaynak.outputs.kurallar }}
+        run: python3 tools/rapor.py --out out

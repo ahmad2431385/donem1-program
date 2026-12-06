@@ -11,7 +11,7 @@ Dönem 6'da sınav yok; staj notunu staj sorumlusu verir (sayfada not girişi g�
 import datetime as dt
 import re
 
-from .common import clean, up, norm_no, tr_title
+from .common import clean, up, norm_no, tr_title, KaynakHatasi
 
 SUB = re.compile(r"[A-H][1-9]-[1-9][AB]")
 TR_AY = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
@@ -72,9 +72,9 @@ def rotations(sheets, warn):
                 warn.append(f"satır {i + 1}: hafta {w} tarihleri okunamadı")
                 continue
             if (e - b).days != 6 or b.weekday() != 0:
-                raise RuntimeError(f"hafta {w}: {b}–{e} Pazartesi–Pazar değil")
+                raise KaynakHatasi("rot", f"hafta {w}: {b}–{e} Pazartesi–Pazar değil")
             if weeks.setdefault(w, (b, e)) != (b, e):
-                raise RuntimeError(f"hafta {w}: bloklarda farklı tarihler ({weeks[w]} / {(b, e)})")
+                raise KaynakHatasi("rot", f"hafta {w}: bloklarda farklı tarihler ({weeks[w]} / {(b, e)})")
             for j, sub in cols.items():
                 v = clean(r[j]) if j < len(r) and r[j] is not None else ""
                 rows.setdefault(sub, []).append((w, b, e, v))
@@ -142,7 +142,7 @@ def students(sheets, warn):
             if g2 and g2 != g4[:-1]:
                 warn.append(f"listede 2'li grup '{g2}' ile 4'lü grup '{g4}' uyuşmuyor; 4'lü grup esas alındı")
             if no in out and out[no][-1] != g4:
-                raise RuntimeError(f"bir numara iki farklı gruba yazılmış ({out[no][-1]} / {g4})")
+                raise KaynakHatasi("ogrenci", f"bir numara iki farklı gruba yazılmış ({out[no][-1]} / {g4})")
             out[no] = [g4[:2], g4[:-1], g4]
     return out
 
@@ -158,10 +158,10 @@ def build(src):
         if bos:
             warn.append(f"{sub}: {len(bos)} haftada staj yazılmamış (hafta {', '.join(map(str, bos[:6]))})")
         if len(ws) != nweeks:
-            raise RuntimeError(f"{sub}: {len(ws)} hafta (tabloda {nweeks})")
+            raise KaynakHatasi("rot", f"{sub}: {len(ws)} hafta (tabloda {nweeks})")
     eksik = sorted({t[-1] for t in st.values()} - set(rot))
     if eksik:
-        raise RuntimeError("öğrenci listesindeki gruplar rotasyon tablosunda yok: " + ", ".join(eksik))
+        raise KaynakHatasi("rot", "öğrenci listesindeki gruplar rotasyon tablosunda yok: " + ", ".join(eksik))
     wk = sorted(weeks.values())
     data = {"v": 1, "donem": 6, "events": [], "uyg": [], "amfi": [], "rot": rot,
             "duyuru": [duyuru_item(t) for t in duyuru],

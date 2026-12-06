@@ -77,24 +77,29 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--state", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--rapor", default=None, help="açılamayan ve değişen dosyalar (otomatik güncelleme bildirimi için)")
     a = ap.parse_args()
     try:
         state = json.load(open(a.state, encoding="utf-8"))
     except (OSError, ValueError):
         state = {}
-    new, bad, changed = dict(state), [], []
+    new, bad, changed, bad_r, changed_r = dict(state), [], [], [], []
     for key, label, kind, ref in FILES:
         try:
             h, size = fingerprint(kind, ref)
         except Exception as e:  # noqa: BLE001
             bad.append(f"{label}: {str(e)[:120]}")
+            bad_r.append({"ad": label, "ref": ref, "tur": kind, "hata": str(e)[:200]})
             continue
         old = (state.get(key) or {}).get("hash")
         if old and old != h:
             changed.append(label)
+            changed_r.append({"ad": label, "ref": ref, "tur": kind})
         new[key] = {"hash": h, "size": size, "ad": label}
         print(f"tamam: {label} ({size} bayt)")
     json.dump(new, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1, sort_keys=True)
+    if a.rapor:
+        json.dump({"acilamayan": bad_r, "degisen": changed_r}, open(a.rapor, "w", encoding="utf-8"), ensure_ascii=False)
     if bad:
         print("HATA: şu dosyalar açılamadı: " + "; ".join(bad))
     if changed:

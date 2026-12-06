@@ -24,6 +24,14 @@ def low(s):
     return str(s).replace("I", "ı").replace("İ", "i").lower()
 
 
+class KaynakHatasi(RuntimeError):
+    """Hangi kaynak dosyasından geldiği belli olan derleme hatası (otomatik güncelleme bildiriminde o dosya yazılır)."""
+
+    def __init__(self, dosya, mesaj):
+        super().__init__(mesaj)
+        self.dosya = dosya
+
+
 def up(s):
     return str(s).replace("i", "İ").replace("ı", "I").upper()
 

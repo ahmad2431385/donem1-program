@@ -83,6 +83,15 @@ def first(sheets):
     return next(iter(sheets.values()))
 
 
+class Izle(dict):
+    """Derleyicinin en son hangi kaynak dosyayı okuduğunu tutar: derleme hata verirse bildirimde o dosya yazılır."""
+    son = None
+
+    def __getitem__(self, k):
+        self.son = k
+        return super().__getitem__(k)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--d1", required=True, help="Dönem 1 data.json (tuz ve Dönem 1 öğrenci karmaları buradan)")
@@ -90,6 +99,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--cache", default=None)
     ap.add_argument("--only", default="")
+    ap.add_argument("--rapor", default=None, help="dönem dönem, dosya dosya sorunlar (otomatik güncelleme bildirimi için)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     tmp = os.path.join(a.out, ".src")
@@ -114,42 +124,62 @@ def main():
     with ThreadPoolExecutor(max_workers=6) as ex:
         list(ex.map(_pre, jobs))
     import importlib
-    report, failed, students = {}, [], {}
+    report, failed, students, rapor = {}, [], {}, []
     for donem in sorted(SOURCES):
         if only and donem not in only:
             continue
         prev_p = os.path.join(a.prev, f"d{donem}.json")
         prev = json.load(open(prev_p, encoding="utf-8")) if os.path.exists(prev_p) else None
+        rp = {"donem": donem, "ok": False, "indirilemeyen": {}, "istege_bagli": {}, "kontrol": {}, "hata": None, "son_dosya": None,
+              "korundu": bool(prev)}
+        rapor.append(rp)
+        grids = Izle()
         try:
             mod = importlib.import_module(f"multi.d{donem}")
-            grids = {}
+            # bütün dosyalar denenir: indirilemeyen/açılamayan her biri ayrı ayrı bildirilir
             for k, spec in SOURCES[donem].items():
                 try:
                     v = src.get(donem, k, spec)
                 except Exception as ex:  # noqa: BLE001
                     if (donem, k) not in OPTIONAL:
-                        raise
+                        rp["indirilemeyen"][k] = str(ex)[:200]
+                        continue
                     print(f"  [D{donem}] uyarı: '{k}' kaynağı açılamadı, onsuz derleniyor: {str(ex)[:120]}")
+                    rp["istege_bagli"][k] = str(ex)[:200]
                     grids[k] = None
                     continue
                 grids[k] = first(v) if spec[0] == "sheet" else v  # E-Tablo: ilk sayfa; Excel/Word: hepsi
-            grids["amfi"] = src.get(0, "amfi", AMFI)   # haftalık amfi programı: bütün sayfaları (ilk sayfa haftayı belirler)
+            try:
+                grids["amfi"] = src.get(0, "amfi", AMFI)   # haftalık amfi programı: bütün sayfaları (ilk sayfa haftayı belirler)
+                # Dönem 1'deki kuralla aynı: boş ya da yarım gelen amfi programıyla derlenmez (salonlar "kaldırıldı" görünürdü)
+                if not isinstance(grids["amfi"], dict) or not any(len(g) > 20 for g in grids["amfi"].values()):
+                    raise RuntimeError("amfi programı boş ya da eksik geldi")
+            except Exception as ex:  # noqa: BLE001
+                rp["indirilemeyen"]["amfi"] = str(ex)[:200]
+            if rp["indirilemeyen"]:
+                raise RuntimeError("indirilemeyen ya da açılamayan dosya: " + ", ".join(rp["indirilemeyen"]))
+            grids.son = None
             data, st, stats, need, warn = mod.build(grids)
             if donem in (2, 3):  # seçmeli ders amfi listesi Dönem 1–3 için ortak; her dersin dönem kontenjanı ayrı
                 data["secmeli"] = [x for x in (d1.get("secmeli") or []) if x.get(f"d{donem}")]
                 data["secNot"] = d1.get("secNot") or ""
             bad = [f"{k}={stats.get(k)} (en az {v})" for k, v in need.items() if (stats.get(k) or 0) < v]
             if bad:
+                rp["kontrol"] = {k: [stats.get(k) or 0, v] for k, v in need.items() if (stats.get(k) or 0) < v}
                 raise RuntimeError("kontrol başarısız: " + "; ".join(bad))
             nch = common.finish(data, prev, now)
             data["schedule"] = d1.get("schedule")
             json.dump(data, open(os.path.join(a.out, f"d{donem}.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
             students[donem] = st
             report[donem] = {"ok": True, **stats, "new_changes": nch, "warnings": len(warn)}
+            rp["ok"] = True
             for w in warn[:40]:
                 print(f"  [D{donem}] uyarı: {w}")
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
+            if not rp["indirilemeyen"] and not rp["kontrol"]:   # derleme sırasında hata: en son okunan dosya
+                rp["hata"] = f"{type(e).__name__}: {e}"[:300]
+                rp["son_dosya"] = getattr(e, "dosya", None) or grids.son
             failed.append(donem)
             report[donem] = {"ok": False, "error": str(e)[:300]}
             if prev:  # önceki yayın korunur
@@ -177,6 +207,8 @@ def main():
            "donemler": sorted({int(k) for r in sk.values() for k in r})}
     json.dump(ogr, open(os.path.join(a.out, "ogr.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(json.dumps({"donemler": report, "ogr": len(sk)}, ensure_ascii=False))
+    if a.rapor:
+        json.dump({"donemler": rapor}, open(a.rapor, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if failed:
         print("HATA: şu dönemler güncellenemedi, önceki hâlleri korundu: " + ", ".join(map(str, failed)))
         sys.exit(2)
