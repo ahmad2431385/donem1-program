@@ -24,7 +24,7 @@
     const list=items?.length
       ? '<ul class="hm-lunch-list">'+items.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>'
       : '<p class="hm-lunch-meta">'+(error?"Yemek menüsü şu anda yüklenemiyor.":"Bu tarih için öğle menüsü erişilebilir kayıtlarda görünmüyor.")+'</p>';
-    const kcal=lunch?.kcal ? esc(lunch.kcal)+" kcal" : "Resmî listede sayısal kcal değeri yok";
+    const kcal=lunch?.kcal ? (lunch.kcalType==="estimate" ? "Yaklaşık "+esc(lunch.kcal)+" kcal" : esc(lunch.kcal)+" kcal") : "Resmî listede sayısal kcal değeri yok";
     return '<section class="hm-card hm-lunch" aria-label="Bugünün öğle yemeği">'+
       '<div class="hm-lunch-head"><span class="hm-lunch-title">🍽️ Bugünün öğle yemeği</span><span class="hm-lab">Çapa</span></div>'+
       list+'<div class="hm-lunch-meta">Kalori: '+kcal+'</div>'+
@@ -36,7 +36,7 @@
     const body=items?.length
       ? '<ul class="ym-items">'+items.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>'
       : '<p class="ym-missing">Bu öğün için erişebildiğimiz resmî menü kaydında bilgi bulunmuyor.</p>';
-    const kcal=meal?.kcal ? esc(meal.kcal)+" kcal" : "Sayısal kcal değeri resmî kaynakta yayımlanmamış.";
+    const kcal=meal?.kcal ? (meal.kcalType==="estimate" ? "Yaklaşık "+esc(meal.kcal)+" kcal (tahmini)" : esc(meal.kcal)+" kcal") : "Sayısal kcal değeri resmî kaynakta yayımlanmamış.";
     return '<section class="ym-meal" aria-labelledby="ym-'+key+'"><div class="ym-mealhead"><h4 id="ym-'+key+'">'+title+'</h4></div>'+
       body+'<div class="ym-kcal"><span>Kalori</span><b>'+kcal+'</b></div></section>';
   }
