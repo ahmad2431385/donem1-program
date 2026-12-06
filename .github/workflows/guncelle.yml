@@ -110,7 +110,7 @@ jobs:
       # Dönem 2–5: her dönem bağımsız derlenir. Biri başarısız olursa o dönemin önceki dosyası korunur,
       # diğerleri yine yayınlanır; iş en sonda "başarısız" olarak biter ve GitHub depo sahibine e-posta atar.
       # İndirilemeyen bir dosyayı derleyici kendisi yeniden indirmeyi dener.
-      - name: Dönem 2–5 (derle, kontrol et)
+      - name: Dönem 2–6 (derle, kontrol et)
         if: steps.kaynak.outputs.devam == '1'
         id: multi
         run: |
@@ -176,7 +176,7 @@ jobs:
         run: |
           [ "${{ steps.d1.outputs.code }}" != "0" ] && echo "HATA: Dönem 1 güncellenemedi; önceki hâli korundu (bkz. 'Kaynakları indir' ve 'Dönem 1' adımları)."
           [ "${{ steps.kaynak.outputs.opt }}" != "0" ] && echo "HATA: Dönem 1'in PDÖ ya da seçmeli ders dosyası indirilemedi; önceki hâli kullanıldı (bkz. 'Kaynakları indir' adımı)."
-          [ "${{ steps.multi.outputs.code }}" != "0" ] && echo "HATA: Dönem 2–5'ten bazıları güncellenemedi; önceki hâlleri korundu (bkz. 'Dönem 2–5' adımı)."
+          [ "${{ steps.multi.outputs.code }}" != "0" ] && echo "HATA: Dönem 2–6'dan bazıları güncellenemedi; önceki hâlleri korundu (bkz. 'Dönem 2–6' adımı)."
           [ "${{ steps.watch.outputs.code }}" = "3" ] && echo "HATA: Bazı sınav kuralları / kredi dosyaları açılamadı (bkz. 'Sınav kuralları ve krediler' adımı)."
           [ "${{ steps.watch.outputs.code }}" = "4" ] && echo "DİKKAT: Bazı sınav kuralları / kredi dosyaları değişti; Sınav·Not sayfasındaki kurallar gözden geçirilmeli (bkz. 'Sınav kuralları ve krediler' adımı)."
           exit 1
