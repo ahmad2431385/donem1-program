@@ -1550,6 +1550,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
 .dpick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .chip.dsw{cursor:pointer;font:inherit;font-size:13px}
 </style>
+<link rel="stylesheet" href="yemek.css">
 </head>
 <body data-route="program" class="guest">
 <div class="wrap" id="wrap">
@@ -1730,6 +1731,11 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       </details>
       <p class="wx-src">Kaynak: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <span id="hvUpd"></span>. İleri günlerin tahmini daha az kesindir. İlçe konumları: GeoNames.</p>
     </div>
+  </div>
+
+  <!-- ============ Çapa Yemek Takvimi ============ -->
+  <div id="yemekView" aria-live="polite">
+    <section class="card ym-calendar"><p class="ym-status">Yemek takvimi yükleniyor…</p></section>
   </div>
 
   <!-- ============ Ana ekran ============ -->
@@ -2067,6 +2073,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
     <button class="dt" type="button" data-go="program" style="--c:#12936f"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><b>Program</b><small>Gün ve hafta</small></button>
     <button class="dt" type="button" data-go="notlar" style="--c:#2f6fd0"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16M8 16v-5M12 16V8M16 16v-3"/></svg></span><b>Sınav·Not</b><small>Tarihler, not hesabı</small></button>
     <button class="dt" type="button" data-go="hava" style="--c:#d49a1f"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 2.5v1M2.5 8h1M4.1 4.1l.7.7M11.9 4.1l-.7.7"/><path d="M9.5 19.5h7.5a3.5 3.5 0 0 0 .4-7 5 5 0 0 0-9.6 1.3A3 3 0 0 0 9.5 19.5z"/></svg></span><b>Hava</b><small>Fatih ve Türkiye</small></button>
+    <button class="dt" type="button" data-go="yemek" style="--c:#0b7a4b"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v7a4 4 0 0 0 8 0V3M7 3v18M19 3v18M15 7h4"/></svg></span><b>Yemek Takvimi</b><small>Çapa · üç öğün</small></button>
     <button class="dt" type="button" data-go="harita" style="--c:#8b5cc8"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z"/><path d="M9 4v14M15 6v14"/></svg></span><b>Harita</b><small>Çapa yerleşkesi</small></button>
     <button class="dt" type="button" data-go="sayac" style="--c:#e2734a"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.3 1.6M9.5 3.5h5"/></svg></span><b>StudyHemsefer</b><small><span id="drawerTimerHint">Pomodoro ve geri sayım</span></small></button>
   </div>
@@ -2726,7 +2733,7 @@ function _renderHome(){
   const dil = hmDilim(n.date, today);
   $("hmSub").textContent = `${DAYS[wday(n.date)]}, ${fmtDate(n.date, false)}${dil ? " · " + dil : ""}`;
   HMITEMS = [];
-  if (D6()){ $("hmBody").innerHTML = hmStaj(n); return; }
+  if (D6()){ $("hmBody").innerHTML = hmStaj(n) + (window.YemekUI ? window.YemekUI.homeCard(n.date) : ""); return; }
   const ref = x => (HMITEMS.push(x), HMITEMS.length - 1);
   const cur = today.find(x => x.kind !== "hol" && toMin(x.s) <= n.min && n.min < toMin(x.e));
   let next = today.find(x => x.kind !== "hol" && toMin(x.s) > n.min), nextDay = n.date;
@@ -2760,6 +2767,26 @@ function _renderHome(){
       ${after ? `<button type="button" class="hm-next" data-hmi="${ref(after)}"><span class="in"><span class="hm-lab">Ardından</span><b>${esc(after.title)}</b>${after.where ? `<span class="hm-meta"><span>${esc(after.where)}</span></span>` : ""}</span><span class="when">${esc(after.s || "")}</span></button>` : ""}
     </section>`;
   } else html += `<section class="hm-card hm-now"><span class="hm-lab">Şu an</span><h3>Yakında kayıtlı dersin yok</h3><div class="hm-meta"><span>Önümüzdeki üç haftada programında ders görünmüyor.</span></div></section>`;
+  // Çapa öğle menüsü: şu anki/sıradaki ders kartının hemen altında.
+  if (window.YemekUI) html += window.YemekUI.homeCard(n.date);
+  // bugün
+  // gün bittiyse (ya da bugün ders yoksa) sıradaki dersin günü gösterilir
+  const bitmis = !today.some(x => x.kind !== "hol" && (!x.e || toMin(x.e) > n.min));
+  const LD = bitmis && next && nextDay !== n.date ? nextDay : n.date;
+  const gunun = LD === n.date ? all : buildDay(LD), gercek = gunun.filter(real);
+  const list = gunun.filter(x => x.kind !== "free");
+  const cnt = {}; for (const x of gercek) if (x.kind !== "hol") cnt[x.kind] = (cnt[x.kind] || 0) + 1;
+  const ozet0 = [["amfi", "ders"], ["uyg", "uygulama"], ["pdo", "PDÖ"], ["sec", "seçmeli"], ["exam", "sınav"]].filter(([k]) => cnt[k]).map(([k, a]) => `${cnt[k]} ${a}`).join(" · "), ozet = ozet0;
+  html += `<section class="hm-card hm-day"><div class="hm-dh"><h4>${LD === n.date ? "Bugün" : esc(gunAdi(LD))}</h4><span>${esc(ozet)}</span></div>`
+    + (list.some(real) ? list.map(x => {
+        const past = LD === n.date && x.e && toMin(x.e) <= n.min, on = x === cur;
+        const c = HM_C[x.kind] || "var(--accent)", cls = `hm-it${past ? " past" : ""}${on ? " cur" : ""}${x.kind === "lunch" ? " lunch" : ""}${x.cancelled ? " cancel" : ""}`;
+        const t = `<span class="tm">${esc(x.s || "")}${x.e ? `<small>${esc(x.e)}</small>` : ""}</span><span class="ln"></span>`;
+        if (x.kind === "lunch") return `<div class="${cls}" style="--c:${c}">${t}<span class="tx"><b>Öğle arası</b></span></div>`;
+        const alt = [TAG(x), x.where].filter(Boolean).join(" · ");
+        return `<button type="button" class="${cls}" style="--c:${c}" data-hmi="${ref(x)}">${t}<span class="tx"><b>${esc(x.title)}</b>${alt ? `<span>${esc(alt)}${on ? " · şu an" : ""}</span>` : ""}</span></button>`;
+      }).join("") : `<p class="hm-empty">Bugün programında ders yok.</p>`)
+    + `<button type="button" class="hm-all" id="hmAll">Programın tamamı ${HM_SVG.go}</button></section>`;
   // değişiklikler
   const ch = sonDegisiklikler();
   if (ch.length){
@@ -2785,24 +2812,6 @@ function _renderHome(){
     <button type="button" class="hm-card hm-tile hm-exam" id="hmExam"><span class="hm-lab">Yaklaşan sınav</span>${exH}</button>
     <button type="button" class="hm-card hm-tile hm-wx" id="hmWx"><span class="hm-lab">Fatih · hava</span>${wxH}</button>
   </div>`;
-  // bugün
-  // gün bittiyse (ya da bugün ders yoksa) sıradaki dersin günü gösterilir
-  const bitmis = !today.some(x => x.kind !== "hol" && (!x.e || toMin(x.e) > n.min));
-  const LD = bitmis && next && nextDay !== n.date ? nextDay : n.date;
-  const gunun = LD === n.date ? all : buildDay(LD), gercek = gunun.filter(real);
-  const list = gunun.filter(x => x.kind !== "free");
-  const cnt = {}; for (const x of gercek) if (x.kind !== "hol") cnt[x.kind] = (cnt[x.kind] || 0) + 1;
-  const ozet0 = [["amfi", "ders"], ["uyg", "uygulama"], ["pdo", "PDÖ"], ["sec", "seçmeli"], ["exam", "sınav"]].filter(([k]) => cnt[k]).map(([k, a]) => `${cnt[k]} ${a}`).join(" · "), ozet = ozet0;
-  html += `<section class="hm-card hm-day"><div class="hm-dh"><h4>${LD === n.date ? "Bugün" : esc(gunAdi(LD))}</h4><span>${esc(ozet)}</span></div>`
-    + (list.some(real) ? list.map(x => {
-        const past = LD === n.date && x.e && toMin(x.e) <= n.min, on = x === cur;
-        const c = HM_C[x.kind] || "var(--accent)", cls = `hm-it${past ? " past" : ""}${on ? " cur" : ""}${x.kind === "lunch" ? " lunch" : ""}${x.cancelled ? " cancel" : ""}`;
-        const t = `<span class="tm">${esc(x.s || "")}${x.e ? `<small>${esc(x.e)}</small>` : ""}</span><span class="ln"></span>`;
-        if (x.kind === "lunch") return `<div class="${cls}" style="--c:${c}">${t}<span class="tx"><b>Öğle arası</b></span></div>`;
-        const alt = [TAG(x), x.where].filter(Boolean).join(" · ");
-        return `<button type="button" class="${cls}" style="--c:${c}" data-hmi="${ref(x)}">${t}<span class="tx"><b>${esc(x.title)}</b>${alt ? `<span>${esc(alt)}${on ? " · şu an" : ""}</span>` : ""}</span></button>`;
-      }).join("") : `<p class="hm-empty">Bugün programında ders yok.</p>`)
-    + `<button type="button" class="hm-all" id="hmAll">Programın tamamı ${HM_SVG.go}</button></section>`;
   $("hmBody").innerHTML = html;
 }
 $("hmBody").addEventListener("click", e => {
@@ -4866,7 +4875,7 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
   $("onayCb").addEventListener("change", yenile);
   $("onayBtn").addEventListener("click", () => { if (!okundu() || !$("onayCb").checked) return; ls.set(anahtar(), new Date().toISOString()); $("onayVerildi").open = false; yenile(); });
   // Yasal uyarı sayfası açılınca "okundu" sayılır
-  const KAPALI = ["program","notlar","hava","harita","sayac","grafik","gorunum","ses","ayar"];
+  const KAPALI = ["program","notlar","hava","harita","yemek","sayac","grafik","gorunum","ses","ayar"];
   const izle = () => {
     const r = document.body.dataset.route;
     if (r === "yasal" && !okundu()){ ls.set(`yasalOkundu${ONAY_SURUM}`, "1"); }
@@ -4900,6 +4909,7 @@ function setRoute(r){
   // her sekmede üç satır: İstanbul Tıp (ve dönem) · Hemsefer · sekmenin adı
   brandT.textContent = T0[0]; brandS.textContent = own;
   if (r === "notlar"){ brandSec.textContent = "Sınavlar ve notlar"; document.title = "Sınavlar ve notlar · Hemsefer"; }
+   else if (r === "yemek"){ brandSec.textContent = "Yemek Takvimi"; document.title = "Yemek Takvimi · Hemsefer"; }
   else if (r === "hava"){ brandSec.textContent = "Hava durumu"; document.title = "Hava durumu · Hemsefer"; }
   else if (r === "sayac"){ brandSec.textContent = "StudyHemsefer · " + (window.tmhTitle || "Odak sayacı"); document.title = window.tmhDocTitle || "Odak sayacı · StudyHemsefer"; }
   else if (r === "harita"){ brandSec.textContent = "Yerleşke haritası"; document.title = "Yerleşke haritası · Hemsefer"; }
@@ -4911,7 +4921,7 @@ function setRoute(r){
   if (who && who.parentNode !== yer) yer.appendChild(who);
   window.dispatchEvent(new Event("hm-route"));
 }
-const routeFromHash = () => setRoute(/^#(hakkinda|kilavuz|sss|yasal|iletisim)$/.test(location.hash) ? location.hash.slice(1) : location.hash === "#notlar" ? "notlar" : location.hash === "#hava" ? "hava" : location.hash === "#harita" ? "harita" : /^#sayac(\/(grafik|gorunum|ses|ayar))?$/.test(location.hash) ? location.hash.slice(1) : location.hash === "#program" ? "program" : "ana");
+const routeFromHash = () => setRoute(/^#(hakkinda|kilavuz|sss|yasal|iletisim)$/.test(location.hash) ? location.hash.slice(1) : location.hash === "#notlar" ? "notlar" : location.hash === "#yemek" ? "yemek" : location.hash === "#hava" ? "hava" : location.hash === "#harita" ? "harita" : /^#sayac(\/(grafik|gorunum|ses|ayar))?$/.test(location.hash) ? location.hash.slice(1) : location.hash === "#program" ? "program" : "ana");
 window.addEventListener("hashchange", routeFromHash);
 // giriş / çıkış (body.guest) değişince görünen sayfa ve başlık yeniden belirlenir
 new MutationObserver(routeFromHash).observe(document.body, {attributes:true, attributeFilter:["class"]});
@@ -4977,7 +4987,7 @@ zs = (+LS.get("kayitSay") || 0) + 1; LS.set("kayitSay", String(zs));
 ilk = LS.get("kayitIlk") || ""; if (!ilk){ ilk = new Date().toISOString().slice(0, 10); LS.set("kayitIlk", ilk); }
 const geldigi = (() => { try { const r = document.referrer ? new URL(document.referrer).hostname : ""; return r && r !== location.hostname ? r : "doğrudan"; } catch(e){ return "doğrudan"; } })();
 const yukleme = () => { try { const n = performance.getEntriesByType("navigation")[0]; return n ? Math.round(n.loadEventEnd || n.domContentLoadedEventEnd) : ""; } catch(e){ return ""; } };
-const AD = {program:"Program", notlar:"Sınav·Not", hava:"Hava", harita:"Harita", sayac:"Sayaç", "sayac/grafik":"Sayaç › Grafik", "sayac/gorunum":"Sayaç › Görünüm", "sayac/ses":"Sayaç › Ses", "sayac/ayar":"Sayaç › Ayarlar"};
+const AD = {program:"Program", notlar:"Sınav·Not", yemek:"Yemek Takvimi", hava:"Hava", harita:"Harita", sayac:"Sayaç", "sayac/grafik":"Sayaç › Grafik", "sayac/gorunum":"Sayaç › Görünüm", "sayac/ses":"Sayaç › Ses", "sayac/ayar":"Sayaç › Ayarlar"};
 const key = () => body.classList.contains("guest") ? "giriş sayfası" : body.dataset.route === "sayac" ? (body.dataset.sub || "sayac") : body.dataset.route;
 const bolumAd = () => AD[key()] || key();
 
@@ -5138,5 +5148,6 @@ window.KAYIT_Q = {push:handle};
 gonder();
 })();
 </script>
+<script src="yemek.js" defer></script>
 </body>
 </html>

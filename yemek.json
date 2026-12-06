@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-07",
+  "campus": "Çapa Kampüsü",
+  "source": [
+    {
+      "name": "İstanbul Üniversitesi SKS · Aylık yemek menüsü",
+      "url": "https://sks.istanbul.edu.tr/yemek-listesi",
+      "scope": "Aralık 2026 kahvaltı kayıtları; kahvaltı/öğle/akşam sekmeleri"
+    },
+    {
+      "name": "İstanbul Üniversitesi · Günlük yemek listesi",
+      "url": "https://www.istanbul.edu.tr/tr",
+      "scope": "30 Kasım, 4 Aralık ve 7 Aralık için erişilebilen üç öğün kayıtları"
+    },
+    {
+      "name": "İstanbul Üniversitesi EBS · Beslenme",
+      "url": "https://ebs.istanbul.edu.tr/home/universite?id=beslenme",
+      "scope": "Çapa Yemekhanesi ve menülerin besin/kalori dengesi açıklaması"
+    }
+  ],
+  "calorieNote": "İstanbul Üniversitesi’nin erişilebilen resmî menülerinde öğün bazında sayısal kcal değeri yayımlanmıyor. Gösterilen aralıklar standart porsiyon varsayımıyla yapılmış yaklaşık tahminlerdir; porsiyon, tarif ve hazırlama biçimine göre değişebilir. Resmî kalori değeri değildir.",
+  "dates": [
+    {
+      "date": "2026-11-30",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "Çay / Meyve Suyu / Süt",
+            "Bal-Tereyağı",
+            "Beyaz Peynir",
+            "Ispanaklı Tepsi Böreği",
+            "Patates Kızartması (Ketçap, Mayonez)"
+          ],
+          "kcal": "600–900",
+          "kcalType": "estimate"
+        },
+        "lunch": {
+          "items": [
+            "Mercimek Çorbası",
+            "Kıymalı Kapuska",
+            "Peynirli Gül Böreği",
+            "Ayran"
+          ],
+          "kcal": "600–850",
+          "kcalType": "estimate"
+        },
+        "dinner": null
+      }
+    },
+    {
+      "date": "2026-12-01",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "Çay / Meyve Suyu / Süt",
+            "Vişne Reçeli-Tereyağı",
+            "Çeçil Peyniri",
+            "Pizza",
+            "Siyah Zeytin"
+          ],
+          "kcal": "500–750",
+          "kcalType": "estimate"
+        },
+        "lunch": null,
+        "dinner": null
+      }
+    },
+    {
+      "date": "2026-12-02",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "Çay / Meyve Suyu / Süt",
+            "Kakaolu Fındık Kreması",
+            "Labne Peynir",
+            "Simit",
+            "Domates-Salatalık"
+          ],
+          "kcal": "450–700",
+          "kcalType": "estimate"
+        },
+        "lunch": null,
+        "dinner": null
+      }
+    },
+    {
+      "date": "2026-12-03",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "Çay / Meyve Suyu / Süt",
+            "Bal-Tereyağı",
+            "Beyaz Peynir",
+            "Kıymalı Poğaça",
+            "Menemen"
+          ],
+          "kcal": "600–850",
+          "kcalType": "estimate"
+        },
+        "lunch": null,
+        "dinner": null
+      }
+    },
+    {
+      "date": "2026-12-04",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "Çay / Meyve Suyu / Süt",
+            "Tahin Helvası",
+            "Dil Peyniri",
+            "Açma",
+            "Salam"
+          ],
+          "kcal": "550–800",
+          "kcalType": "estimate"
+        },
+        "lunch": {
+          "items": [
+            "Düğün Çorbası",
+            "Etsiz Nohut",
+            "Pirinç Pilavı",
+            "Yoğurt"
+          ],
+          "kcal": "600–850",
+          "kcalType": "estimate"
+        },
+        "dinner": {
+          "items": [
+            "Düğün Çorbası",
+            "Etsiz Nohut",
+            "Pirinç Pilavı",
+            "Yoğurt"
+          ],
+          "kcal": "600–850",
+          "kcalType": "estimate"
+        }
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "Çay / Meyve Suyu / Süt",
+            "Kakaolu Fındık Kreması",
+            "Beyaz Peynir",
+            "Pastırmalı Paçanga Böreği",
+            "Yeşil Zeytin"
+          ],
+          "kcal": "500–750",
+          "kcalType": "estimate"
+        },
+        "lunch": {
+          "items": [
+            "Mercimek Çorbası",
+            "Cordon Blue (Patates Garnili)",
+            "Soslu Makarna",
+            "Ayran"
+          ],
+          "kcal": "700–950",
+          "kcalType": "estimate"
+        },
+        "dinner": {
+          "items": [
+            "Mercimek Çorbası",
+            "Cordon Blue (Patates Garnili)",
+            "Soslu Makarna",
+            "Ayran"
+          ],
+          "kcal": "700–950",
+          "kcalType": "estimate"
+        }
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "Çay / Meyve Suyu / Süt",
+            "Çilek Reçeli-Tereyağı",
+            "Kaşar Peynir",
+            "Poğaça",
+            "Domates-Salatalık"
+          ],
+          "kcal": "500–750",
+          "kcalType": "estimate"
+        },
+        "lunch": null,
+        "dinner": null
+      }
+    },
+    {
+      "date": "2026-12-09",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "Çay / Meyve Suyu / Süt",
+            "Bal-Tereyağı",
+            "Labne Peynir",
+            "Simit",
+            "Patatesli Yumurta"
+          ],
+          "kcal": "550–800",
+          "kcalType": "estimate"
+        },
+        "lunch": null,
+        "dinner": null
+      }
+    },
+    {
+      "date": "2026-12-10",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "Çay / Meyve Suyu / Süt",
+            "Tahin Pekmez",
+            "Beyaz Peynir",
+            "Açma",
+            "Soslu Sosis"
+          ],
+          "kcal": "500–750",
+          "kcalType": "estimate"
+        },
+        "lunch": null,
+        "dinner": null
+      }
+    },
+    {
+      "date": "2026-12-11",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "Çay / Meyve Suyu / Süt",
+            "Kayısı Reçeli-Tereyağı",
+            "Örgü Peynir",
+            "Dereotlu Poğaça",
+            "Haşlanmış Yumurta"
+          ],
+          "kcal": "550–800",
+          "kcalType": "estimate"
+        },
+        "lunch": null,
+        "dinner": null
+      }
+    },
+    {
+      "date": "2026-12-14",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "Çay / Meyve Suyu / Süt",
+            "Tahin Helvası",
+            "Labne Peynir",
+            "Kaşarlı Gözleme",
+            "Peynirli Omlet"
+          ],
+          "kcal": "600–850",
+          "kcalType": "estimate"
+        },
+        "lunch": null,
+        "dinner": null
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "Çay / Meyve Suyu / Süt",
+            "Bal-Tereyağı",
+            "Beyaz Peynir",
+            "Açma",
+            "Domates-Salatalık"
+          ],
+          "kcal": "500–750",
+          "kcalType": "estimate"
+        },
+        "lunch": null,
+        "dinner": null
+      }
+    },
+    {
+      "date": "2026-12-16",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "Çay / Meyve Suyu / Süt",
+            "Çilek Reçeli-Tereyağı",
+            "Çeçil Peynir",
+            "Portakallı Kek",
+            "Menemen"
+          ],
+          "kcal": "550–800",
+          "kcalType": "estimate"
+        },
+        "lunch": null,
+        "dinner": null
+      }
+    }
+  ]
+}
