@@ -3,7 +3,8 @@ name: Program verisini güncelle
 on:
   # Zamanlama GitHub'da değil, cron-job.org'da: orası yarım saatte bir GitHub API ile bu iş akışını başlatır
   # (workflow_dispatch). GitHub'ın kendi zamanlayıcısı saatinde çalışmadığı için kullanılmıyor.
-  # - Saat başı (dakika < 20): TAM güncelleme. Gündüz 07:00–23:00 her saat, gece yalnız 02:00 ve 05:00.
+  # - Saat başı (dakika < 20): TAM güncelleme. cron-job.org'da gündüz 07:00–22:00 her saat, gece yalnız 05:00
+  #   (saat 2 ve 23'te tetiklenirse de tam güncelleme yapılır).
   #   Bütün kaynaklar indirilir, derlenir, kontrol edilir, kaydedilir, site yayınlanır (son kontrol saati de).
   # - Buçuk (dakika ≥ 20, 07:30–22:30): HIZLI kontrol. Bütün kaynaklar indirilir ve son tam güncellemedeki
   #   hâlleriyle karşılaştırılır (tools/kaynak_imza.txt). Biri bile değiştiyse aynı iş içinde TAM güncelleme
