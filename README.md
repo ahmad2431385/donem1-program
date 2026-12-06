@@ -1,6 +1,6 @@
 # Programım · İstanbul Tıp
 
-İstanbul Tıp Fakültesi Dönem 1–5 Türkçe öğrencileri için kişisel ders programı, sınav ve not hesaplama sayfası.
+İstanbul Tıp Fakültesi Dönem 1–6 Türkçe öğrencileri için kişisel ders programı, sınav ve not hesaplama sayfası.
 
 **Adres:** https://ahmad2431385.github.io/donem1-program/ (GitHub Pages, bu depodan otomatik yayınlanır) Öğrenci numarasını giren öğrenci kendi dönemine ve gruplarına göre amfi derslerini, uygulamalarını, rotasyonlarını ve sınavlarını görür.
 
