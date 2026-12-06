@@ -139,11 +139,11 @@ jobs:
             git fetch -q origin main
             git reset -q --hard origin/main
             cp out/data.json data.json
-            cp out/ogr.json out/d[2-5].json . 2>/dev/null || true
+            cp out/ogr.json out/d[2-6].json . 2>/dev/null || true
             [ -f out/watch.json ] && cp out/watch.json tools/watch.json
             [ -f out/watch_son.txt ] && cp out/watch_son.txt tools/watch_son.txt
             echo "${{ steps.kaynak.outputs.imza }}" > tools/kaynak_imza.txt
-            git add data.json ogr.json d[2-5].json tools/watch.json tools/watch_son.txt tools/kaynak_imza.txt 2>/dev/null || git add data.json tools/kaynak_imza.txt
+            git add data.json ogr.json d[2-6].json tools/watch.json tools/watch_son.txt tools/kaynak_imza.txt 2>/dev/null || git add data.json tools/kaynak_imza.txt
             git commit -q -m "Program verisi güncellendi (otomatik kontrol)" || { echo "Değişiklik yok"; exit 0; }
             git push -q origin HEAD:main && break
             [ "$i" = 3 ] && exit 1

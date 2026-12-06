@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Program verilerini yayınlanacak sitede (_site) herkese açık olmaktan çıkarır.
 
-- data.json ve d2..d5.json, her yayında yeniden üretilen rastgele (tahmin edilemez) bir klasöre taşınır;
+- data.json ve d2..d6.json, her yayında yeniden üretilen rastgele (tahmin edilemez) bir klasöre taşınır;
   o klasörün adı yalnız sunucu fonksiyonlarına (functions/_veri.js) yazılır, sayfaya hiç gitmez.
 - Giriş dizini (ogr.json) tek parça yayınlanmaz: her öğrencinin kaydı o klasörde ayrı küçük bir dosyadır
   (k/<karma>.json). Böylece bütün öğrenci listesi kimseye toplu olarak gitmez.
@@ -50,7 +50,7 @@ def main():
     durum["donem"] = {"1": {"sig": d1["sig"], "lastCheck": d1.get("lastCheck")}}
     json.dump(d1, open(os.path.join(kasa, "data.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     os.remove(os.path.join(site, "data.json"))
-    for n in (2, 3, 4, 5):
+    for n in (2, 3, 4, 5, 6):
         p = os.path.join(site, f"d{n}.json")
         if os.path.exists(p):
             d = json.load(open(p, encoding="utf-8"))
@@ -63,7 +63,7 @@ def main():
         os.remove(ogr_p)
 
     # eski herkese açık adreslere içi boş dosya: Cloudflare önbelleğindeki eski kopyaların yerini alır
-    for f in ("data.json", "ogr.json", "d2.json", "d3.json", "d4.json", "d5.json"):
+    for f in ("data.json", "ogr.json", "d2.json", "d3.json", "d4.json", "d5.json", "d6.json"):
         open(os.path.join(site, f), "w").write('{"tasindi":true}')
 
     # olmayan bir dosya istenince Cloudflare ana sayfayı döndürmesin, gerçekten "bulunamadı" desin

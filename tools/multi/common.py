@@ -427,6 +427,14 @@ def _sig(data, today):
             o["g"] = sorted(set(o["g"]) | set(g))
             continue
         out[k] = {"txt": a["t"], "y": a["r"], "e": a["e"], "g": list(g)}
+    # Dönem 6: her alt grubun her haftaki stajı (rotasyon tablosu haftalık yazılır)
+    for sub, lst in (data.get("rot") or {}).items():
+        for x in lst:
+            w = dt.date.fromisoformat(x["b"])
+            while w.isoformat() <= x["e"]:
+                if (w + dt.timedelta(days=6)).isoformat() >= today:
+                    out[("staj", w.isoformat(), "", sub)] = {"txt": x["ad"], "y": x.get("y", ""), "e": "", "g": [sub]}
+                w += dt.timedelta(days=7)
     return out, {a["d"] for a in data.get("amfi", [])}
 
 
@@ -461,7 +469,27 @@ def diff(prev, new, now):
         ch.append({"at": stamp, "src": k[0], "type": typ, "d": k[1], "s": k[2], "e": (b or a)["e"], "g": groups,
                    "old": a and {"t": a["txt"], "y": a.get("y", ""), "e": a["e"]},
                    "new": b and {"t": b["txt"], "y": b.get("y", ""), "e": b["e"]}})
-    return _net_groups(ch, new)
+    return _net_groups(_staj_birlestir(ch, today), new)
+
+
+def _staj_birlestir(ch, today):
+    """Dönem 6: aynı alt grubun art arda haftalardaki aynı staj değişikliği tek kayıt (d: ilk hafta, d2: son haftanın
+    bitişi); bu haftanın değişikliği bugünden gösterilir (geçmiş günler zaten listelenmez)."""
+    out, son = [], {}
+    for c in ch:
+        if c["src"] != "staj":
+            out.append(c)
+            continue
+        bit = (dt.date.fromisoformat(c["d"]) + dt.timedelta(days=6)).isoformat()
+        k = (c["type"], tuple(c["g"]), json.dumps(c["old"], sort_keys=True), json.dumps(c["new"], sort_keys=True))
+        p = son.get(k)
+        if p and (dt.date.fromisoformat(c["d"]) - dt.date.fromisoformat(p["d2"])).days == 1:
+            p["d2"] = bit
+            continue
+        c = dict(c, d2=bit, d=max(c["d"], today))
+        son[k] = c
+        out.append(c)
+    return out
 
 
 def _net_groups(ch, data):

@@ -5,7 +5,7 @@ export async function onRequestGet({ request, env, params }) {
   if (eski(request)) return json({ hata: "bulunamadı" }, 404);
   if (yabanci(request)) return json({ hata: "izin yok" }, 403);
   const n = String(params.n || "");
-  if (!/^[1-5]$/.test(n)) return json({ hata: "geçersiz" }, 400);
+  if (!/^[1-6]$/.test(n)) return json({ hata: "geçersiz" }, 400);
   const h = new URL(request.url).searchParams.get("h") || "";
   if (!KARMA.test(h)) return json({ hata: "geçersiz" }, 400);
   const k = await kasa(env, request, "k/" + h + ".json");

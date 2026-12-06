@@ -1,4 +1,4 @@
-"""Dönem 2–5 verisini indirir, derler, kontrol eder; d2.json … d5.json ve ogr.json (giriş dizini) üretir.
+"""Dönem 2–6 verisini indirir, derler, kontrol eder; d2.json … d6.json ve ogr.json (giriş dizini) üretir.
 
 Kullanım:
   python3 tools/multi/build_all.py --d1 out/data.json --prev . --out out [--cache DİZİN] [--only 2,3]
@@ -38,6 +38,9 @@ SOURCES = {
         "ders": ("xlsx", "17lGAfN665POtwtuIErHJytRt1cFxfJR3")},
     5: {"ogrenci": ("xlsx", "1Y06yoK2BlShF3iy6T4ChVxQW4ijc1aky"),
         "ders": ("xlsx", "1T8NTqJCRFF34HBvIS-DTHja2e15Bi4rf")},
+    # Dönem 6: rotasyon tablosu ve öğrenci listesi (fakültenin Dönem 6 sayfasındaki "Ders Programı" klasörü)
+    6: {"ogrenci": ("xlsx", "1uae87odanKvUOrhywTtqPN11yy4pgy1Y"),
+        "rot": ("xlsx", "1sbQDjCbB2zaDzJjpxmj0i340D9TvTfB5")},
 }
 AMFI = ("sheet", "1uCfBw8_mRI47Am2SrijTiOYP71jl1ZWatu26sXrJLJw")
 OPTIONAL = {(2, "dikey")}   # açılamazsa dönem yine derlenir, yalnız bu ek bilgi eksik kalır
@@ -83,7 +86,7 @@ def first(sheets):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--d1", required=True, help="Dönem 1 data.json (tuz ve Dönem 1 öğrenci karmaları buradan)")
-    ap.add_argument("--prev", default=".", help="önceki d2..d5.json ve ogr.json'un bulunduğu dizin")
+    ap.add_argument("--prev", default=".", help="önceki d2..d6.json ve ogr.json'un bulunduğu dizin")
     ap.add_argument("--out", required=True)
     ap.add_argument("--cache", default=None)
     ap.add_argument("--only", default="")

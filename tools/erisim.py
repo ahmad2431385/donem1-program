@@ -108,7 +108,7 @@ def main():
     if any(d < 1 or d > 6 for d in sadece_d):
         hata("'sadece_acik_donemler' 1 ile 6 arasında olmalı")
     if sadece_d:
-        donemler = sorted(set(donemler) | ({1, 2, 3, 4, 5} - set(sadece_d)))
+        donemler = sorted(set(donemler) | ({1, 2, 3, 4, 5, 6} - set(sadece_d)))
     dmesaj = A.get("donem_kapali_mesaj") or "Dönem {donem} için Hemsefer şu an kapalıdır."
 
     ogr_p, d1_p = os.path.join(site, "ogr.json"), os.path.join(site, "data.json")
