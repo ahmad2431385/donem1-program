@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-07",
+  "campus": "Çapa Kampüsü",
+  "source": [
+    {
+      "name": "İstanbul Üniversitesi SKS · Aylık yemek listesi",
+      "url": "https://sks.istanbul.edu.tr/tr/yemek-listesi",
+      "scope": "Aralık 2026 kahvaltı kayıtları"
+    },
+    {
+      "name": "İstanbul Üniversitesi · Yemek listesi",
+      "url": "https://www.istanbul.edu.tr/tr/lisansustu",
+      "scope": "30 Kasım ve 7 Aralık tarihli erişilebilen öğün kayıtları"
+    },
+    {
+      "name": "İstanbul Üniversitesi EBS · Beslenme",
+      "url": "https://ebs.istanbul.edu.tr/home/universite?id=beslenme",
+      "scope": "Çapa Yemekhanesi ve menülerin besin/kalori dengesi açıklaması"
+    }
+  ],
+  "calorieNote": "Üniversitenin erişilebilen herkese açık menü sayfalarında öğün bazında sayısal kcal değeri yer almıyor. Üniversite menülerin besin ve kalori dengeleri dikkate alınarak hazırlandığını belirtiyor; sayısal değer olmadığı için tahmin üretilmiyor.",
+  "dates": [
+    {
+      "date": "2026-11-30",
+      "meals": {
+        "breakfast": [
+          "Çay / Meyve Suyu / Süt",
+          "Bal-Tereyağı",
+          "Beyaz Peynir",
+          "Ispanaklı Tepsi Böreği",
+          "Patates Kızartması (Ketçap, Mayonez)"
+        ],
+        "lunch": [
+          "Mercimek Çorbası",
+          "Kıymalı Kapuska",
+          "Peynirli Gül Böreği",
+          "Ayran"
+        ],
+        "dinner": null
+      }
+    },
+    {
+      "date": "2026-12-01",
+      "meals": {
+        "breakfast": [
+          "Çay / Meyve Suyu / Süt",
+          "Vişne Reçeli-Tereyağı",
+          "Çeçil Peyniri",
+          "Pizza",
+          "Siyah Zeytin"
+        ],
+        "lunch": null,
+        "dinner": null
+      }
+    },
+    {
+      "date": "2026-12-02",
+      "meals": {
+        "breakfast": [
+          "Çay / Meyve Suyu / Süt",
+          "Kakaolu Fındık Kreması",
+          "Labne Peynir",
+          "Simit",
+          "Domates-Salatalık"
+        ],
+        "lunch": null,
+        "dinner": null
+      }
+    },
+    {
+      "date": "2026-12-03",
+      "meals": {
+        "breakfast": [
+          "Çay / Meyve Suyu / Süt",
+          "Bal-Tereyağı",
+          "Beyaz Peynir",
+          "Kıymalı Poğaça",
+          "Menemen"
+        ],
+        "lunch": null,
+        "dinner": null
+      }
+    },
+    {
+      "date": "2026-12-04",
+      "meals": {
+        "breakfast": [
+          "Çay / Meyve Suyu / Süt",
+          "Tahin Helvası",
+          "Dil Peyniri",
+          "Açma",
+          "Salam"
+        ],
+        "lunch": null,
+        "dinner": null
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "meals": {
+        "breakfast": [
+          "Çay / Meyve Suyu / Süt",
+          "Kakaolu Fındık Kreması",
+          "Beyaz Peynir",
+          "Pastırmalı Paçanga Böreği",
+          "Yeşil Zeytin"
+        ],
+        "lunch": [
+          "Mercimek Çorbası",
+          "Cordon Blue (Patates Garnili)",
+          "Soslu Makarna",
+          "Ayran"
+        ],
+        "dinner": [
+          "Mercimek Çorbası",
+          "Cordon Blue (Patates Garnili)",
+          "Soslu Makarna",
+          "Ayran"
+        ]
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "meals": {
+        "breakfast": [
+          "Çay / Meyve Suyu / Süt",
+          "Çilek Reçeli-Tereyağı",
+          "Kaşar Peynir",
+          "Poğaça",
+          "Domates-Salatalık"
+        ],
+        "lunch": null,
+        "dinner": null
+      }
+    },
+    {
+      "date": "2026-12-09",
+      "meals": {
+        "breakfast": [
+          "Çay / Meyve Suyu / Süt",
+          "Bal-Tereyağı",
+          "Labne Peynir",
+          "Simit",
+          "Patatesli Yumurta"
+        ],
+        "lunch": null,
+        "dinner": null
+      }
+    },
+    {
+      "date": "2026-12-10",
+      "meals": {
+        "breakfast": [
+          "Çay / Meyve Suyu / Süt",
+          "Tahin Pekmez",
+          "Beyaz Peynir",
+          "Açma",
+          "Soslu Sosis"
+        ],
+        "lunch": null,
+        "dinner": null
+      }
+    },
+    {
+      "date": "2026-12-11",
+      "meals": {
+        "breakfast": [
+          "Çay / Meyve Suyu / Süt",
+          "Kayısı Reçeli-Tereyağı",
+          "Örgü Peynir",
+          "Dereotlu Poğaça",
+          "Haşlanmış Yumurta"
+        ],
+        "lunch": null,
+        "dinner": null
+      }
+    },
+    {
+      "date": "2026-12-14",
+      "meals": {
+        "breakfast": [
+          "Çay / Meyve Suyu / Süt",
+          "Tahin Helvası",
+          "Labne Peynir",
+          "Kaşarlı Gözleme",
+          "Peynirli Omlet"
+        ],
+        "lunch": null,
+        "dinner": null
+      }
+    },
+    {
+      "date": "2026-12-15",
+      "meals": {
+        "breakfast": [
+          "Çay / Meyve Suyu / Süt",
+          "Bal-Tereyağı",
+          "Beyaz Peynir",
+          "Açma",
+          "Domates-Salatalık"
+        ],
+        "lunch": null,
+        "dinner": null
+      }
+    },
+    {
+      "date": "2026-12-16",
+      "meals": {
+        "breakfast": [
+          "Çay / Meyve Suyu / Süt",
+          "Çilek Reçeli-Tereyağı",
+          "Çeçil Peynir",
+          "Portakallı Kek",
+          "Menemen"
+        ],
+        "lunch": null,
+        "dinner": null
+      }
+    }
+  ]
+}
