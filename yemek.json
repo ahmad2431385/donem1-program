@@ -4,14 +4,14 @@
   "campus": "Çapa Kampüsü",
   "source": [
     {
-      "name": "İstanbul Üniversitesi SKS · Aylık yemek listesi",
-      "url": "https://sks.istanbul.edu.tr/tr/yemek-listesi",
-      "scope": "Aralık 2026 kahvaltı kayıtları"
+      "name": "İstanbul Üniversitesi SKS · Aylık yemek menüsü",
+      "url": "https://sks.istanbul.edu.tr/yemek-listesi",
+      "scope": "Aralık 2026 kahvaltı kayıtları; kahvaltı/öğle/akşam sekmeleri"
     },
     {
-      "name": "İstanbul Üniversitesi · Yemek listesi",
-      "url": "https://www.istanbul.edu.tr/tr/lisansustu",
-      "scope": "30 Kasım ve 7 Aralık tarihli erişilebilen öğün kayıtları"
+      "name": "İstanbul Üniversitesi · Günlük yemek listesi",
+      "url": "https://www.istanbul.edu.tr/tr",
+      "scope": "30 Kasım, 4 Aralık ve 7 Aralık için erişilebilen üç öğün kayıtları"
     },
     {
       "name": "İstanbul Üniversitesi EBS · Beslenme",
@@ -92,8 +92,18 @@
           "Açma",
           "Salam"
         ],
-        "lunch": null,
-        "dinner": null
+        "lunch": [
+          "Düğün Çorbası",
+          "Etsiz Nohut",
+          "Pirinç Pilavı",
+          "Yoğurt"
+        ],
+        "dinner": [
+          "Düğün Çorbası",
+          "Etsiz Nohut",
+          "Pirinç Pilavı",
+          "Yoğurt"
+        ]
       }
     },
     {
