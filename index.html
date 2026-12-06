@@ -2769,13 +2769,6 @@ function _renderHome(){
   } else html += `<section class="hm-card hm-now"><span class="hm-lab">Şu an</span><h3>Yakında kayıtlı dersin yok</h3><div class="hm-meta"><span>Önümüzdeki üç haftada programında ders görünmüyor.</span></div></section>`;
   // Çapa öğle menüsü: şu anki/sıradaki ders kartının hemen altında.
   if (window.YemekUI) html += window.YemekUI.homeCard(n.date);
-  // değişiklikler
-  const ch = sonDegisiklikler();
-  if (ch.length){
-    const say = t => ch.filter(c => c.type === t).length, L = [];
-    if (say("add")) L.push(`${say("add")} eklendi`); if (say("mod")) L.push(`${say("mod")} değişti`); if (say("del")) L.push(`${say("del")} kaldırıldı`);
-    html += `<button type="button" class="hm-chg" id="hmChg"><span class="ic">${HM_SVG.warn}</span><span><b>Programında ${ch.length} değişiklik var</b><small>${L.join(" · ")} · ayrıntı için dokunun</small></span><span class="ar">${HM_SVG.ar}</span></button>`;
-  }
   // bugün
   // gün bittiyse (ya da bugün ders yoksa) sıradaki dersin günü gösterilir
   const bitmis = !today.some(x => x.kind !== "hol" && (!x.e || toMin(x.e) > n.min));
@@ -2794,6 +2787,13 @@ function _renderHome(){
         return `<button type="button" class="${cls}" style="--c:${c}" data-hmi="${ref(x)}">${t}<span class="tx"><b>${esc(x.title)}</b>${alt ? `<span>${esc(alt)}${on ? " · şu an" : ""}</span>` : ""}</span></button>`;
       }).join("") : `<p class="hm-empty">Bugün programında ders yok.</p>`)
     + `<button type="button" class="hm-all" id="hmAll">Programın tamamı ${HM_SVG.go}</button></section>`;
+  // değişiklikler
+  const ch = sonDegisiklikler();
+  if (ch.length){
+    const say = t => ch.filter(c => c.type === t).length, L = [];
+    if (say("add")) L.push(`${say("add")} eklendi`); if (say("mod")) L.push(`${say("mod")} değişti`); if (say("del")) L.push(`${say("del")} kaldırıldı`);
+    html += `<button type="button" class="hm-chg" id="hmChg"><span class="ic">${HM_SVG.warn}</span><span><b>Programında ${ch.length} değişiklik var</b><small>${L.join(" · ")} · ayrıntı için dokunun</small></span><span class="ar">${HM_SVG.ar}</span></button>`;
+  }
   // yaklaşan sınav · hava
   const ex = hmSinav();
   let exH;
