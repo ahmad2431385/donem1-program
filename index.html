@@ -2412,11 +2412,37 @@ function roomAliasWords(title, period){
   const key=roomFold(m[1]).replace(/[^A-Z0-9]/g,"");
   return new Set((ROOM_PREFIX[period]?.[key]||[]).flatMap(x=>[...amW(x)]));
 }
+const ROOM_DEPT_LABEL = {
+  4:{
+    ROM:"Romatoloji", HEM:"Hematoloji", END:"Endokrinoloji", NEF:"Nefroloji",
+    GER:"Geriatri", GEH:"Gastroenteroloji", FARMA:"Farmakoloji", KARD:"Kardiyoloji",
+    KVEDC:"Kalp Damar Cerrahisi", TGEN:"Tıbbi Genetik", CSVEH:"Çocuk Sağlığı ve Hastalıkları",
+    KHVED:"Kadın Hastalıkları ve Doğum"
+  },
+  5:{
+    GH:"Göğüs Hastalıkları", GC:"Göğüs Cerrahisi", D:"Dermatoloji", KBB:"Kulak Burun Boğaz",
+    GZH:"Göz Hastalıkları", KFVT:"Klinik Farmakoloji", IHVKM:"Enfeksiyon Hastalıkları",
+    AVR:"Anestezi", FTR:"Fiziksel Tıp ve Rehabilitasyon", ORT:"Ortopedi",
+    AH:"Aile Hekimliği", PSK:"Psikiyatri", CP:"Çocuk ve Ergen Ruh Sağlığı",
+    UROLOJI:"Üroloji", PVRC:"Plastik Rekonstrüktif Cerrahi",
+    NRS:"Beyin ve Sinir Cerrahisi", HS:"Halk Sağlığı", AT:"Adli Tıp", N:"Nöroloji"
+  }
+};
+function roomDepartment(title, period){
+  const raw=String(title||"").trim().toLocaleUpperCase("tr");
+  const m=raw.match(/^([A-ZÇĞİÖŞÜ]{1,6}(?:[.&][A-ZÇĞİÖŞÜ]{1,6})?)(?=\\s*[-.]|\\s+\\d)/);
+  if(!m) return "";
+  const key=roomFold(m[1]).replace(/[^A-Z0-9]/g,"");
+  return ROOM_DEPT_LABEL[period]?.[key] || "";
+}
 function roomScore(a, context, period){
-  const A=amW(a.t), T=amW(context.title), D=amW(context.department), R=amW(context.rotation);
-  const X=roomAliasWords(context.title,period);
+  const A=amW(a.t), T=amW(context.title);
+  const inferred=roomDepartment(context.title,period);
+  const D=amW([context.department,inferred].filter(Boolean).join(" "));
+  const R=amW(context.rotation), X=roomAliasWords(context.title,period);
   const count=W=>[...W].filter(w=>A.has(w)).length;
-  return count(T)*3 + count(D)*6 + count(R)*2 + count(X)*4;
+  // Rotasyon adı D4/D5'te çoğu zaman amfi satırındaki ana kliniği belirtir.
+  return count(T)*3 + count(D)*6 + count(R)*4 + count(X)*4;
 }
 function roomsText(rooms){
   rooms = [...new Set(rooms.filter(Boolean))];
@@ -2486,7 +2512,8 @@ function pickRoom(ok, context, s, e, period){
     return {rows,score:Math.max(...rows.map(a=>roomScore(a,context,period))),coverage:Math.max(...overlaps.map(x=>x.coverage))};
   }).filter(x=>x.coverage>=0.40 || x.score>=4);
   if(!ranked.length) return null;
-  if(ranked.length===1) return roomsText(ranked[0].rows.map(a=>a.r));
+  // Tek zaman adayı bulunması tek başına doğru salon kanıtı değildir; metinsel eşleşme de gerekli.
+  if(ranked.length===1) return ranked[0].score>=4 ? roomsText(ranked[0].rows.map(a=>a.r)) : null;
   const strong=ranked.filter(x=>x.score>=4);
   if(strong.length){
     const topScore=Math.max(...strong.map(x=>x.score));
