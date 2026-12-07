@@ -10,6 +10,7 @@ on:
     paths:
       - "tools/yemek_guncelle.py"
       - ".github/workflows/yemek-guncelle.yml"
+      - "functions/api/sks-source.js"
 
 permissions:
   contents: write
