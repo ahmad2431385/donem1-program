@@ -2363,6 +2363,10 @@ function yaklasanSinavlar(data, test, n){
       if (!ts && e.e && same.e && e.e > same.e) same.e = e.e;
       if (e.e && e.e > same.re) same.re = e.e;
       if (!same.y && e.y) same.y = e.y;
+      if (e.ad && !String(same.ad||"").includes(e.ad)) same.ad = [same.ad,e.ad].filter(Boolean).join(" · ");
+      if (e.dl && !String(same.dl||"").includes(e.dl)) same.dl = [same.dl,e.dl].filter(Boolean).join(" · ");
+      const list = v => v == null ? [] : Array.isArray(v) ? v : [v];
+      same.g = [...new Set([...list(same.g), ...list(e.g)])];
       continue;
     }
     const c = {d:e.d, s:ts || e.s, e:ts ? null : e.e, t, y:e.y, ad:e.ad, dl:e.dl, g:e.g, rs:e.s, re:e.e};
