@@ -1169,6 +1169,10 @@ body[data-route="ana"] #homeView{display:flex}
 .hm-big small{font-size:14px;font-family:var(--body);font-weight:600;color:var(--muted);letter-spacing:0;margin-left:3px}
 .hm-tile p{margin:0;font-size:13px;color:var(--muted);line-height:1.4}
 .hm-tile p b{color:var(--ink);font-weight:600}
+.hm-card-link{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px;padding-top:8px;border-top:1px solid var(--line);color:var(--accent);font-size:12px;font-weight:700}
+.hm-card-link svg{width:14px;height:14px;flex:none}
+.hm-tile:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
 .hm-exam .hm-big{color:var(--exam)}
 .hm-wx .row{display:flex;align-items:center;justify-content:space-between}
 .hm-wx .e{font-size:30px;line-height:1}
@@ -2883,8 +2887,8 @@ function _renderHome(){
     }
   } catch(e){}
   html += `<div class="hm-duo">
-    <button type="button" class="hm-card hm-tile hm-exam" id="hmExam"><span class="hm-lab">Yaklaşan sınav</span>${exH}</button>
-    <button type="button" class="hm-card hm-tile hm-wx" id="hmWx"><span class="hm-lab">Fatih · hava</span>${wxH}</button>
+    <button type="button" class="hm-card hm-tile hm-exam" id="hmExam"><span class="hm-lab">Yaklaşan sınav</span>${exH}<span class="hm-card-link">Sınav·Not bölümünü aç ${HM_SVG.go}</span></button>
+    <button type="button" class="hm-card hm-tile hm-wx" id="hmWx"><span class="hm-lab">Fatih · hava</span>${wxH}<span class="hm-card-link">Hava durumunu aç ${HM_SVG.go}</span></button>
   </div>`;
   $("hmBody").innerHTML = html;
 }
