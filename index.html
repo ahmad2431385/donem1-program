@@ -1169,7 +1169,7 @@ body[data-route="ana"] #homeView{display:flex}
 .hm-big small{font-size:14px;font-family:var(--body);font-weight:600;color:var(--muted);letter-spacing:0;margin-left:3px}
 .hm-tile p{margin:0;font-size:13px;color:var(--muted);line-height:1.4}
 .hm-tile p b{color:var(--ink);font-weight:600}
-.hm-card-link{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px;padding-top:8px;border-top:1px solid var(--line);color:var(--accent);font-size:12px;font-weight:700}
+.hm-card-link{align-self:flex-start;display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;margin-top:5px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--accent);font:600 12.5px var(--body)}
 .hm-card-link svg{width:14px;height:14px;flex:none}
 .hm-tile:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
@@ -4987,7 +4987,7 @@ function setRoute(r){
   // her sekmede üç satır: İstanbul Tıp (ve dönem) · Hemsefer · sekmenin adı
   brandT.textContent = T0[0]; brandS.textContent = own;
   if (r === "notlar"){ brandSec.textContent = "Sınavlar ve notlar"; document.title = "Sınavlar ve notlar · Hemsefer"; }
-   else if (r === "yemek"){ brandSec.textContent = "Yemek Takvimi"; document.title = "Yemek Takvimi · Hemsefer"; }
+   else if (r === "yemek"){ brandSec.textContent = "Yemek Takvimi"; document.title = "Yemek Takvimi · Hemsefer"; scrollTo(0, 0); }
   else if (r === "hava"){ brandSec.textContent = "Hava durumu"; document.title = "Hava durumu · Hemsefer"; }
   else if (r === "sayac"){ brandSec.textContent = "StudyHemsefer · " + (window.tmhTitle || "Odak sayacı"); document.title = window.tmhDocTitle || "Odak sayacı · StudyHemsefer"; }
   else if (r === "harita"){ brandSec.textContent = "Yerleşke haritası"; document.title = "Yerleşke haritası · Hemsefer"; }
