@@ -2365,7 +2365,7 @@ function yaklasanSinavlar(data, test, n){
       if (!same.y && e.y) same.y = e.y;
       continue;
     }
-    const c = {d:e.d, s:ts || e.s, e:ts ? null : e.e, t, y:e.y, rs:e.s, re:e.e};
+    const c = {d:e.d, s:ts || e.s, e:ts ? null : e.e, t, y:e.y, ad:e.ad, rs:e.s, re:e.e};
     seen.set(k, c); ex.push(c);
   }
   ex.sort((a, b) => a.d.localeCompare(b.d) || String(a.s || "").localeCompare(String(b.s || "")));
@@ -2395,7 +2395,7 @@ function amOk(a, s, e){
   const m = String(a.t).match(/(\d{1,2})[.:](\d{2})\s*-\s*(\d{1,2})[.:](\d{2})/), r = m && [+m[1] * 60 + +m[2], +m[3] * 60 + +m[4]];
   return !r || r[1] <= r[0] || overlap(toMin(s), toMin(e), r[0], r[1]);
 }
-function roomFor(date, s, e, strict, title){
+function roomFor(date, s, e, strict, title, department){
   // strict: yalnız öğrencinin grubuna/alt grubuna açıkça yazılmış amfi satırı (uygulamalar için)
   // PDÖ satırı yalnız PDÖ oturumunun salonudur; ders/sınav için kullanılmaz (ve tersi)
   const P = /PD[ÖO]/i;
@@ -2406,14 +2406,14 @@ function roomFor(date, s, e, strict, title){
   const duration = a => Math.max(0, Math.min(toMin(e), toMin(a.e)) - Math.max(toMin(s), toMin(a.s)));
   const maxOverlap = Math.max(0, ...candidates.map(duration));
   const ok = candidates.filter(a => duration(a) === maxOverlap);
-  return pickRoom(ok, title);
+  return pickRoom(ok, title, department);
 }
-function pickRoom(ok, title){
+function pickRoom(ok, title, department){
   if (!ok.length) return null;
   // aynı saatte birden çok satır varsa (ör. ders ve bir toplantı) adı dersin adıyla en çok örtüşen satır seçilir
   let best = ok[0];
   if (title && ok.length > 1){
-    const W = amW(title); let top = 0;
+    const W = new Set([...amW(title), ...amW(department)]); let top = 0;
     for (const a of ok){ let c = 0; for (const w of amW(a.t)) if (W.has(w)) c++; if (c > top){ top = c; best = a; } }
   }
   // aynı ders/sınav birden çok salonda yapılıyorsa hepsi (öğrencinin salonu ayrıca ilan edilir)
@@ -2501,7 +2501,7 @@ function buildDay(date){
     }
     const item = {kind:k, s:ev.s, e:ev.e, title:ev.t, raw:ev.t, hoca:ev.h, ad:ev.ad, konu:konuOf(ev), dilim:ev.dl, src:"Ders programı"};
     if (k === "amfi" || k === "exam" || k === "pdo" || (k === "uyg" && me.d > 1 && !ev.y)){
-      const r = roomFor(date, ev.s, ev.e, k === "uyg", ev.t);
+      const r = roomFor(date, ev.s, ev.e, k === "uyg", ev.t, ev.ad);
       item.where = r ? r : niceYer(ev.y);
       item.whereSrc = r ? "Haftalık amfi programı" : null;
     } else if (k === "sec" && SLOTS.includes(ev.s) && anySec){
@@ -3203,7 +3203,7 @@ async function renderExams(){
   const top = yaklasanSinavlar(data, test, n).slice(0,4);
   const when = e => e.d2 ? "Kesin gün henüz programda yok" : e.s ? `${esc(e.s)}${e.e? "–"+esc(e.e):""}` : "Saat henüz duyurulmadı";
   const where = e => {
-    const r = own ? roomFor(e.d, e.rs, e.re, false, e.t) : roomIn(data, L, e.d, e.rs, e.re, e.t); if (r) return esc(r);
+    const r = own ? roomFor(e.d, e.rs, e.re, false, e.t, e.ad) : roomIn(data, L, e.d, e.rs, e.re, e.t); if (r) return esc(r);
     const y = niceYer(e.y);
     return esc(!y || y === "Amfi programına bak" ? "Sınav yeri amfi programına daha işlenmemiş" : y);
   };
