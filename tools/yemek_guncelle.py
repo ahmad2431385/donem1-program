@@ -142,10 +142,28 @@ async def extract_calendar(page, year: int, month: int) -> dict[str, list[str]]:
 
 
 async def find_tab(page, labels: tuple[str, ...]):
-    # Menü sekmeleri sayfada <a>, <button> veya ARIA tab olabilir.
+    # SKS menü sekmeleri her zaman standart <a>/<button> olarak işaretlenmiyor.
+    # Görünür, tam metin eşleşmesini bulup tıklanabilir en yakın atasını seç.
+    for label in labels:
+        candidates = page.get_by_text(label, exact=True)
+        try:
+            count = await candidates.count()
+            for i in range(count):
+                item = candidates.nth(i)
+                if not await item.is_visible():
+                    continue
+                clickable = item.locator(
+                    "xpath=ancestor-or-self::*[self::a or self::button or @role='tab' or @onclick or @data-bs-toggle or @data-toggle][1]"
+                )
+                if await clickable.count() and await clickable.first.is_visible():
+                    return clickable.first
+                return item
+        except Exception:
+            continue
+    # Son çare: aria-label/title üzerinden erişilebilir sekme araması.
     for label in labels:
         for selector in ("[role=tab]", "a", "button", "[data-bs-toggle=tab]", "[data-toggle=tab]"):
-            loc = page.locator(selector).filter(has_text=re.compile(rf"^\s*{re.escape(label)}\s*$", re.I))
+            loc = page.locator(selector).filter(has=page.locator(f'[aria-label="{label}"],[title="{label}"]'))
             try:
                 for i in range(await loc.count()):
                     item = loc.nth(i)
