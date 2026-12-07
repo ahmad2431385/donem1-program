@@ -32,8 +32,6 @@ body[data-route="yemek"] #yemekView{display:flex}
 .ym-items{margin:0;padding:0;list-style:none;display:grid;gap:7px}
 .ym-items li{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.4}
 .ym-items li::before{content:"";width:6px;height:6px;flex:none;border-radius:50%;margin-top:6px;background:var(--accent)}
-.ym-kcal{display:flex;align-items:flex-start;gap:8px;margin-top:11px;padding-top:9px;border-top:1px solid var(--line);font-size:12px;line-height:1.45;color:var(--muted)}
-.ym-kcal b{color:var(--ink);font-weight:600}
 .ym-missing{color:var(--muted);font-size:13px;line-height:1.5;margin:0}
 .ym-note{padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--muted);font-size:12.5px;line-height:1.5}
 .ym-note b{color:var(--ink)}
