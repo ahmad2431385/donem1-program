@@ -66,14 +66,13 @@
     if(document.body.dataset.route!=="yemek") return;
     const entry=record(selected);
     const meals=MEALS.map(([key,title])=>mealHTML(key,title,entry?.meals?.[key])).join("");
-    const status=error
-      ? '<p class="ym-status">Menü dosyası yüklenemedi. Sayfayı yenileyip yeniden deneyin.</p>'
-      : '<p class="ym-status">Nokta bulunan günlerde erişilebilir menü verisi vardır. Diğer öğünler için erişilebilir yayımlanmış kayıt bulunamadı.</p>';
-    const sources=(DATA?.source||[]).map(s=>'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.name)+' ↗</a>').join("");
+    const monthlySource=(DATA?.source||[]).find(s=>/Aylık yemek menüsü/i.test(s.name)) || (DATA?.source||[])[0];
+    const sourceLink=monthlySource
+      ? '<section class="ym-sources" aria-label="Kaynak"><a href="'+esc(monthlySource.url)+'" target="_blank" rel="noopener">'+esc(monthlySource.name)+' ↗</a></section>'
+      : "";
     view.innerHTML='<header class="ym-intro"><h2>Yemek Takvimi</h2><p>Çapa Kampüsü · Kahvaltı, öğle ve akşam yemeği</p></header>'+
       calendarHTML()+'<div class="ym-selected"><div><h3>'+esc(fmtDate(selected))+'</h3><p>Seçili günün üç öğünü</p></div></div>'+
-      '<div class="ym-meals">'+meals+'</div><div class="ym-note"><b>Kalori bilgisi hakkında:</b> '+esc(calorieText())+'</div>'+
-      status+'<section class="ym-sources" aria-label="Kaynaklar">'+sources+'</section>';
+      '<div class="ym-meals">'+meals+'</div>'+sourceLink;
   }
 
   view.addEventListener("click",event=>{

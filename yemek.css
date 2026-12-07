@@ -50,3 +50,7 @@ body[data-route="yemek"] #yemekView{display:flex}
 .hm-lunch-meta{font-size:12px;color:var(--muted);line-height:1.45;margin:0}
 .ym-meal-link{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--accent);font:600 12.5px var(--body);cursor:pointer}
 @media(max-width:380px){.ym-calendar{padding:9px}.ym-day{min-height:29px}.ym-weekdays span{font-size:10.5px}.ym-monthbar h3{font-size:15px}}
+
+/* Yemek takvimi haber afişi */
+.haber-yemek .haber-yemek-art{display:block;width:100%;height:auto;max-height:170px;object-fit:cover;border-radius:14px;border:1px solid var(--line)}
+.haber-yemek .haber-g .secondary{width:100%;padding:10px 16px;background:var(--bg);color:var(--muted);border:1px solid var(--line);border-radius:12px;font:600 14px var(--body)}
