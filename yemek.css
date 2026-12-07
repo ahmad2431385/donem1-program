@@ -80,3 +80,37 @@ body[data-route="yemek"] #yemekView{display:flex}
   font-size:13px;
 }
 .ym-calendar .ym-weekdays span{padding:3px 0 !important;line-height:1.2}
+
+/* Sürüm 20261207-compact2: telefonlarda beş haftalık görünümün yüksekliği sabit. */
+#yemekView .ym-calendar .ym-grid{
+  display:grid !important;
+  grid-template-columns:repeat(7,minmax(0,1fr)) !important;
+  grid-template-rows:repeat(5,34px) !important;
+  grid-auto-rows:34px !important;
+  align-content:start !important;
+  gap:2px !important;
+}
+#yemekView .ym-calendar .ym-day,
+#yemekView .ym-calendar .ym-empty{
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  box-sizing:border-box !important;
+  width:100% !important;
+  height:34px !important;
+  min-height:34px !important;
+  max-height:34px !important;
+  margin:0 !important;
+  padding:0 !important;
+  line-height:1 !important;
+}
+#yemekView .ym-calendar .ym-weekdays{
+  display:grid !important;
+  grid-template-columns:repeat(7,minmax(0,1fr)) !important;
+  gap:2px !important;
+  margin:0 0 4px !important;
+}
+#yemekView .ym-calendar .ym-weekdays span{
+  padding:3px 0 !important;
+  line-height:1.2 !important;
+}
