@@ -10,12 +10,13 @@ from __future__ import annotations
 import asyncio
 import json
 import re
+from urllib.parse import quote, urlsplit
 from datetime import date, datetime, timezone
 from pathlib import Path
 
 from playwright.async_api import async_playwright
 
-URL = "https://hemsefer.com/api/sks-source"
+URL = "https://hemsefer.com/api/sks-source?path=%2Ftr%2Fyemek-listesi"
 OUT = Path("yemek.json")
 MONTHS = {
     "ocak": 1, "şubat": 2, "subat": 2, "mart": 3, "nisan": 4,
@@ -123,6 +124,16 @@ async def main_async() -> None:
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=True)
         page = await browser.new_page(locale="tr-TR", timezone_id="Europe/Istanbul")
+
+        async def proxy_sks(route):
+            original = route.request
+            parsed = urlsplit(original.url)
+            path = parsed.path + (("?" + parsed.query) if parsed.query else "")
+            proxy_url = "https://hemsefer.com/api/sks-source?path=" + quote(path, safe="")
+            response = await route.fetch(url=proxy_url, timeout=60000)
+            await route.fulfill(response=response)
+
+        await page.route("**://sks.istanbul.edu.tr/**", proxy_sks)
         await page.goto(URL, wait_until="domcontentloaded", timeout=60000)
         await page.wait_for_load_state("networkidle", timeout=30000)
         await page.wait_for_timeout(1200)
