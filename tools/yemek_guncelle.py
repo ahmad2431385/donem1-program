@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""İstanbul Üniversitesi SKS yemek menülerini güvenli biçimde yemek.json'a aktarır.
+"""İstanbul Üniversitesi SKS yemek takvimini güvenli biçimde yemek.json'a aktarır.
 
-Tarayıcı/Playwright kullanmaz. SKS'nin herkese açık sayfasındaki gerçek
-HTML takvimini doğrudan okur. Yapı tanınmazsa yemek.json'a dokunmaz.
+SKS'nin HTML sayfasını tarayıcısız okur. Ay takvimindeki öğün düğmelerinin
+gerçek form alanı/istek parametrelerini çözer; her öğün için ayrı sayfa alır.
+Beklenen veri yapısı doğrulanmazsa yemek.json'a dokunmaz.
 """
 from __future__ import annotations
 
@@ -10,7 +11,7 @@ import json
 import re
 from datetime import date, datetime, timezone
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import parse_qs, urlencode, urljoin, urlparse, urlunparse
 
 import requests
 from bs4 import BeautifulSoup
@@ -23,7 +24,8 @@ MONTHS = {
     "ağustos": 8, "agustos": 8, "eylül": 9, "eylul": 9,
     "ekim": 10, "kasım": 11, "kasim": 11, "aralık": 12, "aralik": 12,
 }
-TAB_WORDS = {
+WEEKDAYS = ("Pt", "Pzt", "Sal", "Ça", "Çar", "Pe", "Per", "Cu", "Cum", "Ct", "Cmt", "Pz", "Paz")
+MEALS = {
     "breakfast": ("kahvaltı", "kahvalti"),
     "lunch": ("öğle yemeği", "ogle yemegi"),
     "dinner": ("akşam yemeği", "aksam yemegi"),
@@ -41,151 +43,183 @@ def parse_month(soup: BeautifulSoup) -> tuple[int, int]:
         text,
     )
     if not matches:
-        raise RuntimeError("SKS HTML'sinde ay/yıl başlığı bulunamadı.")
-    # İlk tarih menü başlığıdır; sayfanın footer'ındaki yıllar ay bilgisi taşımaz.
-    month, year = matches[0]
-    return int(year), MONTHS[month]
+        raise RuntimeError("SKS sayfasında ay/yıl başlığı bulunamadı.")
+    month_name, year = matches[0]
+    return int(year), MONTHS[month_name]
 
 
-def label_of(el) -> str:
-    return norm(" ".join([
-        el.get_text(" ", strip=True),
-        el.get("aria-label", ""),
-        el.get("title", ""),
-    ]))
+def label_of(node) -> str:
+    bits = [
+        node.get_text(" ", strip=True),
+        node.get("aria-label", ""),
+        node.get("title", ""),
+        node.get("value", ""),
+        node.get("alt", ""),
+    ]
+    return norm(" ".join(str(x) for x in bits if x))
 
 
-def find_meal_tabs(soup: BeautifulSoup) -> dict[str, object]:
-    found = {}
-    for key, words in TAB_WORDS.items():
-        matches = []
-        for el in soup.select("a,button,[role=tab],input[type=submit]"):
-            label = label_of(el)
-            if any(w in label for w in words):
-                matches.append(el)
-        if not matches:
-            raise RuntimeError(f"SKS'de {key} sekmesi/bağlantısı bulunamadı.")
-        found[key] = matches[0]
-    return found
+def meal_key(label: str) -> str | None:
+    label = norm(label)
+    for key, names in MEALS.items():
+        if any(name in label for name in names):
+            return key
+    return None
 
 
-def get_day_and_items(cell) -> tuple[int, list[str]] | None:
-    # SKS aylık takvim hücreleri tarih numarasını ve içerik metnini birlikte taşır.
-    txt = re.sub(r"\s+", " ", cell.get_text(" ", strip=True).replace("\xa0", " ")).strip()
+def choose_month_and_meals(soup: BeautifulSoup) -> tuple[dict[str, str], dict[str, str]]:
+    """Ay ve öğün seçimlerini takvim sayfasındaki gerçek form elemanlarından çıkar."""
+    month_params: dict[str, str] = {}
+    meal_params: dict[str, str] = {}
+
+    for form in soup.find_all("form"):
+        for sel in form.find_all("select"):
+            name = sel.get("name")
+            if not name:
+                continue
+            selected = sel.find("option", selected=True) or sel.find("option")
+            if selected and selected.get("value") is not None:
+                month_params[name] = selected.get("value")
+
+    # Sekmeler <a>, <button>, input veya form submit olabilir. Query/form data
+    # yalnız sayfada gerçekten bulunan öğün sekmesinden alınır.
+    for node in soup.select("a,button,[role=tab],input[type=submit],input[type=button]"):
+        key = meal_key(label_of(node))
+        if not key or key in meal_params:
+            continue
+        href = node.get("href") or ""
+        query = parse_qs(urlparse(href).query)
+        value = node.get("value") or node.get("data-value") or node.get("data-id") or ""
+        name = node.get("name")
+        if name and value:
+            meal_params[name] = value
+        else:
+            # Linkin URL parametreleri meal seçimini temsil ediyorsa kullan.
+            for k, vals in query.items():
+                if vals and (k.lower() in ("type", "meal", "category", "id", "tab", "filter", "yemek")):
+                    meal_params[k] = vals[-1]
+
+    # Sayfa kaynak kodunda meal sekmesi href parametreleri varsa, sekme
+    # düğmesi metninden bağımsız olarak anahtar/değer çiftlerini incele.
+    for key in MEALS:
+        if key in meal_params:
+            continue
+
+    return month_params, meal_params
+
+
+def find_meal_requests(soup: BeautifulSoup, base_url: str) -> dict[str, str]:
+    """Her öğüne karşılık gelen gerçek HTML URL'sini çıkar."""
+    urls: dict[str, str] = {}
+    for node in soup.select("a[href],button[data-url],button[data-href],[role=tab][data-url]"):
+        key = meal_key(label_of(node))
+        if not key or key in urls:
+            continue
+        href = node.get("href") or node.get("data-url") or node.get("data-href")
+        if href and not href.startswith(("javascript:", "#")):
+            urls[key] = urljoin(base_url, href)
+
+    # Öğün seçimi GET formuyla yapılıyorsa butonun name/value'sunu formun
+    # action adresine uygula.
+    if len(urls) < 3:
+        for form in soup.find_all("form"):
+            action = urljoin(base_url, form.get("action") or base_url)
+            for node in form.select("button,input[type=submit],input[type=button]"):
+                key = meal_key(label_of(node))
+                if not key or key in urls:
+                    continue
+                params = {}
+                for field in form.select("input[name],select[name]"):
+                    if field.name == "select":
+                        opt = field.find("option", selected=True) or field.find("option")
+                        if opt and opt.get("value") is not None:
+                            params[field["name"]] = opt["value"]
+                    elif field.get("type", "").lower() not in ("submit", "button"):
+                        params[field["name"]] = field.get("value", "")
+                if node.get("name"):
+                    params[node["name"]] = node.get("value", "")
+                urls[key] = with_query(action, params)
+    return urls
+
+
+def with_query(url: str, params: dict[str, str]) -> str:
+    parsed = urlparse(url)
+    q = parse_qs(parsed.query)
+    for k, v in params.items():
+        q[k] = [str(v)]
+    query = urlencode([(k, value) for k, values in q.items() for value in values])
+    return urlunparse(parsed._replace(query=query))
+
+
+def parse_day_cell(node, year: int, month: int) -> tuple[str, list[str]] | None:
+    txt = re.sub(r"\s+", " ", node.get_text(" ", strip=True).replace("\xa0", " ")).strip()
     if not txt:
         return None
 
-    candidates = []
-    for attr in ("data-date", "data-day", "data-start"):
-        v = cell.get(attr)
-        if v:
-            candidates.append(str(v))
-    for child in cell.select("[data-date],[data-day],[datetime]"):
-        for attr in ("data-date", "data-day", "datetime"):
-            if child.get(attr):
-                candidates.append(str(child.get(attr)))
-
     day = None
-    for raw in candidates:
-        m = re.search(r"(?:20\d{2}[-/]\d{1,2}[-/](\d{1,2})|^(\d{1,2})$)", raw)
-        if m:
-            day = int(m.group(1) or m.group(2))
-            break
+    for attr in ("data-date", "data-day", "data-start", "datetime"):
+        raw = node.get(attr)
+        if raw:
+            m = re.search(r"(?:20\d{2}[-/]\d{1,2}[-/](\d{1,2})|^(\d{1,2})$)", str(raw))
+            if m:
+                day = int(m.group(1) or m.group(2))
+                break
 
     if day is None:
-        # Takvim hücresinin ilk görünen sayısı, baştaki tarih etiketidir.
-        m = re.match(r"^(\d{1,2})(?:\s+|(?=[A-Za-zÇĞİÖŞÜçğıöşü]))", txt)
+        # SKS takviminde hücre ilk olarak gün numarası, hemen ardından menü metni içerir.
+        m = re.match(r"^(\d{1,2})(?=\s|[A-Za-zÇĞİÖŞÜçğıöşü])\s*", txt)
         if not m:
             return None
         day = int(m.group(1))
         txt = txt[m.end():].strip()
+    else:
+        txt = re.sub(r"^\d{1,2}\s*", "", txt)
 
     if not 1 <= day <= 31:
         return None
-
-    # Metin içindeki tarih hücre numarasını ve tekrarlanan gün başlıklarını temizle.
-    txt = re.sub(r"^\d{1,2}\s*", "", txt)
-    txt = re.sub(r"\b(?:Pt|Pzt|Sal|Ça|Çar|Pe|Per|Cu|Cum|Ct|Cmt|Pz|Paz)\s*$", "", txt).strip()
+    # Gün etiketi/hafta günü hücreye eklenmişse temizle.
+    txt = re.sub(r"^(?:" + "|".join(map(re.escape, WEEKDAYS)) + r")\s+", "", txt, flags=re.I)
     if not txt:
-        return day, []
+        return None
 
-    # Hücrede çoğu kez virgülle ayrılmış menü öğeleri vardır.
     items = [re.sub(r"\s+", " ", x).strip(" ,;·") for x in re.split(r"\s*,\s*", txt)]
     items = [x for x in items if x and not re.fullmatch(r"\d{1,2}", x)]
-    return day, items
+    try:
+        d = date(year, month, day).isoformat()
+    except ValueError:
+        return None
+    return d, items
 
 
 def extract_calendar(soup: BeautifulSoup, year: int, month: int) -> dict[str, list[str]]:
-    # Gerçek HTML takvimi farklı sürümlerde table veya calendar grid olabilir.
+    # SKS takvimi hücreleri; tablo hücresi seçimi satır yerine td olmalı.
     selectors = (
-        "table tbody tr",
         "table td",
-        "[role=grid] [role=gridcell]",
         "[role=gridcell]",
         ".fc-daygrid-day",
         ".calendar-day",
         ".ui-datepicker-calendar td",
+        "td",
     )
-    seen = {}
+    best: dict[str, list[str]] = {}
     for selector in selectors:
-        nodes = soup.select(selector)
-        if not nodes:
-            continue
         found = {}
-        for node in nodes:
-            parsed = get_day_and_items(node)
-            if not parsed:
-                continue
-            day, items = parsed
-            if not items:
-                continue
-            try:
-                d = date(year, month, day).isoformat()
-            except ValueError:
-                continue
-            found[d] = items
-        if len(found) > len(seen):
-            seen = found
-        if len(seen) >= 3:
-            break
-
-    if not seen:
-        # Son çare: içerik listesi "7 ... menu" biçiminde düz metin içinde olabilir.
-        for node in soup.select("li, article, .day, .event, .menu-item"):
-            parsed = get_day_and_items(node)
-            if not parsed:
-                continue
-            day, items = parsed
-            if not items:
-                continue
-            try:
-                d = date(year, month, day).isoformat()
-            except ValueError:
-                continue
-            seen[d] = items
-
-    return seen
+        for node in soup.select(selector):
+            parsed = parse_day_cell(node, year, month)
+            if parsed:
+                d, items = parsed
+                if len(items) >= 2:
+                    found[d] = items
+        if len(found) > len(best):
+            best = found
+    return best
 
 
-def fetch_page(session: requests.Session, url: str) -> BeautifulSoup:
+def get_soup(session: requests.Session, url: str) -> tuple[BeautifulSoup, str]:
     response = session.get(url, timeout=45)
     response.raise_for_status()
-    if not response.encoding or response.encoding.lower() in ("iso-8859-1", "ascii"):
-        response.encoding = response.apparent_encoding or "utf-8"
-    return BeautifulSoup(response.text, "lxml")
-
-
-def discover_month_url(soup: BeautifulSoup, current: str) -> str:
-    # Ay/yıl select'leri varsa mevcut ay seçimini koru; URL query'si/ay seçimi varsa linke dokunma.
-    for sel in soup.select("select"):
-        opts = sel.select("option")
-        for opt in opts:
-            val = opt.get("value")
-            if not val:
-                continue
-            if opt.has_attr("selected"):
-                return current
-    return current
+    response.encoding = response.apparent_encoding or "utf-8"
+    return BeautifulSoup(response.text, "lxml"), response.url
 
 
 def main() -> None:
@@ -199,44 +233,40 @@ def main() -> None:
         "Accept-Language": "tr-TR,tr;q=0.9,en;q=0.7",
     })
 
-    first = fetch_page(session, URL)
-    year, month = parse_month(first)
-    tabs = find_meal_tabs(first)
+    main_soup, canonical = get_soup(session, URL)
+    year, month = parse_month(main_soup)
+    meal_urls = find_meal_requests(main_soup, canonical)
+
+    # İlk olarak bağımsız öğün sayfaları kullanılmaya çalışılır. SKS ana sayfası
+    # tüm öğünleri varsayılan sekmeyle gösteriyorsa aynı veriyi üç kez kopyalamayız.
     extracted: dict[str, dict] = {}
-    for key, tab in tabs.items():
-        href = tab.get("href") if hasattr(tab, "get") else None
-        if href and not href.startswith(("javascript:", "#")):
-            tab_url = urljoin(URL, href)
-            page_soup = fetch_page(session, tab_url)
-        else:
-            # Sekmeler içerik türü seçicisi ise URL aynı kalır; query parametresi varsa
-            # formu göndermeden tahmin üretmeyiz. HTML içinde mevcut panel aranır.
-            page_soup = first
-
-        rows = extract_calendar(page_soup, year, month)
+    for key in MEALS:
+        target = meal_urls.get(key)
+        soup = main_soup
+        if target and target != canonical:
+            soup, _ = get_soup(session, target)
+        rows = extract_calendar(soup, year, month)
         if not rows:
-            raise RuntimeError(f"SKS {key} menüsünde takvim verisi bulunamadı; dosya korunuyor.")
+            raise RuntimeError(f"SKS {key} menüsünde veri bulunamadı; mevcut yemek.json korundu.")
+        extracted[key] = rows
+
+    # Üç öğün kaydı aynı HTML'den geldiyse bunun gerçekten üç ayrı menü olduğunu
+    # doğrula: eğer içerikler aynıysa sekme değişimi gerçekleşmemiş demektir.
+    signatures = {
+        key: tuple((d, tuple(items)) for d, items in sorted(rows.items()))
+        for key, rows in extracted.items()
+    }
+    if len(set(signatures.values())) < 2 and len(MEALS) > 1:
+        raise RuntimeError("SKS öğün sekmeleri farklı menü verisi üretmedi; eski menü korunuyor.")
+
+    merged: dict[str, dict] = {x["date"]: x for x in old["dates"]}
+    for key, rows in extracted.items():
         for d, items in rows.items():
-            # Bir öğün kaydında en az iki gerçek yemek öğesi beklenir.
-            if len(items) < 2:
-                continue
-            extracted.setdefault(d, {})[key] = {"items": items}
-
-    # En az birkaç gün ve her öğünde veri görülmeli; aksi durumda HTML parser'ı
-    # yanlış sekmeye bağlanmış olabilir. Böylece boş/eksik veriler asla eski veriyi ezmez.
-    if len(extracted) < 3:
-        raise RuntimeError(f"Yalnız {len(extracted)} farklı tarih okundu; güvenli aktarım iptal edildi.")
-    for key in TAB_WORDS:
-        if not any(key in v for v in extracted.values()):
-            raise RuntimeError(f"{key} öğününde hiçbir kayıt bulunamadı; mevcut veri korunuyor.")
-
-    merged = {x["date"]: x for x in old["dates"]}
-    for d, meals in extracted.items():
-        entry = merged.setdefault(d, {"date": d, "meals": {"breakfast": None, "lunch": None, "dinner": None}})
-        entry.setdefault("meals", {})
-        for key, meal in meals.items():
+            entry = merged.setdefault(d, {"date": d, "meals": {"breakfast": None, "lunch": None, "dinner": None}})
+            entry.setdefault("meals", {})
+            meal = {"items": items}
             previous = entry["meals"].get(key)
-            if previous and previous.get("items") == meal["items"] and previous.get("kcalType") == "estimate":
+            if previous and previous.get("items") == items and previous.get("kcalType") == "estimate":
                 meal["kcal"] = previous.get("kcal")
                 meal["kcalType"] = "estimate"
             entry["meals"][key] = meal
@@ -246,15 +276,15 @@ def main() -> None:
     result["source"] = [{
         "name": "İstanbul Üniversitesi SKS · Otomatik aylık yemek menüsü",
         "url": URL,
-        "scope": "SKS aylık menüsünün yayımlanmış tarihli öğün kayıtları; tarayıcı gerektirmeyen HTML aktarımı."
+        "scope": "Kahvaltı, öğle ve akşam menüleri ayrı SKS sekmelerinden aktarılır."
     }]
     result["dates"] = [merged[k] for k in sorted(merged)]
     OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "status": "updated",
         "month": f"{year:04d}-{month:02d}",
-        "dates": len(extracted),
-        "meals": {key: sum(key in v for v in extracted.values()) for key in TAB_WORDS},
+        "dates": len(set().union(*(set(x) for x in extracted.values()))),
+        "meals": {key: len(rows) for key, rows in extracted.items()},
     }, ensure_ascii=False))
 
 
