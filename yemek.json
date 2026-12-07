@@ -4,19 +4,9 @@
   "campus": "Çapa Kampüsü",
   "source": [
     {
-      "name": "İstanbul Üniversitesi SKS · Aylık yemek menüsü",
-      "url": "https://sks.istanbul.edu.tr/yemek-listesi",
-      "scope": "Aralık 2026 kahvaltı kayıtları; kahvaltı/öğle/akşam sekmeleri"
-    },
-    {
-      "name": "İstanbul Üniversitesi · Günlük yemek listesi",
-      "url": "https://www.istanbul.edu.tr/tr",
-      "scope": "30 Kasım, 4 Aralık ve 7 Aralık için erişilebilen üç öğün kayıtları"
-    },
-    {
-      "name": "İstanbul Üniversitesi EBS · Beslenme",
-      "url": "https://ebs.istanbul.edu.tr/home/universite?id=beslenme",
-      "scope": "Çapa Yemekhanesi ve menülerin besin/kalori dengesi açıklaması"
+      "name": "İstanbul Üniversitesi SKS · Otomatik aylık yemek menüsü",
+      "url": "https://hemsefer.com/api/sks-source?path=%2Ftr%2Fyemek-listesi",
+      "scope": "Kahvaltı, öğle ve akşam menüleri SKS sayfasındaki ayrı sekmelerden tarayıcıyla okunur."
     }
   ],
   "calorieNote": "İstanbul Üniversitesi’nin erişilebilen resmî menülerinde öğün bazında sayısal kcal değeri yayımlanmıyor. Gösterilen aralıklar standart porsiyon varsayımıyla yapılmış yaklaşık tahminlerdir; porsiyon, tarif ve hazırlama biçimine göre değişebilir. Resmî kalori değeri değildir.",
@@ -53,17 +43,29 @@
       "meals": {
         "breakfast": {
           "items": [
-            "Çay / Meyve Suyu / Süt",
-            "Vişne Reçeli-Tereyağı",
-            "Çeçil Peyniri",
-            "Pizza",
-            "Siyah Zeytin"
-          ],
-          "kcal": "500–750",
-          "kcalType": "estimate"
+            "ÇAY/MEYVE SUYU/SÜT",
+            "VİŞNE REÇELİ-TEREYAĞI",
+            "ÇEÇİL PEYNİR",
+            "PİZZA",
+            "SİYAH ZEYTİN"
+          ]
         },
-        "lunch": null,
-        "dinner": null
+        "lunch": {
+          "items": [
+            "TARHANA ÇORBASI",
+            "KURU KÖFTE (PATATES GARNİLİ)",
+            "MEVSİM SALATASI",
+            "ARMUT"
+          ]
+        },
+        "dinner": {
+          "items": [
+            "TARHANA ÇORBASI",
+            "KURU KÖFTE (PATATES GARNİLİ)",
+            "MEVSİM SALATASI",
+            "ARMUT"
+          ]
+        }
       }
     },
     {
@@ -71,17 +73,29 @@
       "meals": {
         "breakfast": {
           "items": [
-            "Çay / Meyve Suyu / Süt",
-            "Kakaolu Fındık Kreması",
-            "Labne Peynir",
-            "Simit",
-            "Domates-Salatalık"
-          ],
-          "kcal": "450–700",
-          "kcalType": "estimate"
+            "ÇAY/MEYVE SUYU/SÜT",
+            "KAKAOLU FINDIK KREMASI",
+            "LABNE PEYNİR",
+            "SİMİT",
+            "DOMATES-SALATALIK"
+          ]
         },
-        "lunch": null,
-        "dinner": null
+        "lunch": {
+          "items": [
+            "SEBZE ÇORBASI",
+            "ÇOBAN KAVURMA",
+            "PİRİNÇ PİLAVI",
+            "MANDALİNA"
+          ]
+        },
+        "dinner": {
+          "items": [
+            "SEBZE ÇORBASI",
+            "ÇOBAN KAVURMA",
+            "PİRİNÇ PİLAVI",
+            "MANDALİNA"
+          ]
+        }
       }
     },
     {
@@ -89,17 +103,29 @@
       "meals": {
         "breakfast": {
           "items": [
-            "Çay / Meyve Suyu / Süt",
-            "Bal-Tereyağı",
-            "Beyaz Peynir",
-            "Kıymalı Poğaça",
-            "Menemen"
-          ],
-          "kcal": "600–850",
-          "kcalType": "estimate"
+            "ÇAY/MEYVE SUYU/SÜT",
+            "BAL-TEREYAĞI",
+            "BEYAZ PEYNİR",
+            "KIYMALI POĞAÇA",
+            "MENEMEN"
+          ]
         },
-        "lunch": null,
-        "dinner": null
+        "lunch": {
+          "items": [
+            "EZOGELİN ÇORBASI",
+            "PİLİÇ KÜLBASTI (SEBZE GARNİLİ)",
+            "ERİŞTE",
+            "CEVİZLİ BAKLAVA"
+          ]
+        },
+        "dinner": {
+          "items": [
+            "EZOGELİN ÇORBASI",
+            "PİLİÇ KÜLBASTI (SEBZE GARNİLİ)",
+            "ERİŞTE",
+            "CEVİZLİ BAKLAVA"
+          ]
+        }
       }
     },
     {
@@ -107,34 +133,28 @@
       "meals": {
         "breakfast": {
           "items": [
-            "Çay / Meyve Suyu / Süt",
-            "Tahin Helvası",
-            "Dil Peyniri",
-            "Açma",
-            "Salam"
-          ],
-          "kcal": "550–800",
-          "kcalType": "estimate"
+            "ÇAY/MEYVE SUYU/SÜT",
+            "TAHİN HELVASI",
+            "DİL PEYNİRİ",
+            "AÇMA",
+            "SALAM"
+          ]
         },
         "lunch": {
           "items": [
-            "Düğün Çorbası",
-            "Etsiz Nohut",
-            "Pirinç Pilavı",
-            "Yoğurt"
-          ],
-          "kcal": "600–850",
-          "kcalType": "estimate"
+            "DÜĞÜN ÇORBASI",
+            "ETSİZ NOHUT",
+            "PİRİNÇ PİLAVI",
+            "YOĞURT"
+          ]
         },
         "dinner": {
           "items": [
-            "Düğün Çorbası",
-            "Etsiz Nohut",
-            "Pirinç Pilavı",
-            "Yoğurt"
-          ],
-          "kcal": "600–850",
-          "kcalType": "estimate"
+            "DÜĞÜN ÇORBASI",
+            "ETSİZ NOHUT",
+            "PİRİNÇ PİLAVI",
+            "YOĞURT"
+          ]
         }
       }
     },
@@ -143,34 +163,28 @@
       "meals": {
         "breakfast": {
           "items": [
-            "Çay / Meyve Suyu / Süt",
-            "Kakaolu Fındık Kreması",
-            "Beyaz Peynir",
-            "Pastırmalı Paçanga Böreği",
-            "Yeşil Zeytin"
-          ],
-          "kcal": "500–750",
-          "kcalType": "estimate"
+            "ÇAY/MEYVE SUYU/SÜT",
+            "KAKAOLU FINDIK KREMASI",
+            "BEYAZ PEYNİR",
+            "PASTIRMALI PAÇANGA BÖREĞİ",
+            "YEŞİL ZEYTİN"
+          ]
         },
         "lunch": {
           "items": [
-            "Mercimek Çorbası",
-            "Cordon Blue (Patates Garnili)",
-            "Soslu Makarna",
-            "Ayran"
-          ],
-          "kcal": "700–950",
-          "kcalType": "estimate"
+            "MERCİMEK ÇORBASI",
+            "CORDON BLUE (PATATES GARNİLİ)",
+            "SOSLU MAKARNA",
+            "AYRAN"
+          ]
         },
         "dinner": {
           "items": [
-            "Mercimek Çorbası",
-            "Cordon Blue (Patates Garnili)",
-            "Soslu Makarna",
-            "Ayran"
-          ],
-          "kcal": "700–950",
-          "kcalType": "estimate"
+            "MERCİMEK ÇORBASI",
+            "CORDON BLUE (PATATES GARNİLİ)",
+            "SOSLU MAKARNA",
+            "AYRAN"
+          ]
         }
       }
     },
@@ -179,17 +193,29 @@
       "meals": {
         "breakfast": {
           "items": [
-            "Çay / Meyve Suyu / Süt",
-            "Çilek Reçeli-Tereyağı",
-            "Kaşar Peynir",
-            "Poğaça",
-            "Domates-Salatalık"
-          ],
-          "kcal": "500–750",
-          "kcalType": "estimate"
+            "ÇAY/MEYVE SUYU/SÜT",
+            "ÇİLEK REÇELİ-TEREYAĞI",
+            "KAŞAR PEYNİR",
+            "POĞAÇA",
+            "DOMATES-SALATALIK"
+          ]
         },
-        "lunch": null,
-        "dinner": null
+        "lunch": {
+          "items": [
+            "KAŞARLI DOMATES ÇORBASI",
+            "İZMİR KÖFTE",
+            "ARPA ŞEHRİYE PİLAVI",
+            "PORTAKAL"
+          ]
+        },
+        "dinner": {
+          "items": [
+            "KAŞARLI DOMATES ÇORBASI",
+            "İZMİR KÖFTE",
+            "ARPA ŞEHRİYE PİLAVI",
+            "PORTAKAL"
+          ]
+        }
       }
     },
     {
@@ -197,17 +223,29 @@
       "meals": {
         "breakfast": {
           "items": [
-            "Çay / Meyve Suyu / Süt",
-            "Bal-Tereyağı",
-            "Labne Peynir",
-            "Simit",
-            "Patatesli Yumurta"
-          ],
-          "kcal": "550–800",
-          "kcalType": "estimate"
+            "ÇAY/MEYVE SUYU/SÜT",
+            "BAL-TEREYAĞI",
+            "LABNE PEYNİR",
+            "SİMİT",
+            "PATATESLİ YUMURTA"
+          ]
         },
-        "lunch": null,
-        "dinner": null
+        "lunch": {
+          "items": [
+            "PRENSES ÇORBASI",
+            "ANKARA TAVA (PİRİNÇ)",
+            "MEVSİM SALATASI",
+            "MUZ"
+          ]
+        },
+        "dinner": {
+          "items": [
+            "PRENSES ÇORBASI",
+            "ANKARA TAVA (PİRİNÇ)",
+            "MEVSİM SALATASI",
+            "MUZ"
+          ]
+        }
       }
     },
     {
@@ -215,17 +253,29 @@
       "meals": {
         "breakfast": {
           "items": [
-            "Çay / Meyve Suyu / Süt",
-            "Tahin Pekmez",
-            "Beyaz Peynir",
-            "Açma",
-            "Soslu Sosis"
-          ],
-          "kcal": "500–750",
-          "kcalType": "estimate"
+            "ÇAY/MEYVE SUYU/SÜT",
+            "TAHİN PEKMEZ",
+            "BEYAZ PEYNİR",
+            "AÇMA",
+            "SOSLU SOSİS"
+          ]
         },
-        "lunch": null,
-        "dinner": null
+        "lunch": {
+          "items": [
+            "TEL ŞEHRİYE ÇORBASI",
+            "PİLİÇ ROTİ (PATATES GARNİLİ)",
+            "GÖKKUŞAĞI PİLAVI",
+            "TRİLEÇE"
+          ]
+        },
+        "dinner": {
+          "items": [
+            "TEL ŞEHRİYE ÇORBASI",
+            "PİLİÇ ROTİ (PATATES GARNİLİ)",
+            "GÖKKUŞAĞI PİLAVI",
+            "TRİLEÇE"
+          ]
+        }
       }
     },
     {
@@ -233,17 +283,29 @@
       "meals": {
         "breakfast": {
           "items": [
-            "Çay / Meyve Suyu / Süt",
-            "Kayısı Reçeli-Tereyağı",
-            "Örgü Peynir",
-            "Dereotlu Poğaça",
-            "Haşlanmış Yumurta"
-          ],
-          "kcal": "550–800",
-          "kcalType": "estimate"
+            "ÇAY/MEYVE SUYU/SÜT",
+            "KAYISI REÇELİ-TEREYAĞI",
+            "ÖRGÜ PEYNİR",
+            "DEREOTLU POĞAÇA",
+            "HAŞLANMIŞ YUMURTA"
+          ]
         },
-        "lunch": null,
-        "dinner": null
+        "lunch": {
+          "items": [
+            "SALÇALI PİRİNÇ ÇORBASI",
+            "ETSİZ TÜRLÜ",
+            "PATATESLİ GÜL BÖREĞİ",
+            "YOĞURT"
+          ]
+        },
+        "dinner": {
+          "items": [
+            "SALÇALI PİRİNÇ ÇORBASI",
+            "ETSİZ TÜRLÜ",
+            "PATATESLİ GÜL BÖREĞİ",
+            "YOĞURT"
+          ]
+        }
       }
     },
     {
@@ -251,17 +313,29 @@
       "meals": {
         "breakfast": {
           "items": [
-            "Çay / Meyve Suyu / Süt",
-            "Tahin Helvası",
-            "Labne Peynir",
-            "Kaşarlı Gözleme",
-            "Peynirli Omlet"
-          ],
-          "kcal": "600–850",
-          "kcalType": "estimate"
+            "ÇAY/MEYVE SUYU/SÜT",
+            "TAHİN HELVASI",
+            "LABNE PEYNİR",
+            "KAŞARLI GÖZLEME",
+            "PEYNİRLİ OMLET"
+          ]
         },
-        "lunch": null,
-        "dinner": null
+        "lunch": {
+          "items": [
+            "KAŞARLI DOMATES ÇORBASI",
+            "ETLİ TAZE FASULYE",
+            "PİRİNÇ PİLAVI",
+            "SUPANGLE"
+          ]
+        },
+        "dinner": {
+          "items": [
+            "KAŞARLI DOMATES ÇORBASI",
+            "ETLİ TAZE FASULYE",
+            "PİRİNÇ PİLAVI",
+            "SUPANGLE"
+          ]
+        }
       }
     },
     {
@@ -269,17 +343,29 @@
       "meals": {
         "breakfast": {
           "items": [
-            "Çay / Meyve Suyu / Süt",
-            "Bal-Tereyağı",
-            "Beyaz Peynir",
-            "Açma",
-            "Domates-Salatalık"
-          ],
-          "kcal": "500–750",
-          "kcalType": "estimate"
+            "ÇAY/MEYVE SUYU/SÜT",
+            "BAL-TEREYAĞI",
+            "BEYAZ PEYNİR",
+            "AÇMA",
+            "DOMATES-SALATALIK"
+          ]
         },
-        "lunch": null,
-        "dinner": null
+        "lunch": {
+          "items": [
+            "MERCİMEK ÇORBASI",
+            "İÇLİ KÖFTE (KÜP SEBZE GARNİLİ)",
+            "YOĞURTLU MAKARNA",
+            "LİMONATA"
+          ]
+        },
+        "dinner": {
+          "items": [
+            "MERCİMEK ÇORBASI",
+            "İÇLİ KÖFTE (KÜP SEBZE GARNİLİ)",
+            "YOĞURTLU MAKARNA",
+            "LİMONATA"
+          ]
+        }
       }
     },
     {
@@ -287,17 +373,362 @@
       "meals": {
         "breakfast": {
           "items": [
-            "Çay / Meyve Suyu / Süt",
-            "Çilek Reçeli-Tereyağı",
-            "Çeçil Peynir",
-            "Portakallı Kek",
-            "Menemen"
-          ],
-          "kcal": "550–800",
-          "kcalType": "estimate"
+            "ÇAY/MEYVE SUYU/SÜT",
+            "ÇİLEK REÇELİ-TEREYAĞI",
+            "ÇEÇİL PEYNİR",
+            "PORTAKALLI KEK",
+            "MENEMEN"
+          ]
         },
-        "lunch": null,
-        "dinner": null
+        "lunch": {
+          "items": [
+            "PRENSES ÇORBASI",
+            "PİLİÇ KROKET",
+            "YOĞURTLU HAVUÇ TARATOR",
+            "İRMİK HELVASI"
+          ]
+        },
+        "dinner": {
+          "items": [
+            "PRENSES ÇORBASI",
+            "PİLİÇ KROKET",
+            "YOĞURTLU HAVUÇ TARATOR",
+            "İRMİK HELVASI"
+          ]
+        }
+      }
+    },
+    {
+      "date": "2026-12-17",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "ÇAY/MEYVE SUYU/SÜT",
+            "KAKAOLU FINDIK KREMASI",
+            "LABNE PEYNİR",
+            "SİMİT",
+            "PATATES KIZARTMASI (KETÇAP",
+            "MAYONEZ)"
+          ]
+        },
+        "lunch": {
+          "items": [
+            "EZOGELİN ÇORBASI",
+            "KIYMALI KAPUSKA",
+            "SU BÖREĞİ",
+            "AYRAN"
+          ]
+        },
+        "dinner": {
+          "items": [
+            "EZOGELİN ÇORBASI",
+            "KIYMALI KAPUSKA",
+            "SU BÖREĞİ",
+            "AYRAN"
+          ]
+        }
+      }
+    },
+    {
+      "date": "2026-12-18",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "ÇAY/MEYVE SUYU/SÜT",
+            "BAL-TEREYAĞI",
+            "DİL PEYNİRİ",
+            "PEYNİRLİ POĞAÇA",
+            "SİYAH ZEYTİN"
+          ]
+        },
+        "lunch": {
+          "items": [
+            "TOYGA ÇORBASI",
+            "ET SOTE",
+            "ARPA ŞEHRİYE PİLAVI",
+            "MANDALİNA"
+          ]
+        },
+        "dinner": {
+          "items": [
+            "TOYGA ÇORBASI",
+            "ET SOTE",
+            "ARPA ŞEHRİYE PİLAVI",
+            "MANDALİNA"
+          ]
+        }
+      }
+    },
+    {
+      "date": "2026-12-21",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "ÇAY/MEYVE SUYU/SÜT",
+            "VİŞNE REÇELİ-TEREYAĞI",
+            "BEYAZ PEYNİR",
+            "PIRASALI TEPSİ BÖREĞİ",
+            "DOMATES-SALATALIK"
+          ]
+        },
+        "lunch": {
+          "items": [
+            "DÜĞÜN ÇORBASI",
+            "TEREYAĞLI KURU FASULYE",
+            "ŞEHRİYELİ PİRİNÇ PİLAVI",
+            "KARIŞIK TURŞU"
+          ]
+        },
+        "dinner": {
+          "items": [
+            "DÜĞÜN ÇORBASI",
+            "TEREYAĞLI KURU FASULYE",
+            "ŞEHRİYELİ PİRİNÇ PİLAVI",
+            "KARIŞIK TURŞU"
+          ]
+        }
+      }
+    },
+    {
+      "date": "2026-12-22",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "ÇAY/MEYVE SUYU/SÜT",
+            "TAHİN PEKMEZ",
+            "KAŞAR PEYNİR",
+            "AÇMA",
+            "SALAM"
+          ]
+        },
+        "lunch": {
+          "items": [
+            "TEL ŞEHRİYE ÇORBASI",
+            "ÇİFTLİK KEBABI",
+            "MEVSİM SALATASI",
+            "TULUMBA"
+          ]
+        },
+        "dinner": {
+          "items": [
+            "TEL ŞEHRİYE ÇORBASI",
+            "ÇİFTLİK KEBABI",
+            "MEVSİM SALATASI",
+            "TULUMBA"
+          ]
+        }
+      }
+    },
+    {
+      "date": "2026-12-23",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "ÇAY/MEYVE SUYU/SÜT",
+            "BAL-TEREYAĞI",
+            "LABNE PEYNİR",
+            "SİMİT",
+            "PATATES KIZARTMASI (KETÇAP",
+            "MAYONEZ)"
+          ]
+        },
+        "lunch": {
+          "items": [
+            "TARHANA ÇORBASI",
+            "KIYMALI YEŞİL MERCİMEK",
+            "PEYNİRLİ ERİŞTE",
+            "AYRAN"
+          ]
+        },
+        "dinner": {
+          "items": [
+            "TARHANA ÇORBASI",
+            "KIYMALI YEŞİL MERCİMEK",
+            "PEYNİRLİ ERİŞTE",
+            "AYRAN"
+          ]
+        }
+      }
+    },
+    {
+      "date": "2026-12-24",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "ÇAY/MEYVE SUYU/SÜT",
+            "KAKAOLU FINDIK KREMASI",
+            "BEYAZ PEYNİR",
+            "KAŞARLI POĞAÇA",
+            "YEŞİL ZEYTİN"
+          ]
+        },
+        "lunch": {
+          "items": [
+            "EZOGELİN ÇORBASI",
+            "PİLİÇ SOTE",
+            "NOHUTLU PİRİNÇ PİLAVI",
+            "SUPANGLE"
+          ]
+        },
+        "dinner": {
+          "items": [
+            "EZOGELİN ÇORBASI",
+            "PİLİÇ SOTE",
+            "NOHUTLU PİRİNÇ PİLAVI",
+            "SUPANGLE"
+          ]
+        }
+      }
+    },
+    {
+      "date": "2026-12-25",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "ÇAY/MEYVE SUYU/SÜT",
+            "TAHİN HELVASI",
+            "ÖRGÜ PEYNİR",
+            "AÇMA",
+            "SUCUKLU YUMURTA"
+          ]
+        },
+        "lunch": {
+          "items": [
+            "KAŞARLI DOMATES ÇORBASI",
+            "KAYSERİ KÖFTE",
+            "SU BÖREĞİ",
+            "MANDALİNA"
+          ]
+        },
+        "dinner": {
+          "items": [
+            "KAŞARLI DOMATES ÇORBASI",
+            "KAYSERİ KÖFTE",
+            "SU BÖREĞİ",
+            "MANDALİNA"
+          ]
+        }
+      }
+    },
+    {
+      "date": "2026-12-28",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "ÇAY/MEYVE SUYU/SÜT",
+            "ÇİLEK REÇELİ-TEREYAĞI",
+            "LABNE PEYNİR",
+            "ISPANAKLI TEPSİ BÖREĞİ",
+            "DOMATES-SALATALIK"
+          ]
+        },
+        "lunch": {
+          "items": [
+            "YAYLA ÇORBASI",
+            "KIYMALI KARNABAHAR",
+            "PEYNİRLİ MAKARNA",
+            "PORTAKAL"
+          ]
+        },
+        "dinner": {
+          "items": [
+            "YAYLA ÇORBASI",
+            "KIYMALI KARNABAHAR",
+            "PEYNİRLİ MAKARNA",
+            "PORTAKAL"
+          ]
+        }
+      }
+    },
+    {
+      "date": "2026-12-29",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "ÇAY/MEYVE SUYU/SÜT",
+            "BAL-TEREYAĞI",
+            "BEYAZ PEYNİR",
+            "KAŞARLI AÇMA",
+            "PATATES KIZARTMASI (KETÇAP",
+            "MAYONEZ)"
+          ]
+        },
+        "lunch": {
+          "items": [
+            "MERCİMEK ÇORBASI",
+            "TAVUK DÖNER (PATATES GARNİLİ)",
+            "PİRİNÇ PİLAVI",
+            "AYRAN"
+          ]
+        },
+        "dinner": {
+          "items": [
+            "MERCİMEK ÇORBASI",
+            "TAVUK DÖNER (PATATES GARNİLİ)",
+            "PİRİNÇ PİLAVI",
+            "AYRAN"
+          ]
+        }
+      }
+    },
+    {
+      "date": "2026-12-30",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "ÇAY/MEYVE SUYU/SÜT",
+            "TAHİN PEKMEZ",
+            "DİL PEYNİRİ",
+            "PİZZA",
+            "SOSLU SOSİS"
+          ]
+        },
+        "lunch": {
+          "items": [
+            "KAŞARLI DOMATES ÇORBASI",
+            "ŞEHRİYELİ DANA GÜVEÇ",
+            "MEVSİM SALATASI",
+            "CEVİZLİ TEL KADAYIF"
+          ]
+        },
+        "dinner": {
+          "items": [
+            "KAŞARLI DOMATES ÇORBASI",
+            "ŞEHRİYELİ DANA GÜVEÇ",
+            "MEVSİM SALATASI",
+            "CEVİZLİ TEL KADAYIF"
+          ]
+        }
+      }
+    },
+    {
+      "date": "2026-12-31",
+      "meals": {
+        "breakfast": {
+          "items": [
+            "ÇAY/MEYVE SUYU/SÜT",
+            "KAYISI REÇELİ-TEREYAĞI",
+            "LABNE PEYNİR",
+            "SİMİT",
+            "PEYNİRLİ OMLET"
+          ]
+        },
+        "lunch": {
+          "items": [
+            "EZOGELİN ÇORBASI",
+            "PİLİÇ ŞİNİTZEL (SEBZE GARNİLİ)",
+            "PİRİNÇ PİLAVI",
+            "MANDALİNA"
+          ]
+        },
+        "dinner": {
+          "items": [
+            "EZOGELİN ÇORBASI",
+            "PİLİÇ ŞİNİTZEL (SEBZE GARNİLİ)",
+            "PİRİNÇ PİLAVI",
+            "MANDALİNA"
+          ]
+        }
       }
     }
   ]
