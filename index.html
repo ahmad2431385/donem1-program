@@ -2399,8 +2399,13 @@ function roomFor(date, s, e, strict, title){
   // strict: yalnız öğrencinin grubuna/alt grubuna açıkça yazılmış amfi satırı (uygulamalar için)
   // PDÖ satırı yalnız PDÖ oturumunun salonudur; ders/sınav için kullanılmaz (ve tersi)
   const P = /PD[ÖO]/i;
-  const ok = (AM[date]||[]).filter(a => !a.g && !a.sub && (a.lg ? hit(a.lg) : !strict) && overlap(toMin(s),toMin(e),toMin(a.s),toMin(a.e)) && amOk(a, s, e)
+  const candidates = (AM[date]||[]).filter(a => !a.g && !a.sub && (a.lg ? hit(a.lg) : !strict) && overlap(toMin(s),toMin(e),toMin(a.s),toMin(a.e)) && amOk(a, s, e)
     && (title == null || P.test(a.t) === P.test(title)));
+  // Yalnız birkaç dakikalık sınır çakışmaları yanlış salon eşleşmesine yol açmasın:
+  // ders saatiyle en uzun süre örtüşen amfi kaydını esas al.
+  const duration = a => Math.max(0, Math.min(toMin(e), toMin(a.e)) - Math.max(toMin(s), toMin(a.s)));
+  const maxOverlap = Math.max(0, ...candidates.map(duration));
+  const ok = candidates.filter(a => duration(a) === maxOverlap);
   return pickRoom(ok, title);
 }
 function pickRoom(ok, title){
