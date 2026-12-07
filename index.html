@@ -2114,6 +2114,80 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
     </div>
   </div>
 </div>
+
+<!-- Haber afişi: Çapa Yemek Takvimi. İlk üç ayrı site açılışında gösterilir. -->
+<div class="haber haber-yemek" id="haberYemek" hidden>
+  <div class="haber-k" role="dialog" aria-modal="true" aria-labelledby="haberYemekT" aria-describedby="haberYemekM">
+    <button class="x haber-x" type="button" id="haberYemekX" aria-label="Kapat"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <div class="haber-u">
+      <img src="icon.svg" width="76" height="76" alt="Hemsefer logosu">
+      <span class="haber-rz">Yeni · Çapa Yemek Takvimi</span>
+    </div>
+    <div class="haber-g">
+      <img class="haber-yemek-art" src="yemek-afis.svg" alt="Kahvaltı, öğle ve akşam yemeklerini gösteren takvim ve yemek tepsisi çizimi">
+      <h2 id="haberYemekT">Hemsefer'de artık <em>Yemek Takvimi</em> de var!</h2>
+      <p id="haberYemekM">Çapa Kampüsü'nde kahvaltı, öğle ve akşam menülerine artık Hemsefer'den ulaşabilirsiniz.</p>
+      <ul class="haber-l">
+        <li>Üç öğünün menüsünü tek yerde görüntüleyin</li>
+        <li>Geçmiş günleri, bugünü ve yayımlanmış gelecek menülerini inceleyin</li>
+        <li>Günlük öğle menüsüne ana ekrandan da ulaşın</li>
+      </ul>
+      <button class="primary" type="button" id="haberYemekAc">Yemek takvimini aç</button>
+      <button class="btn secondary" type="button" id="haberYemekTamam">Daha sonra</button>
+    </div>
+  </div>
+</div>
+<script>
+/* Yemek takvimi duyurusu: her cihazda ilk üç ayrı site açılışında gösterilir. */
+(function(){
+  const SAYI="haber_yemek_sayi", BU="haber_yemek_bu", EN_COK=3;
+  let n=0, bu=false;
+  try{n=parseInt(localStorage.getItem(SAYI)||"0",10)||0;}catch(e){}
+  try{bu=sessionStorage.getItem(BU)==="1";}catch(e){}
+  if(bu||n>=EN_COK)return;
+  try{localStorage.setItem(SAYI,String(n+1));}catch(e){}
+  try{sessionStorage.setItem(BU,"1");}catch(e){}
+  const el=document.getElementById("haberYemek");
+  if(!el)return;
+  let shown=false, previous=null;
+  const show=()=>{
+    if(shown)return;
+    const old=document.getElementById("haber");
+    if(old&&!old.hidden)return;
+    shown=true; previous=document.activeElement;
+    el.hidden=false; document.documentElement.style.overflow="hidden";
+    document.getElementById("haberYemekTamam").focus({preventScroll:true});
+  };
+  const close=()=>{
+    if(el.hidden)return;
+    el.hidden=true; document.documentElement.style.overflow="";
+    document.removeEventListener("keydown",key,true);
+    if(previous&&previous.focus&&document.contains(previous))previous.focus();
+  };
+  const key=e=>{
+    if(e.key==="Escape"){e.preventDefault();close();return;}
+    if(e.key==="Tab"){
+      const f=[...el.querySelectorAll("button")],i=f.indexOf(document.activeElement);
+      if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();}
+      else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}
+    }
+  };
+  document.getElementById("haberYemekX").onclick=close;
+  document.getElementById("haberYemekTamam").onclick=close;
+  document.getElementById("haberYemekAc").onclick=()=>{
+    close();
+    if(location.hash!=="#yemek")location.hash="#yemek";
+    else window.dispatchEvent(new Event("hm-route"));
+  };
+  el.addEventListener("click",e=>{if(e.target===el)close();});
+  document.addEventListener("keydown",key,true);
+  document.addEventListener("haber:d6-closed",show,{once:true});
+  setTimeout(()=>{
+    const old=document.getElementById("haber");
+    if(!old||old.hidden)show();
+  },700);
+})();
+</script>
 <script>
 /* Haber afişi: bir "giriş" = sitenin yeni bir açılışı (aynı sekmede sayfa içinde gezinmek ya da sayfayı yenilemek
    yeni giriş sayılmaz). Her cihazda ilk üç girişte gösterilir; dördüncü girişten sonra bir daha gösterilmez. */
@@ -2129,6 +2203,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
   const kapat = () => {
     const el = document.getElementById("haber"); if (!el || el.hidden) return;
     el.hidden = true; document.documentElement.style.overflow = "";
+    document.dispatchEvent(new Event("haber:d6-closed"));
     document.removeEventListener("keydown", tus, true); document.removeEventListener("focusin", odak, true);
     if (once && once.focus && document.contains(once)) once.focus();
   };
