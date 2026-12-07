@@ -51,6 +51,46 @@ def month_from_text(text: str) -> tuple[int, int]:
     raise RuntimeError("SKS sayfasında ay/yıl başlığı bulunamadı.")
 
 
+async def month_from_controls(page, body_text: str) -> tuple[int, int]:
+    month_aliases = {
+        "oca": 1, "şub": 2, "sub": 2, "mar": 3, "nis": 4,
+        "may": 5, "haz": 6, "tem": 7, "ağu": 8, "agu": 8,
+        "eyl": 9, "eki": 10, "kas": 11, "ara": 12,
+    }
+    selected = []
+    selects = page.locator("select")
+    for i in range(await selects.count()):
+        node = selects.nth(i)
+        try:
+            item = await node.evaluate("""el => {
+              const o = el.options[el.selectedIndex];
+              return o ? {value:o.value, text:o.textContent.trim()} : null;
+            }""")
+            if item:
+                selected.append(item)
+        except Exception:
+            pass
+
+    year = None
+    month = None
+    for item in selected:
+        value = normal(str(item.get("value", "")))
+        label = normal(str(item.get("text", ""))).casefold()
+        year_match = re.fullmatch(r"20\d{2}", value) or re.fullmatch(r"20\d{2}", label)
+        if year_match:
+            year = int(value if re.fullmatch(r"20\d{2}", value) else label)
+        for name, number in MONTHS.items():
+            if label == name or label.startswith(name[:3]):
+                month = number
+                break
+        if month is None and label[:3] in month_aliases:
+            month = month_aliases[label[:3]]
+
+    if year and month:
+        return year, month
+    return month_from_text(body_text)
+
+
 def parse_cell(text: str, year: int, month: int) -> tuple[str, list[str]] | None:
     text = normal(text)
     match = re.match(r"^(\d{1,2})(?:\s+|(?=[A-Za-zÇĞİÖŞÜçğıöşü]))(.*)$", text)
@@ -139,10 +179,8 @@ async def main_async() -> None:
         await page.wait_for_timeout(1200)
 
         body_text = await visible_menu_text(page)
-        print("SKS_URL:", page.url)
-        print("SKS_TITLE:", await page.title())
-        print("SKS_BODY_START:", body_text[:5000])
-        year, month = month_from_text(body_text)
+        year, month = await month_from_controls(page, body_text)
+        print(f"SKS takvim ayı: {year:04d}-{month:02d}")
         extracted: dict[str, dict[str, list[str]]] = {}
         signatures = {}
 
