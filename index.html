@@ -2369,7 +2369,7 @@ function yaklasanSinavlar(data, test, n){
       same.g = [...new Set([...list(same.g), ...list(e.g)])];
       continue;
     }
-    const c = {d:e.d, s:ts || e.s, e:ts ? null : e.e, t, y:e.y, ad:e.ad, dl:e.dl, g:e.g, rs:e.s, re:e.e};
+    const c = {d:e.d, s:ts || e.s, e:ts ? null : e.e, t, y:e.y, ad:e.ad, dl:e.dl, g:e.g, not:e.not, rs:e.s, re:e.e};
     seen.set(k, c); ex.push(c);
   }
   ex.sort((a, b) => a.d.localeCompare(b.d) || String(a.s || "").localeCompare(String(b.s || "")));
@@ -2531,8 +2531,9 @@ function pickRoom(ok, context, s, e, period){
   const next=ranked.filter(x=>x!==top[0]).reduce((m,x)=>Math.max(m,x.coverage),0);
   return maxCoverage-next>=0.15 ? roomsText(top[0].rows.map(a=>a.r)) : null;
 }
-function roomFor(date,s,e,strict,title,department,rotation,group){
-  const context={title,department,rotation,group}, period=Number((me&&me.d)||D?.donem||1), P=/PD[ÖO]/i;
+function roomFor(date,s,e,strict,title,department,rotation,group,timeEstimated){
+  const context={title,department,rotation,group,timeEstimated}, period=Number((me&&me.d)||D?.donem||1), P=/PD[ÖO]/i;
+  if(timeEstimated) return null;
   const candidates=(AM[date]||[]).filter(a=>!a.g&&!a.sub && ownAmfiAllowed(a,strict,context,period)
     && roomOverlap(a,s,e).minutes>0 && (title==null || P.test(a.t)===P.test(title)));
   return pickRoom(candidates,context,s,e,period);
@@ -2619,7 +2620,7 @@ function buildDay(date){
     }
     const item = {kind:k, s:ev.s, e:ev.e, title:ev.t, raw:ev.t, hoca:ev.h, ad:ev.ad, konu:konuOf(ev), dilim:ev.dl, src:"Ders programı"};
     if (k === "amfi" || k === "exam" || k === "pdo" || (k === "uyg" && me.d > 1 && !ev.y)){
-      const r = roomFor(date, ev.s, ev.e, k === "uyg", ev.t, ev.ad, ev.dl, ev.g);
+      const r = roomFor(date, ev.s, ev.e, k === "uyg", ev.t, ev.ad, ev.dl, ev.g, /Saat kaynak programda yazılmamış/i.test(ev.not || ""));
       item.where = r ? r : niceYer(ev.y);
       item.whereSrc = r ? "Haftalık amfi programı" : null;
     } else if (k === "sec" && SLOTS.includes(ev.s) && anySec){
@@ -3296,6 +3297,7 @@ function groupsOf(data){
 }
 const inGrp = (g, L) => g == null || (Array.isArray(g) ? g.includes("*") || (!!L && g.some(t => tagL(t) === L)) : (L ? matches(g, {g:L, a:null}) : /^\*$|TÜM/.test(String(g).toLocaleUpperCase("tr"))));
 function roomIn(data,L,date,s,e,context){
+  if(context && context.timeEstimated) return null;
   const period=Number(data.donem)||0, P=/PD[ÖO]/i;
   const candidates=(data.amfi||[]).filter(a=>{
     if(a.d!==date || a.g || a.sub) return false;
@@ -3329,8 +3331,8 @@ async function renderExams(){
   const top = yaklasanSinavlar(data, test, n).slice(0,4);
   const when = e => e.d2 ? "Kesin gün henüz programda yok" : e.s ? `${esc(e.s)}${e.e? "–"+esc(e.e):""}` : "Saat henüz duyurulmadı";
   const where = e => {
-    const ctx={title:e.t,department:e.ad,rotation:e.dl,group:e.g};
-    const r = own ? roomFor(e.d, e.rs, e.re, false, e.t, e.ad, e.dl, e.g) : roomIn(data, L, e.d, e.rs, e.re, ctx); if (r) return esc(r);
+    const ctx={title:e.t,department:e.ad,rotation:e.dl,group:e.g,timeEstimated:/Saat kaynak programda yazılmamış/i.test(e.not || "")};
+    const r = own ? roomFor(e.d, e.rs, e.re, false, e.t, e.ad, e.dl, e.g, ctx.timeEstimated) : roomIn(data, L, e.d, e.rs, e.re, ctx); if (r) return esc(r);
     const y = niceYer(e.y);
     return esc(!y || y === "Amfi programına bak" ? "Sınav yeri amfi programına daha işlenmemiş" : y);
   };
