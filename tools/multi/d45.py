@@ -196,6 +196,7 @@ def depts(t):
 def subgroup_size(week_events, letter, amfi_title):
     """Dönem 5'te 2'li/3'lü alt grup yapısını aynı branşın haftalık kayıtlarından çıkar."""
     amfi_depts, amfi_words = depts(amfi_title), _W(amfi_title)
+    rotation = next((dl for pattern, dl in ROTATION_HINTS if re.search(pattern, up(amfi_title))), None)
     tagged = []
     for e in week_events:
         group_tags = [str(t) for t in e.get("g", [])]
@@ -203,7 +204,8 @@ def subgroup_size(week_events, letter, amfi_title):
             continue
         same_dept = bool(amfi_depts and amfi_depts & depts(e.get("t", "")))
         same_words = bool(amfi_words & _W(e.get("t", "")))
-        if same_dept or same_words:
+        same_rotation = bool(rotation and e.get("dl") == rotation)
+        if same_dept or same_words or same_rotation:
             tagged.extend(t[:2] for t in group_tags if re.fullmatch(rf"[23]:{letter}[1-3]", t))
     # Branş adı eşleşmediyse, ancak haftanın tamamında tek bir alt grup sistemi varsa kullan.
     if not tagged:
