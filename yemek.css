@@ -4,21 +4,21 @@ body[data-route="yemek"] #yemekView{display:flex}
 .ym-intro{padding:2px 2px 0}
 .ym-intro h2{font:700 22px/1.2 var(--display);margin:0;letter-spacing:-.02em}
 .ym-intro p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
-.ym-calendar{padding:14px}
-.ym-monthbar{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:8px;margin-bottom:12px}
+.ym-calendar{padding:11px}
+.ym-monthbar{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:6px;margin-bottom:6px}
 .ym-monthbar h3{margin:0;text-align:center;text-transform:capitalize;font:700 17px/1.2 var(--display)}
-.ym-monthbtn{width:40px;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer}
-.ym-weekdays,.ym-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-.ym-weekdays{margin-bottom:5px}
-.ym-weekdays span{text-align:center;color:var(--muted);font-size:11.5px;font-weight:600;padding:4px 0}
-.ym-day{position:relative;min-width:0;min-height:43px;padding:5px 2px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--ink);font:600 13px var(--body);cursor:pointer}
+.ym-monthbtn{width:34px;height:34px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.ym-weekdays,.ym-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.ym-weekdays{margin-bottom:2px}
+.ym-weekdays span{text-align:center;color:var(--muted);font-size:11px;font-weight:600;padding:2px 0}
+.ym-day{position:relative;min-width:0;min-height:31px;padding:2px 2px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ink);font:600 12.5px var(--body);cursor:pointer}
 .ym-day:hover{background:var(--accent-soft)}
 .ym-day[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:700}
-.ym-day[aria-current="date"]::after{content:"";position:absolute;left:50%;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--accent);transform:translateX(-50%)}
-.ym-day.has-data::before{content:"";position:absolute;top:4px;right:6px;width:5px;height:5px;border-radius:50%;background:var(--pdo)}
+.ym-day[aria-current="date"]::after{content:"";position:absolute;left:50%;bottom:2px;width:4px;height:4px;border-radius:50%;background:var(--accent);transform:translateX(-50%)}
+.ym-day.has-data::before{content:"";position:absolute;top:3px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--pdo)}
 .ym-day:focus-visible,.ym-monthbtn:focus-visible,.ym-meal-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.ym-empty{min-height:43px}
-.ym-legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;color:var(--muted);font-size:11.5px}
+.ym-empty{min-height:31px}
+.ym-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:7px;color:var(--muted);font-size:11px}
 .ym-legend span{display:inline-flex;align-items:center;gap:5px}
 .ym-dot{width:7px;height:7px;border-radius:50%;background:var(--pdo);display:inline-block}
 .ym-dot.today{background:var(--accent)}
@@ -49,4 +49,4 @@ body[data-route="yemek"] #yemekView{display:flex}
 .hm-lunch-list li:not(:last-child):after{content:"·";margin-left:8px;color:var(--muted)}
 .hm-lunch-meta{font-size:12px;color:var(--muted);line-height:1.45;margin:0}
 .ym-meal-link{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--accent);font:600 12.5px var(--body);cursor:pointer}
-@media(max-width:380px){.ym-calendar{padding:10px}.ym-day{min-height:39px}.ym-weekdays span{font-size:10.5px}.ym-monthbar h3{font-size:15px}}
+@media(max-width:380px){.ym-calendar{padding:9px}.ym-day{min-height:29px}.ym-weekdays span{font-size:10.5px}.ym-monthbar h3{font-size:15px}}
