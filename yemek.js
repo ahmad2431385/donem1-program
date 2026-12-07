@@ -16,7 +16,6 @@
   let DATA=null, error="", selected=todayISO(), month=parseISO(selected);
   const byDate = () => new Map((DATA?.dates || []).map(x => [x.date,x]));
   const record = s => byDate().get(s) || null;
-  const calorieText = () => DATA?.calorieNote || "Resmî kaynakta sayısal kcal değeri bulunmuyor.";
 
   function homeCard(date) {
     const lunch=record(date)?.meals?.lunch;
@@ -24,10 +23,9 @@
     const list=items?.length
       ? '<ul class="hm-lunch-list">'+items.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>'
       : '<p class="hm-lunch-meta">'+(error?"Yemek menüsü şu anda yüklenemiyor.":"Bu tarih için öğle menüsü erişilebilir kayıtlarda görünmüyor.")+'</p>';
-    const kcal=lunch?.kcal ? (lunch.kcalType==="estimate" ? "Yaklaşık "+esc(lunch.kcal)+" kcal" : esc(lunch.kcal)+" kcal") : "Resmî listede sayısal kcal değeri yok";
     return '<section class="hm-card hm-lunch" aria-label="Bugünün öğle yemeği">'+
       '<div class="hm-lunch-head"><span class="hm-lunch-title">🍽️ Bugünün öğle yemeği</span><span class="hm-lab">Çapa</span></div>'+
-      list+'<div class="hm-lunch-meta">Kalori: '+kcal+'</div>'+
+      list+
       '<button type="button" class="ym-meal-link" data-yemek-go>Yemek takvimini aç <span aria-hidden="true">›</span></button></section>';
   }
 
@@ -36,9 +34,8 @@
     const body=items?.length
       ? '<ul class="ym-items">'+items.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>'
       : '<p class="ym-missing">Bu öğün için erişebildiğimiz resmî menü kaydında bilgi bulunmuyor.</p>';
-    const kcal=meal?.kcal ? (meal.kcalType==="estimate" ? "Yaklaşık "+esc(meal.kcal)+" kcal (tahmini)" : esc(meal.kcal)+" kcal") : "Sayısal kcal değeri resmî kaynakta yayımlanmamış.";
     return '<section class="ym-meal" aria-labelledby="ym-'+key+'"><div class="ym-mealhead"><h4 id="ym-'+key+'">'+title+'</h4></div>'+
-      body+'<div class="ym-kcal"><span>Kalori</span><b>'+kcal+'</b></div></section>';
+      body+'</section>';
   }
 
   function calendarHTML() {
