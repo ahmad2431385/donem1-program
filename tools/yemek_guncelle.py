@@ -127,7 +127,11 @@ async def main_async() -> None:
         await page.wait_for_load_state("networkidle", timeout=30000)
         await page.wait_for_timeout(1200)
 
-        year, month = month_from_text(await visible_menu_text(page))
+        body_text = await visible_menu_text(page)
+        print("SKS_URL:", page.url)
+        print("SKS_TITLE:", await page.title())
+        print("SKS_BODY_START:", body_text[:5000])
+        year, month = month_from_text(body_text)
         extracted: dict[str, dict[str, list[str]]] = {}
         signatures = {}
 
