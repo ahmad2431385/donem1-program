@@ -239,12 +239,7 @@ async def main_async() -> None:
                 "meals": {"breakfast": None, "lunch": None, "dinner": None},
             })
             entry.setdefault("meals", {})
-            previous = entry["meals"].get(key)
-            meal = {"items": items}
-            if previous and previous.get("items") == items and previous.get("kcalType") == "estimate":
-                meal["kcal"] = previous.get("kcal")
-                meal["kcalType"] = "estimate"
-            entry["meals"][key] = meal
+            entry["meals"][key] = {"items": items}
 
     result = dict(old)
     result["updatedAt"] = datetime.now(timezone.utc).date().isoformat()
