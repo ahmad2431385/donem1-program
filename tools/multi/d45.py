@@ -156,13 +156,17 @@ def students5(sheets):
 
 STOP = {"DÖNEM", "TÜRKÇE", "GRUBU", "UYGULAMA", "UYGULAMASI", "SINAV", "SINAVI", "DERSİ", "DİLİMİ", "DİLİM", "HAST", "HASTALIKLARI",
         "SAAT", "SALONU", "AMFİSİ", "ENTEGRE", "OTURUM"}
-_W = lambda t: {w[:5] for w in re.findall(r"[A-ZÇĞİÖŞÜ]{4,}", up(t)) if w not in STOP}  # noqa: E731
+_W = lambda t: {w for w in re.findall(r"[A-ZÇĞİÖŞÜ]{4,}", up(t)) if w not in STOP}  # noqa: E731
 _M = lambda x: int(x[:2]) * 60 + int(x[3:]) if x else None  # noqa: E731
 
 
 # Dönem 4–5 haftalık programlarında bölümler çoğu zaman kısaltmayla yazılır ("GC-Klinik uygulama", "Ü-5. Mesane tümörü");
 # amfi programında ise bölümün adı açık yazar ("DÖNEM 5 - GÖĞÜS CERRAHİSİ"). Grup yazmayan amfi satırı, aynı saatte
 # aynı bölümün dersi olan gruba bağlanır.
+# Kaynakta açıkça aynı dilim altında verilen bu ortak ders için ayrıca rotasyon eşlemesi gerekir.
+ROTATION_HINTS = [
+    (r"GÖĞÜS\s*KALP\s*DAMAR\s*CER", "Göğüs Hastalıkları Dilimi"),
+]
 DEPT = {
     "GC": r"GÖĞÜS\s*CERRAH", "GH": r"GÖĞÜS\s*HASTALIK", "N": r"(?<![A-ZÇĞİÖŞÜ])NÖROLOJİ", "PSK": r"(?<!ÇOCUK )(?<!ERGEN )PSİKİYATRİ",
     "HS": r"HALK\s*SAĞLI", "AVR": r"ANESTEZİ", "AT": r"ADLİ\s*TIP", "İHVKM": r"(ENFEKSİYON|İNFEKSİYON)", "FTR": r"FİZİKSEL\s*TIP|FİZİK\s*TEDAVİ\s*VE\s*REHAB",
@@ -212,10 +216,16 @@ def amfi_tags(a, day_events, week_events, letters, donem, roster_tags):
         tag = ("3:" if three else "2:") + L + n1
         return [tag] if tag in roster_tags else ["-"]
     words, tags, ad = _W(a["t"]), set(), depts(a["t"])
+    rotation = next((dl for pattern, dl in ROTATION_HINTS if re.search(pattern, T)), None)
     for e in day_events:
-        if a["s"] and e["s"] and e["e"] and _M(a["s"]) < _M(e["e"]) and _M(e["s"]) < _M(a["e"] or a["s"]) + 1 and \
-                (words & _W(e["t"]) or ad & depts(e["t"])):   # dersin/sınavın adı ya da bölümü (kısaltmayla yazılmış olabilir)
+        if not (a["s"] and e["s"] and e["e"] and _M(a["s"]) < _M(e["e"]) and _M(e["s"]) < _M(a["e"] or a["s"]) + 1):
+            continue
+        # Eşleştirme sırası: açık bölüm adı/kısaltması, açık rotasyon eşlemesi veya ayırt edici tam sözcük.
+        # Kısa kök parçaları kullanılmaz; ör. benzer başlayan farklı branş adları eşleşmesin.
+        if (words & _W(e["t"])) or (ad and ad & depts(e["t"])) or (rotation and e.get("dl") == rotation):
             tags |= set(e["g"])
+    # Yalnız resmî öğrenci listesinde bulunan grup etiketleri yayımlanır.
+    tags &= roster_tags
     return sorted(tags) or ["-"]
 
 
