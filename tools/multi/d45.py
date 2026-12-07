@@ -170,6 +170,11 @@ ROTATION_HINTS = [
 DEPT = {
     "GC": r"GÖĞÜS\s*CERRAH", "GH": r"GÖĞÜS\s*HASTALIK", "N": r"(?<![A-ZÇĞİÖŞÜ])NÖROLOJİ", "PSK": r"(?<!ÇOCUK )(?<!ERGEN )PSİKİYATRİ",
     "HS": r"HALK\s*SAĞLI", "AVR": r"ANESTEZİ", "AT": r"ADLİ\s*TIP", "İHVKM": r"(ENFEKSİYON|İNFEKSİYON)", "FTR": r"FİZİKSEL\s*TIP|FİZİK\s*TEDAVİ\s*VE\s*REHAB",
+    # Dönem 4–5 kaynaklarındaki kısaltmalar: etkinlik başlığı ve amfi başlığı aynı branşı farklı yazabilir.
+    "ROM": r"ROMATOLOJ", "HEM": r"HEMATOLOJ", "END": r"ENDOKRİN", "NEF": r"NEFROLOJ",
+    "GER": r"GERİATR", "GEH": r"GASTROENTEROLOJ", "FARMA": r"FARMAKOLOJ", "KARD": r"KARDİYOLOJ",
+    "KVEDC": r"KALP.*DAMAR.*CERRAH", "TGEN": r"TIBBİ.*GENETİK", "CSVEH": r"ÇOCUK.*SAĞLIĞI",
+    "KHVED": r"KADIN.*HASTALIKLARI.*DOĞUM", "KFVT": r"KLİNİK.*FARMAKOLOJ", "NRS": r"NÖROŞİR|BEYİN.*CERRAH",
     "ORT": r"ORTOPEDİ", "Ü": r"ÜROLOJİ", "D": r"DERMATOLOJİ", "PVRC": r"PLASTİK", "ÇP": r"ÇOCUK\s*(VE\s*ERGEN\s*)?(RUH|PSİK)",
     "GZH": r"GÖZ\s*HASTALIK", "KBB": r"(?<![A-ZÇĞİÖŞÜ])KBB(?![A-ZÇĞİÖŞÜ])|KULAK\s*BURUN", "NRŞ": r"NÖROŞİR|BEYİN\s*CERRAH",
     "AH": r"AİLE\s*HEKİM", "SHVHT": r"SUALTI", "ONK": r"ONKOLOJİ",
@@ -186,6 +191,28 @@ def depts(t):
         if k in DEPT:
             out.add(k)
     return out
+
+
+def subgroup_size(week_events, letter, amfi_title):
+    """Dönem 5'te 2'li/3'lü alt grup yapısını aynı branşın haftalık kayıtlarından çıkar."""
+    amfi_depts, amfi_words = depts(amfi_title), _W(amfi_title)
+    tagged = []
+    for e in week_events:
+        group_tags = [str(t) for t in e.get("g", [])]
+        if not any(re.fullmatch(rf"[23]:{letter}[1-3]", t) for t in group_tags):
+            continue
+        same_dept = bool(amfi_depts and amfi_depts & depts(e.get("t", "")))
+        same_words = bool(amfi_words & _W(e.get("t", "")))
+        if same_dept or same_words:
+            tagged.extend(t[:2] for t in group_tags if re.fullmatch(rf"[23]:{letter}[1-3]", t))
+    # Branş adı eşleşmediyse, ancak haftanın tamamında tek bir alt grup sistemi varsa kullan.
+    if not tagged:
+        tagged = [
+            str(t)[:2]
+            for e in week_events for t in e.get("g", [])
+            if re.fullmatch(rf"[23]:{letter}[1-3]", str(t))
+        ]
+    return set(tagged)
 
 
 def amfi_tags(a, day_events, week_events, letters, donem, roster_tags):
@@ -210,10 +237,12 @@ def amfi_tags(a, day_events, week_events, letters, donem, roster_tags):
             # Amfi programında alt grup açıkça yazılıysa, aynı gün ders tablosunda o alt gruba ait
             # ayrı bir satır bulunmasını şart koşma. Öğrenci listesinde bu etiketin bulunması yeterli.
             return [tag] if tag in roster_tags else ["-"]
-        # Dönem 5'te B1/E2 gibi alt grup etiketinin 2'li mi 3'lü mü olduğu haftalık tablodan anlaşılır.
-        # Aynı gün o alt gruba ders düşmeyebilir; bu yüzden haftanın tamamındaki kayıtları kullan.
-        three = any(f"3:{L}3" in e["g"] for e in week_events)
-        tag = ("3:" if three else "2:") + L + n1
+        # Dönem 5'te aynı ana grubun farklı rotasyonlarında 2'li/3'lü alt grup yapısı değişebilir.
+        # Önce amfi başlığıyla aynı branşı eşleştir; çakışan/eksik bilgi varsa salonu tahmin etme.
+        sizes = subgroup_size(week_events, L, T)
+        if len(sizes) != 1:
+            return ["-"]
+        tag = next(iter(sizes)) + L + n1
         return [tag] if tag in roster_tags else ["-"]
     words, tags, ad = _W(a["t"]), set(), depts(a["t"])
     rotation = next((dl for pattern, dl in ROTATION_HINTS if re.search(pattern, T)), None)
