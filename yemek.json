@@ -9,7 +9,6 @@
       "scope": "Kahvaltı, öğle ve akşam menüleri SKS sayfasındaki ayrı sekmelerden tarayıcıyla okunur."
     }
   ],
-  "calorieNote": "İstanbul Üniversitesi’nin erişilebilen resmî menülerinde öğün bazında sayısal kcal değeri yayımlanmıyor. Gösterilen aralıklar standart porsiyon varsayımıyla yapılmış yaklaşık tahminlerdir; porsiyon, tarif ve hazırlama biçimine göre değişebilir. Resmî kalori değeri değildir.",
   "dates": [
     {
       "date": "2026-11-30",
@@ -21,9 +20,7 @@
             "Beyaz Peynir",
             "Ispanaklı Tepsi Böreği",
             "Patates Kızartması (Ketçap, Mayonez)"
-          ],
-          "kcal": "600–900",
-          "kcalType": "estimate"
+          ]
         },
         "lunch": {
           "items": [
@@ -31,9 +28,7 @@
             "Kıymalı Kapuska",
             "Peynirli Gül Böreği",
             "Ayran"
-          ],
-          "kcal": "600–850",
-          "kcalType": "estimate"
+          ]
         },
         "dinner": null
       }
