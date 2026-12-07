@@ -3274,6 +3274,8 @@ function roomIn(data,L,date,s,e,context){
     if(a.d!==date || a.g || a.sub) return false;
     if(!a.lg) return period<4;
     const tags=[].concat(a.lg).map(normGroupTag).filter(t=>t&&t!=="-");
+    // Başka dönemin sınavında yalnız ana grup seçilebilir; alt grup salonunu o grubun tamamına gösterme.
+    if(period===4||period===5) return !!L && tags.some(t=>t===L && roomTagFitsEvent(t,contextGroups(context)));
     return !!L && tags.some(t=>groupLetter(t)===L && roomTagFitsEvent(t,contextGroups(context)));
   }).filter(a=>roomOverlap(a,s,e).minutes>0
     && (context.title==null || P.test(a.t)===P.test(context.title)));
