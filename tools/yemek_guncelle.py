@@ -15,7 +15,7 @@ from pathlib import Path
 
 from playwright.async_api import async_playwright
 
-URL = "https://sks.istanbul.edu.tr/tr/yemek-listesi"
+URL = "https://hemsefer.com/api/sks-source"
 OUT = Path("yemek.json")
 MONTHS = {
     "ocak": 1, "şubat": 2, "subat": 2, "mart": 3, "nisan": 4,
