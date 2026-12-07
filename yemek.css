@@ -54,3 +54,29 @@ body[data-route="yemek"] #yemekView{display:flex}
 /* Yemek takvimi haber afişi */
 .haber-yemek .haber-yemek-art{display:block;width:100%;height:auto;max-height:170px;object-fit:cover;border-radius:14px;border:1px solid var(--line)}
 .haber-yemek .haber-g .secondary{width:100%;padding:10px 16px;background:var(--bg);color:var(--muted);border:1px solid var(--line);border-radius:12px;font:600 14px var(--body)}
+
+/* Takvim gün satırlarını kesin ölçüde kompakt tut: mobilde global button
+   stillerinin hücreleri büyütmesini engeller. */
+.ym-calendar .ym-grid{
+  grid-auto-rows:34px !important;
+  grid-auto-flow:row;
+  align-content:start;
+  align-items:stretch;
+  gap:2px !important;
+}
+.ym-calendar .ym-day,
+.ym-calendar .ym-empty{
+  box-sizing:border-box;
+  height:34px !important;
+  min-height:34px !important;
+  max-height:34px !important;
+  padding:0 !important;
+  line-height:1 !important;
+}
+.ym-calendar .ym-day{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:13px;
+}
+.ym-calendar .ym-weekdays span{padding:3px 0 !important;line-height:1.2}
