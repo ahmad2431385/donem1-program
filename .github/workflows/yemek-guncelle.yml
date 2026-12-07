@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   yemek:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v5
@@ -24,10 +24,8 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Tarayıcıyı kur
-        run: |
-          pip install playwright==1.56.0
-          playwright install --with-deps chromium
+      - name: SKS sayfasını indirmek için bağımlılıkları kur
+        run: pip install requests==2.32.5 beautifulsoup4==4.14.2 lxml==6.0.2
       - name: Resmî SKS menüsünü oku
         run: python tools/yemek_guncelle.py
       - name: Değişiklik varsa kaydet
