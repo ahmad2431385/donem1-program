@@ -4,6 +4,7 @@ Tablo düzeni: dilim başlığı · 'N. Hafta' satırı (Pazartesi–Cuma tarihl
 2. sütun hangi alt grubun satırı olduğu: 'B', 'B1', 'B2-1' …; boşsa bütün grup) · hücrelerde ders/uygulama.
 Dönem 5'te 'B1' gibi etiketler o haftada 'B3' de geçiyorsa üçlü, geçmiyorsa ikili grubu gösterir.
 """
+import datetime as dt
 import json
 import re
 from .common import clean, up, parse_date, time_range, norm_no, amfi_rows, tr_title
@@ -183,7 +184,7 @@ def depts(t):
     return out
 
 
-def amfi_tags(a, day_events, letters, donem):
+def amfi_tags(a, day_events, week_events, letters, donem, roster_tags):
     """Haftalık amfi satırının kime ait olduğu (sayfa salonu yalnız onlara gösterir).
     'C GRUBU' -> ['C'] · Dönem 4 'B1 GRUBU' -> ['B1'], 'B1-2 GRUBU' -> ['B1-2'] · Dönem 5 'E 2 GRUBU' -> o hafta üçlüyse ['3:E2'],
     değilse ['2:E2'] ('E-3' her zaman üçlü); alt grup ancak programda o saatte o alt gruba yazılmış ders varsa ·
@@ -199,21 +200,17 @@ def amfi_tags(a, day_events, letters, donem):
         if L not in letters:
             return ["-"]
         if not n1:
-            return [L]
+            return [L] if L in roster_tags else ["-"]
         if donem == 4:
             tag = f"{L}{n1}-{n2}" if n2 else f"{L}{n1}"
-        else:
-            three = n1 == "3" or any(t.startswith("3:" + L) for e in day_events for t in e["g"])
-            tag = ("3:" if three else "2:") + L + n1
-        # numara, listede olmayan bir rotasyon grubunu da gösterebilir (ör. Dönem 4 İç Hastalıkları B-I…B-V):
-        # yalnız programda aynı saatte tam bu alt gruba yazılmış bir ders varsa o alt grubun salonudur
-        hit = any(tag in e["g"] and e["s"] and e["e"] and a["s"] and _M(a["s"]) < _M(e["e"]) and _M(e["s"]) < _M(a["e"] or a["s"]) + 1
-                  for e in day_events)
-        # Dönem 5'te alt grup (ör. F1) o gün programda varsa satır o alt grubundur; haftalık tabloda o saat boş
-        # olsa bile (amfi programı bazen tabloda olmayan ek bir dersi duyurur)
-        if not hit and donem == 5 and any(tag in e["g"] for e in day_events):
-            hit = True
-        return [tag] if hit else ["-"]
+            # Amfi programında alt grup açıkça yazılıysa, aynı gün ders tablosunda o alt gruba ait
+            # ayrı bir satır bulunmasını şart koşma. Öğrenci listesinde bu etiketin bulunması yeterli.
+            return [tag] if tag in roster_tags else ["-"]
+        # Dönem 5'te B1/E2 gibi alt grup etiketinin 2'li mi 3'lü mü olduğu haftalık tablodan anlaşılır.
+        # Aynı gün o alt gruba ders düşmeyebilir; bu yüzden haftanın tamamındaki kayıtları kullan.
+        three = any(f"3:{L}3" in e["g"] for e in week_events)
+        tag = ("3:" if three else "2:") + L + n1
+        return [tag] if tag in roster_tags else ["-"]
     words, tags, ad = _W(a["t"]), set(), depts(a["t"])
     for e in day_events:
         if a["s"] and e["s"] and e["e"] and _M(a["s"]) < _M(e["e"]) and _M(e["s"]) < _M(a["e"] or a["s"]) + 1 and \
@@ -230,13 +227,24 @@ def build_common(donem, src, students):
             continue
         ev += weekly(grid, m.group(1), donem, warn, name)
     week, am = amfi_rows(src["amfi"], donem, warn=warn)
-    letters = {g for e in ev for g in e["g"] if len(g) == 1}
-    by_day = {}
+    # Resmî öğrenci listesi alt grup etiketlerinin doğrulama kaynağıdır.
+    st = students(src["ogrenci"])
+    roster_tags = {tag for tags in st.values() for tag in tags}
+    letters = {tag for tag in roster_tags if len(tag) == 1}
+    by_day, by_week = {}, {}
     for e in ev:
-        if not (e.get("k") == "lunch"):
-            by_day.setdefault(e["d"], []).append(e)
+        if e.get("k") == "lunch":
+            continue
+        by_day.setdefault(e["d"], []).append(e)
+        day = dt.date.fromisoformat(e["d"])
+        monday = (day - dt.timedelta(days=day.weekday())).isoformat()
+        by_week.setdefault(monday, []).append(e)
     for a in am:  # bu dönemlerde amfi satırı bir grubun ya da alt grubun ders salonudur
-        a["lg"], a["g"] = amfi_tags(a, by_day.get(a["d"], []), letters, donem), None
+        day = dt.date.fromisoformat(a["d"])
+        monday = (day - dt.timedelta(days=day.weekday())).isoformat()
+        a["lg"], a["g"] = amfi_tags(
+            a, by_day.get(a["d"], []), by_week.get(monday, []), letters, donem, roster_tags
+        ), None
     for e in ev:  # boş alanlar yayımlanan dosyayı gereksiz büyütüyor
         for k in ("h", "ad", "y", "dl"):
             if not e.get(k):
@@ -249,7 +257,6 @@ def build_common(donem, src, students):
             seen.add(k)
             uniq.append(e)
     ev = uniq
-    st = students(src["ogrenci"])
     data = {"v": 1, "donem": donem, "amfiWeek": week, "events": ev, "uyg": [], "amfi": am}
     groups = sorted({g for e in ev for g in e["g"] if len(g) == 1})
     stats = {"students": len(st), "events": len(ev), "groups": len(groups), "amfi": len(am)}
