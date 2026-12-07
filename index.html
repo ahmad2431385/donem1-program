@@ -2430,13 +2430,30 @@ const contextGroups = context => (context && context.group != null ? [].concat(c
 function roomTagFitsEvent(amfiTag, groups){
   if(!groups.length) return true;
   const a=normGroupTag(amfiTag);
-  return groups.some(g => a===g || (/^[A-H]$/.test(a) && groupLetter(g)===a));
+  // Eşleşme her iki yönde yapılır; alt grup için kesin öğrenci etiketi aşağıda ayrıca aranır.
+  return groups.some(g => a===g || groupLetter(g)===groupLetter(a));
+}
+function amfiGroupTags(a,period){
+  const tags=[].concat(a.lg||[]).map(normGroupTag).filter(Boolean);
+  if(period!==4 || !tags.includes("-")) return tags.filter(t=>t!=="-");
+  // D4 kaynak satırında alt grup açıkça yazıyorsa (B1/B2/B3), yalnız o alt grubu türet.
+  const T=roomFold(a.t);
+  const m=T.match(/(?:^|[^A-Z])([A-H])\s*-?\s*([1-9])(?:\s*-\s*([1-9]))?\s+GRUBU\b/);
+  if(m) tags.push(m[1]+m[2]+(m[3]?"-"+m[3]:""));
+  return tags.filter(t=>t!=="-");
+}
+function studentHasRoomTag(tag){
+  const t=normGroupTag(tag);
+  return !!(me&&me.tags&&me.tags.some(x=>{
+    const v=normGroupTag(x);
+    return v===t || v.startsWith(t+"-");
+  }));
 }
 function ownAmfiAllowed(a, strict, context, period){
   if(period===4 || period===5){
-    const tags=[].concat(a.lg||[]).map(normGroupTag).filter(t=>t && t!=="-");
-    // Dönem 4–5'te '-' etiketi kaynak eşleştiricisinin bu salonu hiçbir öğrenci grubuna bağlayamadığı anlamına gelir.
-    return tags.some(t => hit([t]) && roomTagFitsEvent(t,contextGroups(context)));
+    const tags=amfiGroupTags(a,period);
+    // Açık alt grup etiketi türetilmişse, öğrenci profiliyle birebir/hiyerarşik eşleşmesi zorunlu.
+    return tags.some(t => studentHasRoomTag(t) && roomTagFitsEvent(t,contextGroups(context)));
   }
   return a.lg ? hit(a.lg) : !strict;
 }
