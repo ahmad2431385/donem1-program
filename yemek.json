@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-08",
   "campus": "Çapa Kampüsü",
   "source": [
     {
-      "name": "İstanbul Üniversitesi SKS · Aylık yemek takvimi",
-      "url": "https://sks.istanbul.edu.tr/tr/yemek-listesi",
+      "name": "İstanbul Üniversitesi SKS · Otomatik aylık yemek menüsü",
+      "url": "https://hemsefer.com/api/sks-source?path=%2Ftr%2Fyemek-listesi",
       "scope": "Kahvaltı, öğle ve akşam menüleri SKS sayfasındaki ayrı sekmelerden tarayıcıyla okunur."
     }
   ],
