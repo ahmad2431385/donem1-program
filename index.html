@@ -1878,7 +1878,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
           <li><b>Sınavlar ve notlar:</b> Her dersin vize, final, uygulama, sözlü ve bütünleme tarihleri; notlarınızı girerek başarı notunuzu, harf notunuzu ve AGNO'nuzu hesaplama.</li>
           <li><b>Yerleşke haritası:</b> Çapa yerleşkesindeki bina ve salonları arayıp bulma.</li>
           <li><b>Hava durumu:</b> Türkiye'nin il ve ilçeleri için saatlik ve haftalık tahmin.</li>
-          <li><b>Sayaç:</b> Ders çalışırken kullanabileceğiniz odak sayacı (StudyHemsefer). Şu an geliştirme aşamasındadır.</li>
+          <li><b>StudyHemsefer:</b> Pomodoro, geri sayım, çalışma grafiği, görünüm ve ortam sesleriyle odaklanma araçları.</li>
         </ul>
       </div>
       <div class="card">
@@ -1957,7 +1957,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
         </ul>
       </div></details>
       <details class="card ig-acc"><summary>Sayaç (Daha fazla menüsünde)</summary><div>
-        <p>StudyHemsefer, ders çalışırken kullanabileceğiniz bir odak sayacıdır. Şu an geliştirme aşamasındadır; hazır olduğunda Daha fazla menüsünden kullanılabilecektir.</p>
+        <p>StudyHemsefer; Pomodoro ve geri sayım sayacı, çalışma grafiği, kişiselleştirilebilir görünüm, alarm ve ortam sesleri sunan odaklanma aracıdır. Daha fazla menüsünden StudyHemsefer bölümünü açarak kullanabilirsiniz.</p>
       </div></details>
     </section>
 
@@ -4985,9 +4985,8 @@ ensure();
 (() => {
 const $ = id => document.getElementById(id);
 const host = $("tmHost"), pill = $("tmhPill"), body = document.body;
-// Sayaç bölümü geliştirme aşamasında: yalnız bir duyuru gösterilir, sayaç (iframe) yüklenmez.
-// Geliştirme bitince yalnız bu satırı false yap; sayaç kodu olduğu gibi duruyor.
-const BAKIM = true;
+// StudyHemsefer etkin: gömülü sayaç ve araçları yüklenir.
+const BAKIM = false;
 if (BAKIM) body.classList.add("tmh-bakim");
 let fr = null, iw = null;
 const active = () => body.dataset.route === "sayac";
