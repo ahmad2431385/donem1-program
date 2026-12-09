@@ -300,7 +300,7 @@ async def main_async() -> None:
         await page.wait_for_selector("article.mp-day", timeout=30000)
         await page.wait_for_timeout(400)
         body_text = await visible_menu_text(page)
-        year, month = month_from_controls(page, body_text)
+        year, month = await month_from_controls(page, body_text)
         print(f"SKS aylık sayfası: {page.url}")
         print(f"SKS takvim ayı: {year:04d}-{month:02d}")
         extracted = await extract_monthly_page(page)
