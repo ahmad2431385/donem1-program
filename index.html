@@ -4846,7 +4846,10 @@ function build(){
         ["match", ["get", "tur"], ...Object.entries(TUR).flatMap(([k, v]) => [k, v.renk]), TUR.dis.renk]],
       "fill-extrusion-height":["get", "h"], "fill-extrusion-base":0, "fill-extrusion-opacity":.92}});
     // etiketler: salonu olan binalar önce, çakışan etiketler gizlenir
-    const order = NAMES.slice().sort((a, b) => (B[b].salon.length > 0) - (B[a].salon.length > 0));
+    // önemli yerler her yakınlaştırmada önce yerleşir (çakışınca diğerleri gizlenir); sonra salonu olan binalar
+    const ONCE = ["Hulusi Behçet Kütüphanesi", "Aziz Sancar Amfisi", "Dekanlık", "Temel Tıp Bilimleri"];
+    const sira = n => { const i = ONCE.indexOf(n); return i < 0 ? 99 : i; };
+    const order = NAMES.slice().sort((a, b) => sira(a) - sira(b) || (B[b].salon.length > 0) - (B[a].salon.length > 0));
     for (const n of order){
       const el = document.createElement("button"); el.type = "button"; el.className = "km-lbl";
       el.textContent = n.replace(/ \((yapım aşamasında|bitmek üzere|yıkılacak|yıkılıyor|tadilatta)\)/, "");
