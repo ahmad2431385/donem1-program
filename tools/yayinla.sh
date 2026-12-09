@@ -7,6 +7,8 @@ rm -rf _site && mkdir _site
 cp index.html yemek.json yemek.css yemek.js data.json desc.json manifest.json icon-180.png icon-512.png icon-maskable-512.png icon.svg .nojekyll _site/
 for f in ogr.json d2.json d3.json d4.json d5.json d6.json kampus.json; do [ -f "$f" ] && cp "$f" _site/; done
 [ -d img ] && cp -r img _site/
+# Pages yönlendirme/başlık kuralları (yoksa atlanır)
+for f in _redirects _headers; do [ -f "$f" ] && cp "$f" _site/; done
 [ -d sayac ] && cp -r sayac _site/
 
 # erişim ayarları (erisim.json): site kapalıysa yalnız kapalı sayfası, kapalı dönemlerin verisi yüklenmez,
