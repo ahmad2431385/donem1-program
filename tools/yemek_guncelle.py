@@ -25,7 +25,7 @@ MONTHS = {
     "ekim": 10, "kasım": 11, "kasim": 11, "aralık": 12, "aralik": 12,
 }
 MEALS = {
-    "breakfast": ("Kahvaltı",),
+    "breakfast": ("Kahvaltı", "Sabah", "Sabah Yemeği"),
     "lunch": ("Öğle Yemeği", "Öğle"),
     "dinner": ("Akşam Yemeği", "Akşam"),
 }
@@ -113,6 +113,52 @@ def parse_cell(text: str, year: int, month: int) -> tuple[str, list[str]] | None
     return iso, items
 
 
+async def select_current_month(page) -> None:
+    """Takvim önceki ayda açılırsa mevcut ayı seç; seçenek yoksa dokunma."""
+    today = date.today()
+    month_names = {
+        "ocak": 1, "şubat": 2, "subat": 2, "mart": 3, "nisan": 4,
+        "mayıs": 5, "mayis": 5, "haziran": 6, "temmuz": 7,
+        "ağustos": 8, "agustos": 8, "eylül": 9, "eylul": 9,
+        "ekim": 10, "kasım": 11, "kasim": 11, "aralık": 12, "aralik": 12,
+        "jan": 1, "feb": 2, "mar": 3, "apr": 4, "jun": 6, "jul": 7,
+        "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+    }
+    selects = page.locator("select")
+    for i in range(await selects.count()):
+        node = selects.nth(i)
+        try:
+            options = await node.locator("option").evaluate_all(
+                "els => els.map(o => ({value:o.value, text:o.textContent.trim()}))"
+            )
+            current_month_value = None
+            current_year_value = None
+            month_option_count = 0
+            for option in options:
+                value = normal(str(option.get("value", "")))
+                label = normal(str(option.get("text", ""))).casefold()
+                month_number = None
+                if re.fullmatch(r"(?:0?[1-9]|1[0-2])", value):
+                    month_number = int(value)
+                else:
+                    for name, number in month_names.items():
+                        if label == name or label.startswith(name):
+                            month_number = number
+                            break
+                if month_number:
+                    month_option_count += 1
+                    if month_number == today.month:
+                        current_month_value = value
+                if value == str(today.year) or label == str(today.year):
+                    current_year_value = value or label
+            if current_month_value is not None and month_option_count >= 6:
+                await node.select_option(value=current_month_value)
+            elif current_year_value is not None:
+                await node.select_option(value=current_year_value)
+        except Exception:
+            continue
+    await page.wait_for_timeout(500)
+
 async def visible_menu_text(page) -> str:
     # Takvim tablosu dışında aynı menü metnini içeren genel sayfa metnini de
     # kullanarak sekme değişiminin gerçekten gerçekleştiğini kontrol ederiz.
@@ -196,6 +242,7 @@ async def main_async() -> None:
         await page.wait_for_load_state("networkidle", timeout=30000)
         await page.wait_for_timeout(1200)
 
+        await select_current_month(page)
         body_text = await visible_menu_text(page)
         year, month = await month_from_controls(page, body_text)
         print(f"SKS takvim ayı: {year:04d}-{month:02d}")
@@ -203,7 +250,13 @@ async def main_async() -> None:
         signatures = {}
 
         for key, labels in MEALS.items():
-            tab = await find_tab(page, labels)
+            try:
+                tab = await find_tab(page, labels)
+            except Exception:
+                print("SKS sayfa başlığı:", await page.title())
+                print("SKS güncel URL:", page.url)
+                print("SKS görünen metin:", (await visible_menu_text(page))[:2500])
+                raise
             before = await visible_menu_text(page)
             await tab.click(timeout=10000)
             await page.wait_for_timeout(900)
