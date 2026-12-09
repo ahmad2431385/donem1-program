@@ -3022,6 +3022,7 @@ $("hmBody").addEventListener("click", e => {
   if (b.id === "hmChg"){ hmGit("#program"); setTimeout(() => { const c = $("chgBox"); if (c && !c.hidden){ c.open = true; c.scrollIntoView({block:"start", behavior:"smooth"}); } }, 60); }
 });
 window.addEventListener("hm-route", () => { if (document.body.dataset.route === "ana") try { renderHome(); } catch(e){} });
+window.addEventListener("hm-yemek-data", () => { if (document.body.dataset.route === "ana") try { renderHome(); } catch(e){} });
 
 /* ---------- render: day & week ---------- */
 const TAG = x => ({amfi:"Amfi", uyg:"Uygulama", pdo:"PDÖ", sec: x.online? "Online":"Seçmeli", exam:"Sınav", hol:"Tatil", free:"", lunch:""}[x.kind]);
@@ -5355,6 +5356,6 @@ window.KAYIT_Q = {push:handle};
 gonder();
 })();
 </script>
-<script src="yemek.js?v=20261207-no-calories-3" defer></script>
+<script src="yemek.js?v=20261209-live-refresh-1" defer></script>
 </body>
 </html>
