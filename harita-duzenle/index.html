@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Hemsefer · Harita düzenleyici</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.18.3/dist/leaflet-geoman.css">
+<style>
+  :root { --ana:#0f6b55; --yazi:#16201c; --soluk:#5d6b65; --kenar:#d6dfdb; --zemin:#ffffff; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--yazi); background:#eef2f0; }
+  #bar { position:fixed; top:0; left:0; right:0; z-index:1000; display:flex; align-items:center; gap:8px; padding:8px 10px;
+         padding-top:max(8px, env(safe-area-inset-top)); background:var(--zemin); border-bottom:1px solid var(--kenar); }
+  #bar h1 { font-size:16px; margin:0; white-space:nowrap; }
+  #bar h1 small { display:block; font-weight:500; font-size:11px; color:var(--soluk); }
+  #bar .bos { flex:1; }
+  #ara { min-width:0; width:190px; padding:7px 9px; border:1px solid var(--kenar); border-radius:9px; font-size:14px; }
+  button { font:inherit; cursor:pointer; border:1px solid var(--kenar); background:#fff; color:var(--yazi); border-radius:9px; padding:7px 11px; font-size:14px; white-space:nowrap; }
+  button.ana { background:var(--ana); color:#fff; border-color:var(--ana); font-weight:600; }
+  button.tehlike { color:#b42318; border-color:#f1c0ba; }
+  button:disabled { opacity:.45; cursor:default; }
+  #sayac { font-size:12px; color:var(--soluk); white-space:nowrap; }
+  #map { position:fixed; left:0; right:0; bottom:0; top:var(--ust, 56px); }
+  #katmanlar { position:fixed; left:10px; bottom:28px; z-index:1000; background:#fff; border:1px solid var(--kenar); border-radius:12px; padding:8px 10px; font-size:13px; box-shadow:0 4px 16px rgba(0,0,0,.12); }
+  #katmanlar .seg { display:flex; gap:4px; margin-bottom:6px; }
+  #katmanlar .seg button { padding:5px 9px; font-size:13px; }
+  #katmanlar .seg button.on { background:var(--ana); color:#fff; border-color:var(--ana); }
+  #katmanlar label { display:flex; align-items:center; gap:6px; margin:3px 0; }
+  #panel { position:fixed; right:10px; top:calc(var(--ust, 56px) + 10px); width:300px; z-index:1001; background:#fff; border:1px solid var(--kenar);
+           border-radius:14px; padding:12px; box-shadow:0 8px 28px rgba(0,0,0,.18); max-height:calc(100% - var(--ust, 56px) - 30px); overflow:auto; }
+  #panel h2 { font-size:15px; margin:0 0 8px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  #panel label { display:block; font-size:12px; color:var(--soluk); margin:8px 0 3px; }
+  #panel input, #panel select, #panel textarea { width:100%; padding:7px 8px; border:1px solid var(--kenar); border-radius:8px; font:inherit; font-size:14px; background:#fff; }
+  #panel textarea { min-height:54px; resize:vertical; }
+  #panel .satir { display:flex; gap:8px; align-items:center; }
+  #panel .bilgi { font-size:12px; color:var(--soluk); margin-top:8px; }
+  #panel .dugmeler { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+  .rozet { font-size:11px; font-weight:600; padding:2px 7px; border-radius:99px; background:#eef2f0; color:var(--soluk); }
+  .rozet.yeni { background:#e3f4ea; color:#137a3d; } .rozet.degisti { background:#fff3d6; color:#8a5a00; }
+  .et { background:rgba(255,255,255,.9); border:1px solid rgba(0,0,0,.15); border-radius:6px; padding:1px 5px; font-size:11px; font-weight:600; color:#16201c; box-shadow:none; }
+  .et::before { display:none; }
+  .uzak .et { display:none; }
+  dialog { border:none; border-radius:16px; padding:18px 18px 14px; max-width:min(520px, 92vw); box-shadow:0 18px 50px rgba(0,0,0,.3); }
+  dialog::backdrop { background:rgba(10,20,16,.45); }
+  dialog h3 { margin:0 0 10px; font-size:17px; }
+  dialog ol { padding-left:20px; margin:0; } dialog li { margin:6px 0; font-size:14px; line-height:1.4; }
+  dialog p { font-size:14px; line-height:1.45; }
+  dialog .dugmeler { display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:14px; }
+  #hata { position:fixed; inset:auto 10px 10px 10px; z-index:2000; background:#b42318; color:#fff; padding:10px 12px; border-radius:10px; font-size:14px; }
+  @media (max-width: 700px) {
+    #bar { flex-wrap:wrap; gap:6px; }
+    #bar h1 small { display:none; }
+    #ara { width:100%; order:9; }
+    #bar .bos { display:none; }
+    #panel { left:8px; right:8px; width:auto; top:auto; bottom:8px; max-height:58%; }
+    #katmanlar { bottom:24px; left:8px; }
+  }
+</style>
+</head>
+<body>
+<header id="bar">
+  <h1>Harita düzenleyici<small>Hemsefer yerleşke haritası</small></h1>
+  <span class="bos"></span>
+  <input id="ara" list="adlar" placeholder="Bina bul…" aria-label="Bina bul">
+  <span id="sayac">Değişiklik yok</span>
+  <button id="geri" disabled title="Son değişikliği geri al">↶ Geri al</button>
+  <button id="yardimBtn" title="Nasıl kullanılır?">?</button>
+  <button id="bitti" class="ana">Bitti, gönder</button>
+</header>
+<div id="map"></div>
+
+<div id="katmanlar">
+  <div class="seg"><button id="kUydu" class="on">Uydu</button><button id="kSite">Sitedeki altlık</button></div>
+  <label><input type="checkbox" id="kYol" checked> Yollar (sitedeki)</label>
+  <label><input type="checkbox" id="kCevre"> Yerleşke dışı binalar</label>
+  <label><input type="checkbox" id="kSinir"> Yerleşke sınırını düzenle</label>
+</div>
+
+<aside id="panel" hidden>
+  <h2><span id="pBaslik">Bina</span><span id="pDurum" class="rozet">aynı</span></h2>
+  <label for="pAd">Adı (boş bırakılabilir)</label>
+  <input id="pAd" list="adlar" autocomplete="off">
+  <label for="pTur">Türü</label>
+  <select id="pTur"></select>
+  <label for="pKat">Kat sayısı (zemin üstü)</label>
+  <div class="satir"><input id="pKat" type="number" min="1" max="40" step="1" style="width:90px"><span id="pYuk" class="bilgi" style="margin:0"></span></div>
+  <label for="pNot">Not (değiştirdiğin şey hakkında, isteğe bağlı)</label>
+  <textarea id="pNot" placeholder="Örn. burası aslında iki ayrı bina"></textarea>
+  <div class="bilgi" id="pAlan"></div>
+  <div class="dugmeler">
+    <button id="pYakin">Yakınlaş</button>
+    <button id="pSil" class="tehlike">Binayı sil</button>
+    <button id="pKapat">Kapat</button>
+  </div>
+</aside>
+<datalist id="adlar"></datalist>
+
+<dialog id="yardim">
+  <h3>Nasıl kullanılır?</h3>
+  <ol>
+    <li>Altta gerçek uydu fotoğrafı, üstünde sitedeki binalar var. <b>Bir binaya dokun</b>: adını, türünü ve kat sayısını değiştirebilirsin.</li>
+    <li>Soldaki araç çubuğu yukarıdan aşağıya: <b>dikdörtgen çiz</b>, <b>çokgen çiz</b>, <b>köşeleri düzenle</b>, <b>taşı</b> (✥), <b>sil</b> (silgi), <b>döndür</b> (↻). Bir aracı kapatmak için aynı düğmeye yeniden dokun.</li>
+    <li><b>Köşeleri düzeltmek</b> için “köşeleri düzenle”yi aç, köşe noktalarını sürükle. Kenar ortasındaki soluk noktayı sürüklersen yeni köşe eklenir; bir köşeyi silmek için köşeye sağ tıkla (telefonda köşeye basılı tut).</li>
+    <li><b>Eksik bina</b> için dikdörtgen ya da çokgen çiz: köşelere sırayla dokun, çokgende ilk köşeye dokunarak bitir. Sonra binaya dokunup adını yaz.</li>
+    <li>Fazla binayı silgi aracıyla ya da bina kartındaki “Binayı sil” ile kaldır.</li>
+    <li>Yanlış bir şey yaparsan üstteki <b>Geri al</b>. Yaptıkların bu cihazda kendiliğinden saklanır; sayfayı kapatsan da kaybolmaz.</li>
+    <li>Bitince <b>Bitti, gönder</b>: oluşan dosyayı sohbette Claude'a gönder ya da Drive'daki “çapa haritası” klasörüne yükle. Siteye ancak kontrol edildikten sonra yansır; buradaki değişiklikler siteyi doğrudan değiştirmez.</li>
+  </ol>
+  <p style="color:var(--soluk);font-size:12.5px">İpucu: “Sitedeki altlık” düğmesiyle sitede görünen haritaya geçip yollarla çakışma var mı bakabilirsin. Uydu fotoğrafında yüksek binalar hafif yana yatık görünebilir; binanın <b>tabanını</b> (zemine değdiği yeri) çizmek en doğrusu.</p>
+  <div class="dugmeler"><button class="ana" id="yardimKapat">Anladım</button></div>
+</dialog>
+
+<dialog id="gonder">
+  <h3>Düzenlemeyi gönder</h3>
+  <p id="gOzet"></p>
+  <p>Dosyayı sohbette Claude'a gönder ya da Drive'daki “çapa haritası” klasörüne yükle. Kontrol edilip siteye öyle yansıtılacak.</p>
+  <div class="dugmeler">
+    <button id="gKapat">Vazgeç</button>
+    <button id="gIndir">Dosyayı indir</button>
+    <button id="gPaylas" class="ana" hidden>Paylaş…</button>
+  </div>
+  <p style="margin:12px 0 0;text-align:right"><button id="gSifirla" class="tehlike" style="font-size:12.5px">Her şeyi silip baştan başla</button></p>
+</dialog>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/@geoman-io/leaflet-geoman-free@2.18.3/dist/leaflet-geoman.js"></script>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const TASLAK = "hemsefer_harita_taslak_v1", YARDIM = "hemsefer_harita_yardim_v1";
+const TUR = {
+  egitim:{ad:"Eğitim (amfi, derslik, laboratuvar)", renk:"#12936f"},
+  hastane:{ad:"Hastane ve sağlık hizmetleri", renk:"#2f6fd0"},
+  arastirma:{ad:"Araştırma merkezi", renk:"#8b5cc8"},
+  idari:{ad:"İdari bina", renk:"#d49a1f"},
+  sosyal:{ad:"Öğrenci ve sosyal alan", renk:"#e2734a"},
+  yapim:{ad:"Yapımda ya da kullanılmıyor", renk:"#9aa2a7"},
+  kampus:{ad:"Diğer yerleşke binası", renk:"#b7c4be"}
+};
+const EK_ADLAR = ["Öğrenci Sosyal Alan", "Adli Tıp", "Otopark"];
+const sakla = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const oku = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const sil = k => { try { localStorage.removeItem(k); } catch (e) {} };
+const hata = m => { const d = document.createElement("div"); d.id = "hata"; d.textContent = m; document.body.appendChild(d); };
+const ustAyarla = () => document.documentElement.style.setProperty("--ust", $("bar").offsetHeight + "px");
+ustAyarla(); addEventListener("resize", ustAyarla);
+
+if (!window.L || !L.PM) { hata("Harita araçları yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile."); return; }
+
+const map = L.map("map", {maxZoom:21, zoomSnap:0.5}).setView([41.0168, 28.9338], 18);
+const uydu = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  {maxNativeZoom:19, maxZoom:21, attribution:"Uydu: Esri, Maxar, Earthstar Geographics"}).addTo(map);
+const site = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  {maxNativeZoom:19, maxZoom:21, attribution:"© <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap katkıcıları</a>"});
+L.control.scale({imperial:false, position:"bottomright"}).addTo(map);
+const yolKat = L.layerGroup().addTo(map), cevreKat = L.layerGroup(), grup = L.featureGroup().addTo(map);
+let K = null, sinir = null, secili = null, yeniNo = 0, sonSecim = 0;
+const ORIJ = {};   // açılıştaki hâl: anahtar -> {c, p, b}
+
+map.pm.setLang("tr", {
+  tooltips:{placeMarker:"Yerleştirmek için dokun", firstVertex:"İlk köşe için dokun", continueLine:"Sonraki köşe için dokun",
+    finishLine:"Bitirmek için son köşeye dokun", finishPoly:"Bitirmek için ilk köşeye dokun", finishRect:"Bitirmek için dokun",
+    startCircle:"Merkez için dokun", finishCircle:"Bitirmek için dokun", placeCircleMarker:"Yerleştirmek için dokun", placeText:"Yazı yerleştir"},
+  actions:{finish:"Bitir", cancel:"Vazgeç", removeLastVertex:"Son köşeyi sil"},
+  buttonTitles:{drawMarkerButton:"İşaret", drawPolyButton:"Yeni bina çiz (çokgen)", drawLineButton:"Çizgi", drawCircleButton:"Daire",
+    drawRectButton:"Yeni bina çiz (dikdörtgen)", editButton:"Köşeleri düzenle", dragButton:"Binayı taşı", cutButton:"Kes",
+    deleteButton:"Bina sil", drawCircleMarkerButton:"Daire işareti", snappingButton:"Yapıştırma", pinningButton:"Sabitle",
+    rotateButton:"Binayı döndür", drawTextButton:"Yazı", scaleButton:"Ölçekle", autoTracingButton:"Otomatik izleme"}
+}, "en");
+map.pm.addControls({position:"topleft", drawMarker:false, drawCircleMarker:false, drawPolyline:false, drawCircle:false, drawText:false,
+  cutPolygon:false, drawPolygon:true, drawRectangle:true, editMode:true, dragMode:true, rotateMode:true, removalMode:true});
+map.pm.setGlobalOptions({snappable:true, snapDistance:10, allowSelfIntersection:false,
+  pathOptions:{color:"#e2734a", fillColor:"#e2734a", fillOpacity:.3, weight:2}});
+
+// --- yardımcılar
+const katla = h => Math.max(1, Math.round(((+h || 4.6) - 1) / 3.6));
+const yukseklik = kat => Math.round((kat * 3.6 + 1) * 10) / 10;
+const stil = (p, sec) => { const c = (TUR[p.tur] || TUR.kampus).renk;
+  return {color:sec ? "#ffd400" : c, weight:sec ? 4 : 2, fillColor:c, fillOpacity:sec ? .42 : .28, dashArray:p.tur === "yapim" ? "6 4" : null}; };
+const ozP = p => JSON.stringify({b:p.b || "", tur:p.tur || "kampus", h:+p.h || 0, not:p.not || ""});
+function koord(l) {
+  let R = l.getLatLngs(); while (Array.isArray(R[0])) R = R[0];
+  const r = R.map(p => [+p.lng.toFixed(7), +p.lat.toFixed(7)]); r.push(r[0].slice()); return r;
+}
+function alan(l) {
+  let R = l.getLatLngs(); while (Array.isArray(R[0])) R = R[0];
+  const kx = 111320 * Math.cos(41.017 * Math.PI / 180), ky = 110540, o = R[0]; let s = 0;
+  for (let i = 0; i < R.length; i++) { const a = R[i], b = R[(i + 1) % R.length];
+    s += ((a.lng - o.lng) * kx) * ((b.lat - o.lat) * ky) - ((b.lng - o.lng) * kx) * ((a.lat - o.lat) * ky); }
+  return Math.abs(s / 2);
+}
+function etiket(l) {
+  l.unbindTooltip();
+  if (l._p.b) l.bindTooltip(l._p.b, {permanent:true, direction:"center", className:"et", interactive:false});
+}
+function durumu(l) {
+  const o = ORIJ[l._k]; if (!o) return "yeni";
+  return (o.c !== JSON.stringify(koord(l)) || o.p !== ozP(l._p)) ? "degisti" : "ayni";
+}
+function katman(k, p, ring) {
+  const l = L.polygon(ring.slice(0, -1).map(([x, y]) => [y, x]), stil(p));
+  l._k = k; l._p = Object.assign({b:"", tur:"kampus", h:8.2, not:""}, p);
+  etiket(l);
+  l.on("click", () => {
+    if (map.pm.globalRemovalModeEnabled() || map.pm.Draw.getActiveShape()) return;
+    sec(l); sonSecim = Date.now();
+  });
+  l.on("pm:edit pm:dragend pm:rotateend pm:vertexremoved", () => { if (secili === l) panelDoldur(); anlik(); });
+  grup.addLayer(l); return l;
+}
+
+// --- seçim ve bina kartı
+function sec(l) {
+  if (secili && grup.hasLayer(secili)) secili.setStyle(stil(secili._p));
+  secili = l;
+  if (!l) { $("panel").hidden = true; return; }
+  l.setStyle(stil(l._p, true)); l.bringToFront(); panelDoldur(); $("panel").hidden = false;
+}
+function panelDoldur() {
+  const l = secili; if (!l) return; const p = l._p, d = durumu(l);
+  $("pBaslik").textContent = p.b || "Adsız bina";
+  $("pDurum").textContent = {yeni:"yeni", degisti:"değişti", ayni:"aynı"}[d]; $("pDurum").className = "rozet " + d;
+  if (document.activeElement !== $("pAd")) $("pAd").value = p.b || "";
+  $("pTur").value = TUR[p.tur] ? p.tur : "kampus";
+  if (document.activeElement !== $("pKat")) $("pKat").value = katla(p.h);
+  $("pYuk").textContent = "≈ " + String(p.h).replace(".", ",") + " m";
+  if (document.activeElement !== $("pNot")) $("pNot").value = p.not || "";
+  $("pAlan").textContent = "Taban alanı ≈ " + Math.round(alan(l)) + " m²";
+}
+$("pTur").innerHTML = Object.entries(TUR).map(([k, v]) => `<option value="${k}">${v.ad}</option>`).join("");
+$("pAd").addEventListener("input", () => {
+  const l = secili; if (!l) return; const ad = $("pAd").value.trim(); l._p.b = ad;
+  if (K && K.binalar[ad] && K.binalar[ad].tur && TUR[K.binalar[ad].tur]) { l._p.tur = K.binalar[ad].tur; }
+  l.setStyle(stil(l._p, true)); etiket(l); panelDoldur(); anlik();
+});
+$("pTur").addEventListener("change", () => { const l = secili; if (!l) return; l._p.tur = $("pTur").value; l.setStyle(stil(l._p, true)); panelDoldur(); anlik(); });
+$("pKat").addEventListener("input", () => { const l = secili; if (!l) return; const k = Math.min(40, Math.max(1, Math.round(+$("pKat").value || 1)));
+  l._p.h = yukseklik(k); panelDoldur(); anlik(); });
+$("pNot").addEventListener("input", () => { const l = secili; if (!l) return; l._p.not = $("pNot").value; panelDoldur(); anlik(); });
+$("pKapat").onclick = () => sec(null);
+$("pYakin").onclick = () => { if (secili) map.fitBounds(secili.getBounds(), {maxZoom:20, padding:[40, 40]}); };
+$("pSil").onclick = () => {
+  const l = secili; if (!l) return;
+  if (!confirm((l._p.b || "Bu bina") + " silinsin mi? (Geri al ile geri getirebilirsin.)")) return;
+  sec(null); grup.removeLayer(l); anlik();
+};
+map.on("click", () => { if (Date.now() - sonSecim > 80 && !map.pm.Draw.getActiveShape()) sec(null); });
+map.on("zoomend", () => map.getContainer().classList.toggle("uzak", map.getZoom() < 17.5));
+
+// --- çizim, silme
+map.on("pm:create", e => {
+  const ring = koord(e.layer); map.removeLayer(e.layer);
+  const l = katman("y" + (++yeniNo), {b:"", tur:"kampus", h:8.2, not:""}, ring);
+  sec(l); sonSecim = Date.now(); anlik();
+  setTimeout(() => $("pAd").focus(), 50);
+});
+map.on("pm:remove", e => {
+  if (e.layer === sinir) { sinir.addTo(map); alert("Yerleşke sınırı silinemez; köşelerini düzenleyebilirsin."); return; }
+  if (grup.hasLayer(e.layer)) grup.removeLayer(e.layer);
+  if (secili === e.layer) sec(null);
+  anlik();
+});
+
+// --- geçmiş (geri al) ve taslak
+const GEC = []; let gecT = 0;
+function durum() {
+  return JSON.stringify({b:grup.getLayers().map(l => ({k:l._k, p:l._p, c:koord(l)})), s:sinir ? koord(sinir) : null, n:yeniNo});
+}
+function anlik(hemen) {
+  clearTimeout(gecT);
+  const f = () => { const s = durum(); if (GEC[GEC.length - 1] !== s) { GEC.push(s); if (GEC.length > 100) GEC.splice(1, 1); sakla(TASLAK, s); } sayacYaz(); };
+  hemen ? f() : (gecT = setTimeout(f, 250));
+}
+function modlariKapat() {
+  map.pm.disableDraw(); map.pm.disableGlobalEditMode(); map.pm.disableGlobalDragMode();
+  map.pm.disableGlobalRemovalMode(); map.pm.disableGlobalRotateMode();
+}
+function yukle(st) {
+  modlariKapat(); sec(null); grup.clearLayers();
+  st.b.forEach(x => katman(x.k, x.p, x.c));
+  yeniNo = Math.max(yeniNo, st.n || 0);
+  if (st.s && sinir) sinir.setLatLngs(st.s.slice(0, -1).map(([x, y]) => [y, x]));
+  sayacYaz();
+}
+$("geri").onclick = () => {
+  clearTimeout(gecT); if (GEC.length < 2) return;
+  GEC.pop(); const s = GEC[GEC.length - 1]; yukle(JSON.parse(s)); sakla(TASLAK, s); sayacYaz();
+};
+function ozet() {
+  const L1 = grup.getLayers(); let yeni = 0, deg = 0;
+  L1.forEach(l => { const d = durumu(l); if (d === "yeni") yeni++; else if (d === "degisti") deg++; });
+  const silinen = Object.keys(ORIJ).filter(k => !L1.some(l => l._k === k));
+  const sinirDeg = !!(sinir && ORIJ.__sinir !== JSON.stringify(koord(sinir)));
+  return {yeni, deg, silinen, sinirDeg, toplam:yeni + deg + silinen.length + (sinirDeg ? 1 : 0)};
+}
+function sayacYaz() {
+  const o = ozet();
+  $("sayac").textContent = o.toplam ? `${o.deg} değişti · ${o.yeni} yeni · ${o.silinen.length} silindi${o.sinirDeg ? " · sınır" : ""}` : "Değişiklik yok";
+  $("geri").disabled = GEC.length < 2;
+}
+
+// --- gönderme
+function cikti() {
+  const o = ozet();
+  const binalar = grup.getLayers().map(l => {
+    const p = l._p, d = durumu(l);
+    return {type:"Feature", id:/^y/.test(l._k) ? null : +l._k,
+      properties:{b:p.b || "", tur:p.tur, h:+p.h, kat:katla(p.h), not:p.not || "", durum:d},
+      geometry:{type:"Polygon", coordinates:[koord(l)]}};
+  });
+  return {tur:"hemsefer-harita-duzenleme", surum:1, tarih:new Date().toISOString(),
+    ozet:{degisti:o.deg, yeni:o.yeni, silindi:o.silinen.length, sinirDegisti:o.sinirDeg},
+    sinir:koord(sinir), silinen:o.silinen.map(k => ({id:+k, b:ORIJ[k].b})),
+    binalar:{type:"FeatureCollection", features:binalar}};
+}
+function dosya() {
+  const d = new Date(), z = n => String(n).padStart(2, "0");
+  const ad = `hemsefer-harita-${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}-${z(d.getHours())}${z(d.getMinutes())}.json`;
+  return new File([JSON.stringify(cikti(), null, 1)], ad, {type:"application/json"});
+}
+$("bitti").onclick = () => {
+  const o = ozet();
+  $("gOzet").textContent = o.toplam
+    ? `${o.deg} bina değişti, ${o.yeni} yeni bina, ${o.silinen.length} bina silindi${o.sinirDeg ? ", yerleşke sınırı değişti" : ""}.`
+    : "Henüz bir değişiklik yapmadın. Yine de dosyayı gönderebilirsin.";
+  try { $("gPaylas").hidden = !(navigator.canShare && navigator.canShare({files:[dosya()]})); } catch (e) { $("gPaylas").hidden = true; }
+  $("gonder").showModal();
+};
+$("gKapat").onclick = () => $("gonder").close();
+$("gIndir").onclick = () => {
+  const f = dosya(), u = URL.createObjectURL(f), a = document.createElement("a");
+  a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+};
+$("gPaylas").onclick = async () => { try { await navigator.share({files:[dosya()], title:"Hemsefer harita düzenlemesi"}); } catch (e) {} };
+$("gSifirla").onclick = () => {
+  if (!confirm("Bu cihazda kaydedilen bütün düzenlemeler silinip harita sitedeki hâline dönsün mü?")) return;
+  sil(TASLAK); location.reload();
+};
+
+// --- yardım
+$("yardimBtn").onclick = () => $("yardim").showModal();
+$("yardimKapat").onclick = () => { $("yardim").close(); sakla(YARDIM, "1"); };
+
+// --- katmanlar
+$("kUydu").onclick = () => { map.removeLayer(site); uydu.addTo(map); uydu.bringToBack(); $("kUydu").classList.add("on"); $("kSite").classList.remove("on"); };
+$("kSite").onclick = () => { map.removeLayer(uydu); site.addTo(map); site.bringToBack(); $("kSite").classList.add("on"); $("kUydu").classList.remove("on"); };
+$("kYol").onchange = e => e.target.checked ? yolKat.addTo(map) : map.removeLayer(yolKat);
+$("kCevre").onchange = e => e.target.checked ? cevreKat.addTo(map) : map.removeLayer(cevreKat);
+$("kSinir").onchange = e => {
+  if (!sinir) return;
+  if (e.target.checked) { sinir.options.pmIgnore = false; L.PM.reInitLayer(sinir); sinir.pm.enable({allowSelfIntersection:false}); }
+  else { sinir.pm && sinir.pm.disable(); }
+};
+
+// --- arama
+$("ara").addEventListener("change", () => {
+  const q = $("ara").value.trim().toLocaleLowerCase("tr"); if (!q) return;
+  const l = grup.getLayers().find(x => (x._p.b || "").toLocaleLowerCase("tr") === q) || grup.getLayers().find(x => (x._p.b || "").toLocaleLowerCase("tr").includes(q));
+  if (l) { map.fitBounds(l.getBounds(), {maxZoom:20, padding:[40, 40]}); sec(l); sonSecim = Date.now(); }
+  $("ara").value = "";
+});
+
+// --- yükleme
+Promise.all([
+  fetch("/kampus.json", {cache:"no-store"}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }),
+  fetch("yollar.json", {cache:"no-store"}).then(r => r.ok ? r.json() : {yollar:[]}).catch(() => ({yollar:[]}))
+]).then(([k, y]) => {
+  K = k;
+  (y.yollar || []).forEach(w => {
+    const ince = /footway|steps|path/.test(w.h);
+    L.polyline(w.c.map(([x, yy]) => [yy, x]), {color:"#ff2bd6", weight:ince ? 1.5 : 3, opacity:ince ? .55 : .8,
+      dashArray:ince ? "4 4" : null, interactive:false, pmIgnore:true}).addTo(yolKat);
+  });
+  sinir = L.polygon(k.kampus.map(([x, yy]) => [yy, x]), {color:"#14a44d", weight:3, dashArray:"10 7", fill:false, pmIgnore:true}).addTo(map);
+  sinir.on("pm:edit", () => anlik());
+  k.features.forEach(f => {
+    const p = f.properties, ring = f.geometry.coordinates[0];
+    if (p.tur === "dis") {
+      L.polygon(ring.map(([x, yy]) => [yy, x]), {color:"#6b7570", weight:1, fillOpacity:.08, interactive:false, pmIgnore:true}).addTo(cevreKat);
+      return;
+    }
+    const l = katman(String(f.id), {b:p.b || "", tur:p.tur, h:p.h, not:""}, ring);
+    ORIJ[l._k] = {c:JSON.stringify(koord(l)), p:ozP(l._p), b:p.b || ""};
+  });
+  ORIJ.__sinir = JSON.stringify(koord(sinir));
+  Object.defineProperty(ORIJ, "__sinir", {enumerable:false});
+  const adlar = [...new Set([...Object.keys(k.binalar), ...EK_ADLAR])].sort((a, b) => a.localeCompare(b, "tr"));
+  $("adlar").innerHTML = adlar.map(a => `<option value="${a.replace(/"/g, "&quot;")}"></option>`).join("");
+  map.fitBounds(sinir.getBounds(), {padding:[10, 10]});
+  const t = oku(TASLAK);          // önce eski taslağı oku; açılış hâli taslağın üstüne yazılmasın
+  GEC.push(durum());
+  if (t && t !== GEC[0]) {
+    let st = null; try { st = JSON.parse(t); } catch (e) {}
+    if (st && st.b && confirm("Bu cihazda yarım kalan bir düzenlemen var. Kaldığın yerden devam edilsin mi?\n(Hayır dersen harita sitedeki hâliyle açılır ve eski taslak silinir.)")) {
+      yukle(st); anlik(true);
+    } else { sil(TASLAK); }
+  } else if (t) { sil(TASLAK); }
+  sayacYaz();
+  if (!oku(YARDIM)) $("yardim").showModal();
+}).catch(e => hata("Bina verileri yüklenemedi (" + (e && e.message || e) + "). Sayfayı yenile."));
+})();
+</script>
+</body>
+</html>

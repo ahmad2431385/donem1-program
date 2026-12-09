@@ -8,6 +8,7 @@ cp index.html yemek.json yemek.css yemek.js data.json desc.json manifest.json ic
 for f in ogr.json d2.json d3.json d4.json d5.json d6.json kampus.json; do [ -f "$f" ] && cp "$f" _site/; done
 [ -d img ] && cp -r img _site/
 [ -d sayac ] && cp -r sayac _site/
+[ -d harita-duzenle ] && cp -r harita-duzenle _site/   # harita düzenleyici (bağlantısı yok; yalnız bina izleri, öğrenci verisi yok)
 
 # erişim ayarları (erisim.json): site kapalıysa yalnız kapalı sayfası, kapalı dönemlerin verisi yüklenmez,
 # engelli numaralar giriş listesinden çıkar. Ayar dosyası bozuksa yayın yapılmaz (sitede önceki hâli kalır).
