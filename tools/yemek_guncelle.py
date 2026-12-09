@@ -242,6 +242,22 @@ async def main_async() -> None:
         await page.wait_for_load_state("networkidle", timeout=30000)
         await page.wait_for_timeout(1200)
 
+        # SKS yeni arayüzünde aylık takvim, günlük menü sayfasındaki ayrı bağlantıdan açılıyor.
+        monthly_links = page.locator("a").filter(has_text=re.compile(r"Aylık Yemek Listesi", re.I))
+        for i in range(await monthly_links.count()):
+            link = monthly_links.nth(i)
+            try:
+                if await link.is_visible():
+                    href = await link.get_attribute("href")
+                    print("SKS aylık takvim bağlantısı:", href)
+                    await link.click(timeout=10000)
+                    await page.wait_for_load_state("domcontentloaded", timeout=15000)
+                    await page.wait_for_load_state("networkidle", timeout=20000)
+                    await page.wait_for_timeout(800)
+                    break
+            except Exception as exc:
+                print("SKS aylık bağlantısı açılamadı:", exc)
+
         await select_current_month(page)
         body_text = await visible_menu_text(page)
         year, month = await month_from_controls(page, body_text)
