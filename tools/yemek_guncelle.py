@@ -245,7 +245,24 @@ async def main_async() -> None:
         await select_current_month(page)
         body_text = await visible_menu_text(page)
         year, month = await month_from_controls(page, body_text)
+        print(f"SKS sayfa başlığı: {await page.title()}")
+        print(f"SKS URL: {page.url}")
         print(f"SKS takvim ayı: {year:04d}-{month:02d}")
+        controls = await page.locator("select").evaluate_all(
+            "els => els.map(s => ({id:s.id, name:s.name, value:s.value, options:Array.from(s.options).map(o => ({value:o.value,text:o.textContent.trim()}))}))"
+        )
+        print("SKS seçim kontrolleri:", json.dumps(controls, ensure_ascii=False)[:5000])
+        print("SKS sayfa metni:", body_text[:6000])
+        for selector in CELL_SELECTORS:
+            locator = page.locator(selector)
+            try:
+                count = await locator.count()
+                sample = []
+                for i in range(min(count, 8)):
+                    sample.append(normal(await locator.nth(i).inner_text(timeout=1500)))
+                print(f"SKS DOM {selector}: {count} öğe; örnekler={sample}")
+            except Exception as exc:
+                print(f"SKS DOM {selector}: okunamadı: {exc}")
         extracted: dict[str, dict[str, list[str]]] = {}
         signatures = {}
 
