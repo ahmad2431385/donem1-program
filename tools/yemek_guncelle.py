@@ -231,6 +231,16 @@ async def main_async() -> None:
     if len(set(signatures.values())) < 2:
         raise RuntimeError("Öğün sekmeleri farklı menüler üretmedi; mevcut yemek.json korundu.")
 
+    # Güncel ay taranıyorsa hafta içi bugünün menüsü de bulunmalı.
+    # Böylece SKS boş/eksik yanıt verirse eski takvim sessizce yeniymiş gibi kalmaz.
+    today = date.today()
+    if (year, month) == (today.year, today.month) and today.weekday() < 5:
+        if today.isoformat() not in extracted["lunch"]:
+            raise RuntimeError(
+                f"SKS güncel ayı döndürdü ancak bugünün öğle menüsü ({today.isoformat()}) yok; "
+                "mevcut yemek.json korundu."
+            )
+
     merged = {x["date"]: x for x in old["dates"]}
     for key, rows in extracted.items():
         for day, items in rows.items():
