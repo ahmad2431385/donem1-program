@@ -268,6 +268,25 @@ async def main_async() -> None:
             "els => els.map(s => ({id:s.id, name:s.name, value:s.value, options:Array.from(s.options).map(o => ({value:o.value,text:o.textContent.trim()}))}))"
         )
         print("SKS seçim kontrolleri:", json.dumps(controls, ensure_ascii=False)[:5000])
+        raw_body_text = await page.locator("body").inner_text()
+        print("SKS HAM METİN:", repr(raw_body_text[:16000]))
+        probes = await page.evaluate("""() => {
+          const terms = ["9 ARALIK", "SABAH", "ÖĞLE", "AKŞAM", "Günün Menüsü"];
+          const out = {};
+          for (const term of terms) {
+            const nodes = Array.from(document.querySelectorAll("body *"))
+              .filter(el => (el.innerText || "").trim().toLocaleUpperCase("tr").includes(term.toLocaleUpperCase("tr"))
+                && (el.innerText || "").trim().length > 0
+                && (el.innerText || "").trim().length < 3500);
+            out[term] = nodes.slice(0, 4).map(el => ({
+              tag: el.tagName, cls: typeof el.className === "string" ? el.className : "",
+              id: el.id, text: (el.innerText || "").trim().slice(0, 900),
+              html: el.outerHTML.slice(0, 1400)
+            }));
+          }
+          return out;
+        }""")
+        print("SKS DOM İPUÇLARI:", json.dumps(probes, ensure_ascii=False)[:15000])
         print("SKS sayfa metni:", body_text[:6000])
         for selector in CELL_SELECTORS:
             locator = page.locator(selector)
