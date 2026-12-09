@@ -93,16 +93,47 @@
   window.addEventListener("hm-route",render);
   window.YemekUI={homeCard,render};
 
-  fetch("./yemek.json",{cache:"no-store"})
-    .then(response=>{if(!response.ok)throw new Error("Yemek verisi alınamadı: "+response.status);return response.json();})
-    .then(json=>{
-      if(!json||json.schemaVersion!==1||!Array.isArray(json.dates))throw new Error("Yemek verisi biçimi geçersiz");
+  let loadingData=null, lastDataFetch=0;
+  async function loadMenuData(force=false) {
+    if(loadingData) return loadingData;
+    if(!force && Date.now()-lastDataFetch<60000) return;
+    lastDataFetch=Date.now();
+    loadingData=(async()=>{
+      const dataURL=new URL("./yemek.json",location.href);
+      dataURL.searchParams.set("v","20261209-menu-refresh-1");
+      dataURL.searchParams.set("t",String(Date.now()));
+      const response=await fetch(dataURL.toString(),{
+        cache:"no-store",
+        headers:{"Accept":"application/json"}
+      });
+      if(!response.ok) throw new Error("Yemek verisi alınamadı: "+response.status);
+      const json=await response.json();
+      if(!json||json.schemaVersion!==1||!Array.isArray(json.dates)||!json.dates.length)
+        throw new Error("Yemek verisi biçimi geçersiz veya boş");
       DATA=json;
+      error="";
       if(!record(selected)&&DATA.dates.length){
+        const todayRecord=DATA.dates.find(x=>x.date===todayISO());
         const first=DATA.dates.find(x=>x.date.slice(0,7)===selected.slice(0,7));
-        if(!first&&selected.slice(0,7)<DATA.dates[0].date.slice(0,7)){selected=DATA.dates[0].date;month=parseISO(selected);}
+        if(todayRecord){selected=todayRecord.date;month=parseISO(selected);}
+        else if(!first&&selected.slice(0,7)<DATA.dates[0].date.slice(0,7)){
+          selected=DATA.dates[0].date;month=parseISO(selected);
+        }
       }
+      // Ana ekran ve yemek takvimi aynı yeni veriyle yeniden çizilsin.
+      window.dispatchEvent(new Event("hm-yemek-data"));
       window.dispatchEvent(new Event("hm-route"));
-    })
-    .catch(err=>{error=String(err?.message||err);window.dispatchEvent(new Event("hm-route"));});
+    })().catch(err=>{
+      error=String(err?.message||err);
+      window.dispatchEvent(new Event("hm-yemek-data"));
+      window.dispatchEvent(new Event("hm-route"));
+    }).finally(()=>{loadingData=null;});
+    return loadingData;
+  }
+
+  // Ana ekrana eklenmiş uygulama uyku modundan dönünce güncel menüyü yeniden al.
+  window.addEventListener("pageshow",()=>loadMenuData());
+  window.addEventListener("focus",()=>loadMenuData());
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadMenuData();});
+  loadMenuData(true);
 })();
