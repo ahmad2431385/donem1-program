@@ -10,6 +10,7 @@ for f in ogr.json d2.json d3.json d4.json d5.json d6.json i1.json i2.json i3.jso
 # Pages yönlendirme/başlık kuralları (yoksa atlanır)
 for f in _redirects _headers; do [ -f "$f" ] && cp "$f" _site/; done
 [ -d sayac ] && cp -r sayac _site/
+[ -d yonetim ] && cp -r yonetim _site/   # bildirimleri okuma ekranı (şifreli; veriler /api/yonetim)
 [ -d harita-duzenle ] && cp -r harita-duzenle _site/   # harita düzenleyici (bağlantısı yok; yalnız bina izleri, öğrenci verisi yok)
 
 # erişim ayarları (erisim.json): site kapalıysa yalnız kapalı sayfası, kapalı dönemlerin verisi yüklenmez,

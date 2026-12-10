@@ -1,0 +1,15 @@
+# Bildirim e-postalarını gönderen küçük Worker. Siteyle birlikte yayınlanmaz; değişirse elle:
+#   cd posta && npx wrangler deploy
+name = "hemsefer-posta"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+preview_urls = false
+
+# yalnız bu adrese gönderebilir (İletişim sayfasındaki adres; Cloudflare'de doğrulanmış)
+[[send_email]]
+name = "EPOSTA"
+destination_address = "ahmadomarmukhtar24@gmail.com"
+
+[vars]
+ALICI = "ahmadomarmukhtar24@gmail.com"
