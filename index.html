@@ -1791,6 +1791,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
     <div class="nt-dw"><span>Dönem</span><div class="seg nt-dsel" id="ntDsel" role="group" aria-label="Dönem seç">
       <button type="button" data-d="1">1</button><button type="button" data-d="2">2</button><button type="button" data-d="3">3</button><button type="button" data-d="4">4</button><button type="button" data-d="5">5</button>
     </div></div>
+    <p class="muted small" id="ntEnNot" hidden style="margin:0">İngilizce Tıp Dönem 1 sınav kuralları fakültenin sayfasında 2025–2026 tarihli; oranlar 2026–2027 Türkçe kurallarıyla aynı olduğundan bunlar kullanıldı. Güncel kurallar yayımlanınca teyit et.</p>
     <section class="card nt-sum" id="ntSum" aria-live="polite"></section>
 
     <div class="nt-list" id="ntList"></div>
@@ -2348,15 +2349,21 @@ function otherExam(t, n){
 // Başka dönemin sınavı ("DÖNEM 2 SINAV") öğrencinin sınavı değildir; başlıkta saat yazıyorsa sınavın saati odur
 // ("GÖZ HASTALIKLARI SÖZLÜ SINAV 13:00" satırı tabloda 08:00'den başlasa da).
 function isSinav(t, n){ const U = String(t || "").toLocaleUpperCase("tr"); return /SINAV|SÖZLÜ/.test(U) && !/^SERBEST/.test(U) && !otherExam(U, n); }
+// İngilizce Tıp programında sınav satırları "EXAMINATION" diye yazılır; ders adında da "examination" geçebildiği için
+// (ör. "Physical Examination") başlıktan değil derleyicinin işaretinden okunur: k "exam" kuramsal, us uygulama sınavı
+const sinavMi = (e, n) => e && (e.k === "exam" || e.us) ? !otherExam(e.t, n) : isSinav(e && e.t, n);
+// İngilizce Tıp: kaynaklar arasında şüphe olan yerler ("teyit et" notları). Tarihsizler hesabın altında, tarihliler o günlerin derslerinde.
+const teyitler = () => (D.teyit || []).filter(t => hit(t.g));
 function sinavSaati(t){ const m = [...String(t || "").matchAll(/(\d{1,2})[.:](\d{2})/g)].pop(); return m ? `${m[1].padStart(2, "0")}:${m[2]}` : null; }
 const sinavAdi = t => String(t || "").replace(/\s*\(?\s*(SAAT:?\s*)?\d{1,2}[.:]\d{2}\s*\)?\s*$/i, "").trim() || String(t || "");
 function yaklasanSinavlar(data, test, n){
   const now = istNow().date, seen = new Map(), ex = [];
   const pool = data.events.filter(e => test(e.g)).concat((data.uyg || []).filter(u => /sınav/i.test(u.n) && test(u.g)).map(u => ({d:u.d, s:u.s, e:u.e, t:u.n, y:u.y, dl:u.dl, ad:u.ad, g:u.g})));
   for (const e of pool){
-    if (e.d < now || !isSinav(e.t, n)) continue;
+    if (e.d < now || !sinavMi(e, n)) continue;
     const ts = sinavSaati(e.t), t0 = sinavAdi(e.t);
-    const t = /^SINAV$/i.test(t0) && e.dl ? `${t0} · ${e.dl}` : t0;   // programda yalnız "SINAV" yazıyor: hangi dilimin olduğu
+    // programda yalnız "SINAV" yazıyor: hangi dilimin olduğu (İngilizce Tıp: sınav satırının adı "EXAMINATION", dersleri dilim sütununda)
+    const t = (/^SINAV$/i.test(t0) || ((e.k === "exam" || e.us) && !String(t0).includes(e.dl))) && e.dl ? `${t0} · ${e.dl}` : t0;
     const k = e.d + "|" + t.toLocaleUpperCase("tr").replace(/SINAV(LARI|I)?/, "SINAV");
     const same = seen.get(k);
     if (same){
@@ -2583,11 +2590,11 @@ function buildDay(date){
   const prac = (UY[date] || []).filter(u => !(/PDÖ/i.test(u.n) && (PG || /^[A-H][1-4]$/i.test(String(u.g).trim()))) && hit(u.g));
   for (const [p, G] of PGs) for (const ss of G.ses) if (ss.d === date)
     prac.push({d:date, s:ss.s, e:ss.e, n:"PDÖ", hoca: ss.hoca || G.tutor, g:p, y: ss.y !== undefined ? ss.y : G.room,
-      dl: ss.dl || G.dl || "Yaşamın Moleküler Temelleri Dilimi", pdoSub:true,
+      dl: ss.dl || G.dl || (me.en ? "" : "Yaşamın Moleküler Temelleri Dilimi"), pdoSub:true,
       not: [ss.not, PGs.length > 1 ? `PDÖ listesinde ${PGs.map(x => x[0]).join(" ve ")} gruplarına yazılısın; hangisine katılacağını kontrol et.` : ""].filter(Boolean).join(" ") || undefined});
   const anySec = mySecIds().length > 0;
   for (const ev of lectures){
-    const k = ev.k || kindOf(ev.t);
+    const k = ev.us ? "exam" : ev.k || kindOf(ev.t);
     if (k === "exam" && otherExam(ev.t)){
       out.push({kind:"free", s:ev.s, e:ev.e, title:"Serbest çalışma", sub:ev.t});
       continue;
@@ -2612,14 +2619,14 @@ function buildDay(date){
         continue;
       }
       if (covered){
-        out.push({kind:"free", slot:true, s:ev.s, e:ev.e, title:"Uygulama saati – grubunun uygulaması yok", sub:"Tabloya göre bu saatte sana ait bir uygulama görünmüyor."});
+        out.push({kind:"free", slot:true, s:ev.s, e:ev.e, title:"Uygulama saati – grubunun uygulaması yok", sub:["Tabloya göre bu saatte sana ait bir uygulama görünmüyor.", ev.not].filter(Boolean).join(" ")});
         continue;
       }
       out.push({kind:"uyg", s:ev.s, e:ev.e, title: /^UYGULAMA\s*$/i.test(ev.t) ? "Uygulama" : ev.t, raw:ev.t, hoca:ev.h, dilim:ev.dl,
         where: niceYer(ev.y) || "Yeri fakülte sitesinde duyurulur", note:"Uygulama tablosunda bu saatin ayrıntısı yok", src:"Ders programı"});
       continue;
     }
-    const item = {kind:k, s:ev.s, e:ev.e, title:ev.t, raw:ev.t, hoca:ev.h, ad:ev.ad, konu:konuOf(ev), dilim:ev.dl, src:"Ders programı"};
+    const item = {kind:k, s:ev.s, e:ev.e, title:ev.t, raw:ev.t, hoca:ev.h, ad:ev.ad, konu:konuOf(ev), dilim:ev.dl, src:"Ders programı", evg:ev.g};
     if (k === "amfi" || k === "exam" || k === "pdo" || (k === "uyg" && me.tags && !ev.y)){
       const r = roomFor(date, ev.s, ev.e, k === "uyg", ev.t, ev.ad, ev.dl, ev.g, /Saat kaynak programda yazılmamış/i.test(ev.not || ""));
       item.where = r ? r : niceYer(ev.y);
@@ -2656,8 +2663,9 @@ function buildDay(date){
       continue;
     }
     out.push({kind: isPdo? "pdo":"uyg", s:u.s, e:u.e,
-      title: isPdo ? (u.pdoSub ? `PDÖ oturumu · ${u.g} grubu` : `PDÖ oturumu (grup ${u.g})`) : (/uygulama|sınav/i.test(u.n) ? u.n : u.n + " uygulaması"),
-      raw:u.n, hoca:u.hoca, konu:konuOf(u), dilim:u.dl, where: isPdo && !u.pdoSub ? "PDÖ salonu – amfi programına bak" : (u.y || (u.pdoSub ? "Salonu PDÖ listesinde yazmıyor" : "Yeri fakülte sitesinde duyurulur")),
+      // ttl: derleyicinin verdiği başlık (ör. PDÖ listesinde olmayan öğrencinin PDÖ oturumu); İngilizce Tıp Dönem 1 PDÖ grupları numaralı ("3. grup")
+      title: u.ttl ? u.ttl : isPdo ? (u.pdoSub ? `PDÖ oturumu · ${/^\d+$/.test(u.g) ? u.g + ". grup" : u.g + " grubu"}` : `PDÖ oturumu (grup ${u.g})`) : (/uygulama|sınav/i.test(u.n) ? u.n : u.n + " uygulaması"),
+      raw:u.n, hoca:u.hoca, konu:konuOf(u), dilim:u.dl, where: u.ttl ? (u.y || "Salonu PDÖ grubuna göre değişir") : isPdo && !u.pdoSub ? "PDÖ salonu – amfi programına bak" : (u.y || (u.pdoSub ? "Salonu PDÖ listesinde yazmıyor" : "Yeri fakülte sitesinde duyurulur")),
       note, grp:u.g, src: u.pdoSub ? "PDÖ grup listesi" : "Uygulama tablosu", her: u.her});
   }
   // uygulamanın amfi programındaki salonları: aynı oturum birden çok salonda olabilir (Simülasyon Merkezi Salon 1 ve 2)
@@ -2696,8 +2704,8 @@ function buildDay(date){
   if (date >= TERM_START && date <= TERM_END){
     const wd = (wday(date)+6)%7;
     if (!lectures.some(e => kindOf(e.t)==="hol") && lectures.length)
-      for (const w of (D.weekly||[]).filter(w => w.wd === wd && (foreign || !/YABANCI UYRUKLU/.test(w.t))))
-        out.push({kind:"sec", online:true, s:w.s, e:w.e, title:w.t, raw:w.t, hoca:w.h, where:"Online", dilim:"Uzaktan eğitim", src:"Ders programı (her hafta)"});
+      for (const w of (D.weekly||[]).filter(w => w.wd === wd && (foreign || !/YABANCI UYRUKLU|FOR\s+FOREIGN\s+STUDENTS/i.test(w.t))))
+        out.push({kind:"sec", online:true, s:w.s, e:w.e, title:w.t, raw:w.t, hoca:w.h, where:"Online", dilim:"Uzaktan eğitim", src:"Ders programı (her hafta)", note:w.not});
   }
   out.sort((a,b) => (toMin(a.s)??0)-(toMin(b.s)??0) || (toMin(a.e)??0)-(toMin(b.e)??0));
   const busy = out.filter(o => o.kind==="uyg" || o.kind==="pdo");
@@ -2709,14 +2717,20 @@ function buildDay(date){
       u.note = [u.note, "Aynı saatte PDÖ oturumun da görünüyor. Hangisine katılacağını kontrol et."].filter(Boolean).join(" ");
     }
   // tabloda '*' ile yazılan oturum (o saatte başka uygulaması olmayan herkes, ör. Beceri): PDÖ oturumu olan öğrencide gösterilmez
+  // İngilizce Tıp: ders programı PDÖ, uygulama ve sınav saatlerini çoğu zaman "serbest çalışma" diye de yazar; o saatlerde serbest çalışma gösterilmez
   const kept = out.filter(o => !(o.slot && busy.some(b => overlap(toMin(o.s),toMin(o.e),toMin(b.s),toMin(b.e))))
-    && !(o.her && out.some(b => b.kind === "pdo" && overlap(toMin(o.s),toMin(o.e),toMin(b.s),toMin(b.e)))));
+    && !(o.her && out.some(b => b.kind === "pdo" && overlap(toMin(o.s),toMin(o.e),toMin(b.s),toMin(b.e))))
+    && !(me.en && o.kind === "free" && !o.slot && out.some(b => (b.kind === "pdo" || b.kind === "uyg" || b.kind === "exam") && overlap(toMin(o.s),toMin(o.e),toMin(b.s),toMin(b.e)))));
   const merged = [];
   for (const x of kept){
     const p = merged[merged.length-1];
     if (p && p.kind===x.kind && p.title===x.title && toMin(x.s)-toMin(p.e) <= 15 && toMin(x.s) >= toMin(p.s)){ p.e = x.e; continue; }
     merged.push({...x, date});
   }
+  // İngilizce Tıp: belli günlerde kaynaklar arasında şüphe olan öğrenciye "teyit et" notu (eg: yalnız o grup türünün dersleri, ör. "2:" ikili grup)
+  for (const t of teyitler()) if (t.b && t.b <= date && date <= t.e)
+    for (const it of merged) if (it.kind !== "lunch" && it.kind !== "free" && (t.eg ? [].concat(it.evg || []).some(g => String(g).startsWith(t.eg)) : it.src === "Ders programı")
+      && !String(it.note || "").includes(t.t)) it.note = [it.note, t.t].filter(Boolean).join(" ");
   // mark items touched by a recent change
   const ch = myChanges().filter(c => c.d === date);
   for (const it of merged) if (ch.some(c => overlap(toMin(it.s),toMin(it.e),toMin(c.s),toMin(c.e)))) it.changed = true;
@@ -2797,9 +2811,11 @@ function renderWho(){
     <span class="who"><small>Öğrenci no</small><b>${esc(me.no)}</b></span>
     <span class="grp">${grp.map(g => `<span class="chip">${g}</span>`).join("")}</span>
     <button class="outbtn" id="logout" type="button" aria-label="Çıkış yap"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h9"/></svg><span>Çıkış</span></button></div>`
-   + (me.partial ? `<div class="acct-note">Uygulama listesinde yoksun; uygulamalar ${esc(me.g)} grubuna göre gösteriliyor.</div>` : "");
+   + (me.partial ? `<div class="acct-note">Uygulama listesinde yoksun; uygulamalar ${esc(me.g)} grubuna göre gösteriliyor.</div>` : "")
+   + teyitler().filter(t => !t.b).map(t => `<div class="acct-note">${esc(t.t)}</div>`).join("");
   $("logout").onclick = () => { (window.KAYIT_Q = window.KAYIT_Q || []).push("çıkış"); window.KAYIT_ME = null; ME_H = null; store.del("ogrNo"); store.del("ogrDonem"); me = null; setData(D1, "1"); window.PROG_DONEM = 0; window.PROG_EN = false; window.PROG_AD = ""; window.dispatchEvent(new CustomEvent("prog-donem", {detail:0})); show(); };
-  if ($("dSwitch")) $("dSwitch").onclick = () => askDonem(me.no, [me.k, ...me.others].sort(dSira));
+  // dönem seçme kutusu giriş kutusunun yerinde (Program sayfası) çıkar: Ana ekrandan basılınca da o sayfaya gidilir
+  if ($("dSwitch")) $("dSwitch").onclick = () => { hmGit("#program"); askDonem(me.no, [me.k, ...me.others].sort(dSira)); };
 }
 function renderSync(){
   const s = $("sync"); s.hidden = false;
@@ -2875,7 +2891,14 @@ const HM_SVG = {
   ar:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
   go:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 };
-const hmTitle = t => { t = String(t || "").trim(); return t && t === t.toLocaleUpperCase("tr") ? t.toLocaleLowerCase("tr").replace(/(^|[\s(\/-])(\S)/g, (m, a, b) => a + b.toLocaleUpperCase("tr")) : t; };
+// İngilizce başlık Türkçe kuralla küçültülünce bozulur ("EXAMINATION" → "examınatıon"): Türkçe harf ya da Türkçe sınav sözcüğü yoksa İngilizce kural
+// (İngilizce Tıp öğrencisinde grup kodu "İ1" Türkçe harf sayılmaz; Türkçe Tıp çıktısı değişmesin diye yalnız İngilizce Tıp'ta)
+const dilTr = t => /[ÇĞİÖŞÜçğıöşü]|SINAV|HAFTA|KURAMSAL|SAAT/i.test(window.PROG_EN ? String(t).replace(/İ(?=\d)/g, "") : t);
+const basHarf = (t, re) => { const tr = dilTr(t), up = s => tr ? s.toLocaleUpperCase("tr") : s.toUpperCase(), en = !tr && window.PROG_EN;
+  // İngilizce Tıp: rakamlı sözcük (grup kodu "İ1") ve Roma rakamı ("II") olduğu gibi kalır; boşluktan sonraki "(" ardındaki harf de büyür
+  const low = tr ? t.toLocaleLowerCase("tr") : !en ? t.toLowerCase() : t.replace(/[^\s(\/-]+/g, w => /\d|^(?:I{1,3}|IV|VI{0,3}|IX|X)$/.test(w) ? w : w.toLowerCase());
+  return low.replace(re || (en ? /(^|[\s(\/-])([^\s(\/-])/g : /(^|[\s(\/-])(\S)/g), (m, a, b) => a + up(b)); };
+const hmTitle = t => { t = String(t || "").trim(); return t && t === t.toLocaleUpperCase("tr") ? basHarf(t) : t; };
 const hmYerVar = w => !!w && !/amfi programına bak|duyurulur|web sitesi|online|uzaktan/i.test(w);
 function hmGit(h){ if (location.hash !== h) location.hash = h; window.scrollTo(0, 0); }
 function hmDilim(today, items){
@@ -3002,7 +3025,7 @@ function _renderHome(){
   let exH;
   if (ex){
     const dn = Math.round((Date.parse(ex.d + "T12:00:00Z") - Date.parse(n.date + "T12:00:00Z")) / 864e5);
-    exH = `<span class="hm-big">${dn === 0 ? "Bugün" : dn + "<small>gün</small>"}</span><p><b>${esc(hmTitle(ex.t))}</b><br>${esc(sinavGunu(ex, false))}${ex.s ? " · " + esc(ex.s) : ""}</p>`;
+    exH = `<span class="hm-big">${dn === 0 ? "Bugün" : dn + "<small>gün</small>"}</span><p><b>${esc(D.en ? ex.t.split(" · ").map(hmTitle).join(" · ") : hmTitle(ex.t))}</b><br>${esc(sinavGunu(ex, false))}${ex.s ? " · " + esc(ex.s) : ""}</p>`;
   } else exH = `<span class="hm-big">–</span><p>Programında yaklaşan sınav görünmüyor.</p>`;
   let wxH = `<span class="hm-big">–</span><p>Hava durumu yükleniyor…</p>`;
   try {
@@ -3227,6 +3250,13 @@ function toast(msg){ const t = $("toast"); t.textContent = msg; t.hidden = false
 
 /* ---------- electives ---------- */
 // Dönem 4–5: seçmeli dersler rotasyon içinde "seçmeli staj" olarak yapılır (dersler: dönemin kredi tablosu)
+// İngilizce Tıp Dönem 4 kredi tablosundaki seçmeli dersler (adları tabloda Türkçe yazılı); Dönem 5 tablosunda liste yok
+const SEC45_EN = {
+  4: [["Çocuk Üroloji IV",2],["Sualtı Hekimliği ve Hiperbarik Tıp IV",2],["Kadın Hastalıkları ve Doğum IV",2],["Enfeksiyon Hastalıkları IV",2],["Nöroloji IV",2],
+      ["Oral Mukoza Hastalıkları IV",2],["Ağız Yüz Çene Cerrahisi Giriş 1 IV",2],["Ağız Yüz Çene Cerrahisi Giriş 2",2],["Dentofasiyal Deformatilere Yaklaşım IV",2],
+      ["Temporomandibular Eklem Hastalıklarının Teşhis ve Tedavisi IV",2]],
+  5: []
+};
 const SEC45 = {
   4: [["Çocuk Ürolojisi IV",2],["Sualtı Hekimliği ve Hiperbarik Tıp IV",2],["Kadın Hastalıkları ve Doğum IV",2],["Enfeksiyon Hastalıkları IV",2],["Nöroloji IV",2],
       ["Oral Mukoza Hastalıkları IV",2],["Ağız Yüz Çene Cerrahisi Giriş IV",2],["Temporomandibular Eklem Hastalıklarının Teşhis ve Tedavisi IV",2]],
@@ -3243,15 +3273,24 @@ function dayRanges(days){
 function renderSec(){
   const n = (me && me.d) || 1;
   if (n === 6) return;   // Dönem 6: seçmeli staj rotasyon tablosunda (Stajlarım); kart gizli
+  const en = !!(me && me.en);
   if (n >= 4){
     const now = istNow().date;
-    const days = Object.keys(EV).filter(d => d >= now && EV[d].some(e => /SEÇMELİ\s*STAJ/i.test(e.t) && (!e.g || hit(e.g)))).sort();
-    const rg = dayRanges(days);
+    // İngilizce Tıp programında seçmeli staj "ELECTIVE INTERNSHIP" (Dönem 4), "ELECTIVE" (Dönem 5) diye yazılır
+    const days = Object.keys(EV).filter(d => d >= now && EV[d].some(e => (en ? /SEÇMELİ\s*STAJ|ELECTIVE/i : /SEÇMELİ\s*STAJ/i).test(e.t) && (!e.g || hit(e.g)))).sort();
+    const rg = dayRanges(days), L = en ? SEC45_EN[n] : SEC45[n];
     $("secHint").textContent = rg.length ? `Seçmeli stajın: ${rg[0]} · ayrıntı için dokun` : "Seçmeli dersler · görmek için dokun";
     $("secBody").innerHTML = `<p class="muted small">${n}. sınıfta seçmeli dersler rotasyonun içinde <b>seçmeli staj</b> olarak yapılır; dersini AKSİS'ten seçersin. `
       + (rg.length ? `Programında seçmeli staj şu günlerde görünüyor: <b>${rg.slice(0, 4).map(esc).join(", ")}</b>${rg.length > 4 ? ` ve ${rg.length - 4} dönem daha` : ""}.` : "Programında önümüzdeki günlerde seçmeli staj görünmüyor.")
-      + `</p><p class="small muted" style="margin:8px 0 4px"><b>Dönem ${n} seçmeli dersleri</b> (kredi tablosu):</p>`
-      + `<ul class="seclist">${SEC45[n].map(([ad, k]) => `<li><span>${esc(ad)}</span><small>${k} AKTS</small></li>`).join("")}</ul>`;
+      + (L.length ? `</p><p class="small muted" style="margin:8px 0 4px"><b>${en ? dAd("i" + n) : "Dönem " + n} seçmeli dersleri</b> (kredi tablosu):</p>`
+        + `<ul class="seclist">${L.map(([ad, k]) => `<li><span>${esc(ad)}</span><small>${k} AKTS</small></li>`).join("")}</ul>`
+        : `</p><p class="small muted" style="margin:8px 0 4px">${dAd("i" + n)} kredi tablosunda seçmeli ders yalnız “Elective course · 1 AKTS” olarak yazılı; ders listesi yok.</p>`);
+    return;
+  }
+  // İngilizce Tıp Dönem 1–3: fakültenin seçmeli ders amfi listesi Türkçe Tıp için; İngilizce Tıp'ın seçmeli listesi kaynaklarda yok
+  if (en){
+    $("secHint").textContent = "Seçmeli dersler · bilgi için dokun";
+    $("secBody").innerHTML = `<p class="muted small">Programında seçmeli ders saatleri “Elective Courses” olarak görünür. İngilizce Tıp seçmeli ders listesi Hemsefer'de yok; kayıtlı olduğun seçmeli dersi, saatini ve yerini AKSİS'ten ve fakülte duyurularından teyit et.</p>`;
     return;
   }
   // Dönem 1–3: fakültenin seçmeli ders amfi listesi ortak; her ders yalnız kontenjanı olan dönemde gösterilir
@@ -3353,7 +3392,9 @@ async function renderExams(){
   }
   const daysTo = d => Math.round((new Date(d+"T12:00:00Z") - new Date(now+"T12:00:00Z"))/864e5);
   { const n = top[0], dn = daysTo(n.d);
-    $("examHint").textContent = `Sıradaki: ${n.t.toLocaleLowerCase("tr").replace(/(^|\s)\S/g, m => m.toLocaleUpperCase("tr"))} · ${dn===0? "bugün" : dn+" gün kaldı"}`; }
+    // İngilizce Tıp: başlık İngilizce, ders adları Türkçe olabilir; her parça kendi diline göre (yalnız tümü büyük harfse) düzeltilir
+    const nt = data.en ? n.t.split(" · ").map(hmTitle).join(" · ") : basHarf(n.t, /(^|\s)(\S)/g);
+    $("examHint").textContent = `Sıradaki: ${nt} · ${dn===0? "bugün" : dn+" gün kaldı"}`; }
   $("examList").innerHTML = top.map(e => {
     const days = daysTo(e.d);
     return `<div class="ex"><div class="ei"><b>${esc(e.t)}</b><span>${esc(sinavGunu(e, true))} · ${when(e)}</span><span>${where(e)}</span></div><span class="d">${days===0?"bugün":days+" gün"}</span></div>`;
@@ -3666,8 +3707,44 @@ const LINKS = {
       ["Sınav kuralları", "Dönem 5", GD("1JhKaAzVJyXUbykbQU5bzvANwFN1AdCYo") + "/edit" + OFF],
       ["Ders kredileri", "Dönem 5 Türkçe", GS("1ZfZT8w3y85B0yjDQB5MSEq8TRqYZUWaF") + "/edit" + OFF]]
 };
+// İngilizce Tıp: fakültenin İngilizce sayfasındaki dosyalar (Dönem 3 uygulamaları Türkçe Dönem 3 tablolarından)
+const L_EN_SAYFA = n => `https://ogrenci-istanbultip.istanbul.edu.tr/en/content/class-${n}/`;
+Object.assign(LINKS, {
+  i1: [["Ders programı", "Dönem 1 İngilizce Tıp", GF("1RM4ejON-FnsDMZHBNGYwoNrtig9PTFBL")], L_AMFI,
+       ["Uygulama tablosu", "Medical skill practices · gruplara göre", GF("17rceoa2F3sG6YERhr_-uEGO-PR_3MA1S")],
+       ["PDÖ programı", "Molecular Basis of Life · gruplar, eğiticiler, salonlar", GF("1QuOwaOkygoXl9VC4gksjFRBQr6KW2yM5")],
+       ["Öğrenci listesi", "Grup ve alt gruplar", GF("1l1KksiUa2KEmzBkzdHjk5PtqExiz2eqa")],
+       ["Sınav kuralları", "Dönem 1 İngilizce · 2025–2026", GF("1kvqb4G1z_qKoudk_XGKzQoCeYPF2RJBw")],
+       ["Ders kredileri", "Dönem 1 İngilizce", GF("1pbeNjNCFbeEq38BvKlHww4LwOtLpkZy-")]],
+  i2: [["Ders programı", "Dönem 2 İngilizce Tıp", GS("124piafnwwDABuaDRt_tiOHCQR72HwiYqw_lPxfn3GVU") + "/edit"], L_AMFI,
+       ["Uygulama tablosu", "Practicum table · gruplara göre", GS("1SjEJVjfrmDqrCp2HWnsiz_eIlHO7xC5oELQWRqrKbzk") + "/edit"],
+       ["PDÖ programı", "Metabolism · gruplar, eğiticiler, salonlar", GF("1iRwPw1T4BAre98WH4vog8FJrAGHZmj6e")],
+       ["Öğrenci listesi", "Grup ve alt gruplar", GF("1xLEHEnFMoVBK2MaAOAimI779PMneJMSv")],
+       ["Sınav kuralları", "Dönem 2 İngilizce · 2026–2027", "https://cdn.istanbul.edu.tr/FileHandler2.ashx?f=term-ii-exam-rules-2026-2027.pdf"],
+       ["Ders kredileri", "Dönem 2 İngilizce", GF("1giTg_T8DBeTQMqEqJ_f15tMinhk8A8J8")]],
+  i3: [["Ders programı", "Dönem 3 İngilizce Tıp", GS("172RQKAcj93egGt8wpz81iSztYqakCrLC89WAdrz2fSo") + "/edit"], L_AMFI,
+       ...["Hasta başı · A grubu", "Hasta başı · B grubu", "Öğretim üyesi uygulaması · A grubu", "Öğretim üyesi uygulaması · B grubu",
+           "Mikrobiyoloji-patoloji uygulama programı"].map(t => LINKS[3].find(l => l[0] === t)),
+       ["Mikrobiyoloji-patoloji öğrenci listesi", "İngilizce Tıp uygulama grupları", GF("1xaX862zas4HaaeRFyC751jT73cSKQvrz")],
+       ["Öğrenci listesi", "Uygulama grupları (Türkçe Dönem 3 listesi)", LINKS[3].find(l => l[0] === "Öğrenci listesi")[2]],
+       ["Sınav kuralları", "Dönem 3 İngilizce · 2026–2027", "https://cdn.istanbul.edu.tr/FileHandler2.ashx?f=term-iii-measurement-and-evaluation-rules-2026-2027_639274033528849230.pdf"],
+       ["Ders kredileri", "Dönem 3 İngilizce", GF("1rRVNFDYFgfHmfJKO7rD-J4V2b8DfsZ9s")]],
+  i4: [["Rotasyon tablosu ve ders programları", "Dönem 4 İngilizce Tıp", GF("13p6n6nn7o99vNMH3bR17jfGF6M_bziV1")], L_AMFI,
+       ["Öğrenci listesi", "Gruplar ve alt gruplar", GF("1ICAY4dJVFJvJ9DgDN7JkjiigcNj47B2p")],
+       ["Sınav kuralları", "Dönem 4 İngilizce", "https://cdn.istanbul.edu.tr/FileHandler2.ashx?f=class-4-exam-rules.docx"],
+       ["Ders kredileri", "Dönem 4 İngilizce", GF("1_NE59f8_6q53-Fu1nbhLJIZVeAg_IYXd")]],
+  i5: [["Ders programı", "Dönem 5 İngilizce Tıp", GF("1QqJv1ulKTcocCBEIQfBUdd4US2Vgmqn4")], L_AMFI,
+       ["Öğrenci listesi", "Gruplar ve alt gruplar", GF("1UpDlpyRFWpXKQ3LrikIQJEow6Aw3J39j")],
+       ["Sınav kuralları", "Dönem 5 İngilizce", "https://cdn.istanbul.edu.tr/FileHandler2.ashx?f=class-5-exam-rules.docx"],
+       ["Ders kredileri", "Dönem 5 İngilizce", GF("1gL17DT1f2GRBAHkF3ezFzacw9JfdxNZk")]],
+  i6: [["Rotasyon tablosu", "Dönem 6 İngilizce · 2026–2027", GF("1bMuBo3T_oDyntux9ot4ktzAlhZGECI6P")],
+       ["Öğrenci listesi", "Staj grupları", GF("1yKpyHJtgXvn4aFlMRrR82QDT9SPReIrV")],
+       ["Zorunlu stajlar", "Dönem 6 İngilizce", GF("1oogHq9J-mnfIQNnmmY8Ty4AgeWZJvdXB")],
+       ["Seçmeli stajlar", "Dönem 6 İngilizce", GF("1ojD32JjaGj-zEDsiRVI4MvOmlWF-NEO5")],
+       ["Dönem 6 sayfası", "İstanbul Tıp öğrenci sayfası (İngilizce)", L_EN_SAYFA(6)]]
+});
 function renderLinks(){
-  const n = me ? me.k || "1" : "1", g = n === "3" ? me.g : null;
+  const n = me ? me.k || "1" : "1", g = n === "3" || n === "i3" ? me.g : null;
   const list = (LINKS[n] || []).filter(l => !l[3] || !g || l[3] === g).concat(L_COMMON);
   $("linksList").innerHTML = list.map(([t, sub, href]) => `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(t)}<span>${esc(sub)}</span></a>`).join("");
 }
@@ -3744,7 +3821,10 @@ function chipsOf(n, tags){
   if (n === 6) return t.length ? [`Staj grubu ${esc(t[t.length - 1])}`] : [];   // dörtlü grup (rotasyon tablosundaki sütun)
   for (const x of t){
     if (n === 2 && x === "an:?") continue;   // anatomi salon listesinde yok: etiket gösterilmez
+    if (/^teyit:|^kismi$/.test(x)) continue;   // İngilizce Tıp: "teyit et" notunun etiketi (notu hesabın altında yazılır)
+    if (/^pdo:\d+$/.test(x)){ out.push(`PDÖ ${esc(x.slice(4))}. grup`); continue; }   // İngilizce Tıp Dönem 1: PDÖ grupları numaralı
     if (/^pdo:/.test(x)){ out.push(`PDÖ ${esc(x.slice(4))}`); continue; }
+    if (/^İ\d$/.test(x)){ out.push(`Grup ${esc(x)}`); continue; }   // İngilizce Tıp Dönem 1–2 ana grupları (İ1, İ2)
     if (n === 2 && /^an:\d$/.test(x)){ out.push(`Anatomi ${esc(x.slice(3))}. grup`); continue; }
     if (n === 2 && /^anyer:\d+\.\d+$/.test(x)){ const [sa, ma] = x.slice(6).split("."); out.push(`${esc(sa)}. salon · ${esc(ma)}. masa`); continue; }
     if (n === 3 && /^mp:/.test(x)) out.push(`Mikro-Pato ${esc(x.slice(3))}`);
@@ -3873,7 +3953,7 @@ window.PROG = {
     const ex = [], seen = new Set(), dl = {};
     for (const e of D.events){
       const U = String(e.t || "").toLocaleUpperCase("tr"), own = !e.g || hit(e.g);
-      if (isSinav(U, me.d)){
+      if (sinavMi(e, me.d)){
         if (!own && !ana(e.g)) continue;
         const s = sinavSaati(e.t) || e.s, k = e.d + "|" + U.replace(/\s*\(?\s*(SAAT:?\s*)?\d{1,2}[.:]\d{2}.*$/, "") + "|" + own;
         if (seen.has(k)) continue; seen.add(k);
@@ -3912,7 +3992,9 @@ window.dispatchEvent(new Event("prog-ready"));
 (function(){
 "use strict";
 const $ = id => document.getElementById(id);
-const KEY = "itf_notlar_v1";
+// Türkçe ve İngilizce Tıp notları ayrı saklanır (ders listeleri farklı); program giriş yapan öğrencinin programıdır
+const KEY_TR = "itf_notlar_v1", KEY_EN = "itf_notlar_en_v1";
+let EN = false, KEY = KEY_TR;
 const W0 = {v:40, u:30, f:30};
 const OW = {v:40, u:0, f:60};
 const DEF1 = [
@@ -3930,7 +4012,8 @@ const DEF1 = [
   {id:"ai2", g:"o", k:"2", n:"Atatürk İlkeleri ve İnkılap Tarihi II", h:"Uzaktan · Vize 20 Nis · Final 4 Haz", ul:[], ow:true, w:OW},
   {id:"yd2", g:"o", k:"2", n:"Yabancı Dil II", h:"Uzaktan · Vize 20 Nis · Final 4 Haz", ul:[], ow:true, w:OW}
 ];
-const DEFS = {1: DEF1};
+const DEFS_TR = {1: DEF1};
+let DEFS = DEFS_TR;
 // Dönem 2–6: zorunlu dersler ve AKTS, İTF 2026–2027 müfredat ders listesinden (kod, ad, AKTS)
 const mk = (g, list) => list.map(([code, n, k, x]) => {
   const d = {id:"c" + code, g, k:String(k), n, ul:[]};
@@ -3951,7 +4034,8 @@ DEFS[6] = mk("d", [[6118,"İç Hastalıkları",9],[6216,"Acil Cerrahi ve Genel C
 const AY = ["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
 const gun = iso => `${+iso.slice(8, 10)} ${AY[+iso.slice(5, 7) - 1]}`;
 const aralik = (a, b) => a === b ? gun(a) : a.slice(0, 7) === b.slice(0, 7) ? `${+a.slice(8, 10)}–${gun(b)}` : `${gun(a)}–${gun(b)}`;
-const SD = {1:{}, 2:{}, 3:{}};
+const SD_TR = {1:{}, 2:{}, 3:{}};
+let SD = SD_TR;
 {
   const bI = "Uygulama: Biyokimya 29 Haz, Tıbbi biyoloji 9 Tem, Biyofizik 12 Tem";
   Object.assign(SD[1], {
@@ -4002,7 +4086,7 @@ const SD = {1:{}, 2:{}, 3:{}};
   SD[3][3256] = {yok:"Sınav kurallarında bu ders için ayrı bir sınav tarihi yok."};
 }
 // Dönem 4–5: ders → dilim (kurallardaki etki oranı tabloları); kuramsal = dilim (bitirme) sınavı, sz = dersin kendi sınavı
-const KD = {
+const KD_TR = {
   4:{dl:{ic:/İÇ HASTALIKLARI/, co:/ÇOCUK SAĞLIĞI/, ce:/^CERRAHİ/, kv:/KARDİYOVASKÜLER/},
      dx:{ic:/İÇ HASTALIKLARI DİLİMİ.*BİTİRME/, co:/ÇOCUK SAĞLIĞI DİLİMİ.*BİTİRME/, ce:/^CERRAHİ DİLİMİ.*BİTİRME/, kv:/KARDİYOVASKÜLER DİLİMİ.*BİTİRME/},
      c:{4076:["ic", /İÇ HAST.*SÖZLÜ/], 4073:["ic"], 4075:["co", /ÇOCUK SAĞLIĞI.*SÖZLÜ/], 4085:["co"], 4074:["ce", /GENEL CERRAHİ.*SÖZLÜ/], 4077:["ce", /KADIN HAST.*SÖZLÜ/], 4086:["ce"],
@@ -4017,15 +4101,126 @@ const KD = {
         5116:["se", /^(TIBBİ )?FARMAKOLOJİ SINAV/, "Farmakoloji (sözlü/olgu)"], 5095:["se"],
         5086:["he"], 5115:["he"], 5326:["he"], 5114:["he", /TIBBİ ETİK SINAV/, "Tıbbi Etik sınavı"]}}
 };
+let KD = KD_TR;
+/* ---------- İngilizce Tıp (2026–2027) ----------
+   Dersler ve AKTS: İngilizce Tıp kredi tabloları (ders adları tablodaki gibi; seçmeli dersler listede yok, "Ders ekle" ile eklenir).
+   Oranlar: İngilizce sınav kuralları Türkçe kuralların çevirisi; dilim %40 + dönem sınavı %60, Dönem 4–5 ders oranları tablolardaki gibi.
+   Sınav tarihleri: İngilizce ders programındaki sınav satırları. Kaynaklarda çelişen yerlerde "teyit et" notu var. */
+const DEFS_EN = {
+  1: mk("d", [[1101,"Introduction to Medicine",4],[1105,"Molecular Basis of Life",9],[1156,"Cell",9],[1106,"Tissue",9],[1102,"Life Stages",5],[1108,"Movement",4],
+              [1162,"Medical Skills Laboratory I",6]])
+     .concat(mk("o", [[1001,"Turkish Language I",2,{w:OW}],[1,"Atatürk's Principles and History of the Revolution I",2,{w:OW}],
+                      [1002,"Turkish Language II",2,{w:OW}],[5,"Atatürk's Principles and History of the Revolution II",2,{w:OW}]])),
+  2: mk("d", [[2115,"Blood and Immune System",5],[2116,"Circulation I",7],[2117,"Respiration I",5],[2118,"Metabolism",4],[2119,"Digestion I",5],[2120,"Endocrine I",4],
+              [2121,"Urogenital and Reproductive I",6],[2122,"Nerve and Sense I",11],[2123,"Pathology and Introduction to Clinics",7],[2124,"Medical Skills Laboratory II",4]]),
+  3: mk("d", [[3009,"Semiology",6],[3003,"Blood and Immune System II",6],[3007,"Movement II",6],[3004,"Circulation II",6],[3010,"Respiration II",6],
+              [3006,"Endocrine - Metabolism II",6],[3005,"Digestion II",6],[3011,"Urogenital and Reproductive II",6],[3008,"Nerve and Sense II",6],
+              [3001,"Medical Skills Laboratory III (A)",2],[3002,"Medical Skills Laboratory III (B)",2]]),
+  4: mk("d", [[4153,"Internal Medicine",13,50],[4151,"Child Health and Diseases",15,{w:{v:50,u:0,f:50}, h:"Kuramsal %50 + sözlü %50 (hasta formu %20, kanıta dayalı %20, sözlü %60)"}],
+              [4152,"General Surgery",7,50],[4154,"Obstetrics and Gynecology",9,50],[4156,"Cardiology",4,50],[4157,"Clinical Pharmacology",4,100],
+              [4150,"Biostatistics & Medical Informatics",2,100],[4155,"Department of Heart and Vascular Surgery",1,50],[4158,"Oncology",1,100],[4159,"Radiodiagnostics",1,100],
+              [4160,"Medical Genetics",1,100]]),
+  5: mk("d", [[5005,"Chest Diseases",5,50],[5008,"Orthopaedics and Traumatology",5,50],
+              [5025,"The Diagnosis of Symptoms and Diagnosis of Treatment",5,{w:{v:60,u:20,f:20}, lb:{v:"İç Hastalıkları", u:"Çocuk Sağlığı", f:"Tıbbi Farmakoloji"}, h:"İç H. %60 (kuramsal %80 + hasta başı %20) · Çocuk %20 (kuramsal %80 + uygulama %20) · Farmakoloji %20 (sözlü/olgu)"}],
+              [5001,"Dermatology",4,60],[5015,"Public Medicine",4,60],[5013,"Forensic Medicine",3,100],[5002,"Otorhinolaryngology",3,50],[5022,"Neurology",3,50],[5023,"Psychiatry",3,50],
+              [5014,"Medical Pharmacology (Clinical Toxicology)",3,100],[5010,"Family Medicine",2,100],[5006,"Anesthesiology and Reanimation",2,100],
+              [5007,"Physical Medicine and Rehabilitation",2,50],[5004,"Thoracic Surgery",2,100],[5003,"Ophthalmology",2,60],[5026,"Clinical Bacteriology and Infectious Diseases",2,100],
+              [5018,"Plastic and Reconstructive Surgery",2,100],[5019,"Radiation Oncology",2,100],[5017,"Urology",2,50],[5021,"Neurosurgery",1,50],[5024,"Pediatric Psychiatry",1,100],
+              [5016,"Medical Ethics Case Discussions",1,100]]),
+  6: []
+};
+const SD_EN = {1:{}, 2:{}, 3:{}};
+{
+  const teyitBut = "İngilizce programda bu dilimin bütünleme tarihi Türkçe programdakinden farklı (Türkçe programda Ekim–Ocak dilimlerinin bütünlemesi 1 Tem, Şubat–Haziran dilimlerininki 13 Tem). İngilizce programdaki tarih gösterildi; teyit et.";
+  Object.assign(SD_EN[1], {
+    1101:{v:"19 Eki", f:"22 Oca",
+          u:"Yaralı taşıma, kırık-çıkıkta ilk yardım, temel yaşam desteği ve mikroskop kullanma · Programda 19 Oca (yatay geçiş ve alttan alanlar için yazılı) · Mikroskop değerlendirmesi telafisi 19 Eki",
+          b:"Kuramsal 13 Tem · Uygulama: Kırık-çıkık 29 Haz, Temel yaşam desteği 29 Haz, Mikroskop 29 Haz, Yaralı taşıma 2 Tem",
+          not:"Bu uygulamaların senin için hangi gün değerlendirileceği İngilizce programda açık yazmıyor; teyit et. " + teyitBut},
+    1105:{v:"13 Oca", f:"22 Oca", u:"Tıbbi biyoloji 18 Oca · Fizyoloji 21 Oca · Biyofizik 21 Oca · Dilimi alttan alanlar: Biyokimya 18 Oca",
+          b:"Kuramsal 13 Tem · Uygulama: Biyokimya 29 Haz, Tıbbi biyoloji 9 Tem, Biyofizik 12 Tem", not:teyitBut},
+    1156:{v:"13 Oca", f:"22 Oca", u:"Tıbbi biyoloji 18 Oca · Mikrobiyoloji 20 Oca · Biyofizik 21 Oca · Dilimi alttan alanlar: Biyokimya 18 Oca",
+          b:"Kuramsal 13 Tem · Uygulama: Mikrobiyoloji 28 Haz, Biyokimya 29 Haz, Tıbbi biyoloji 9 Tem, Biyofizik 12 Tem", not:teyitBut},
+    1106:{v:"13 May", f:"22 Haz", u:"Tıbbi biyoloji 14 Haz · Histoloji 15 Haz · Fizyoloji 15 Haz · Biyokimya 15 Haz",
+          b:"Kuramsal 1 Tem · Uygulama: Tıbbi biyoloji 9 Tem, Fizyoloji 9 Tem, Histoloji 12 Tem, Biyofizik 12 Tem",
+          not:"İngilizce programda bu dilimin uygulama sınavlarında Biyokimya, bütünlemesinde Biyofizik yazıyor; teyit et. " + teyitBut},
+    1102:{v:"13 May", f:"22 Haz", b:"Kuramsal 1 Tem", not:teyitBut},
+    1108:{v:"7 Haz", f:"22 Haz", u:"Histoloji 15 Haz · Fizyoloji 15 Haz · Biyokimya 15 Haz · Anatomi 17 Haz", b:"Kuramsal 1 Tem · Uygulama: Anatomi 8 Tem, Fizyoloji 9 Tem, Histoloji 12 Tem", not:teyitBut},
+    1162:{v:"13 Oca (Communication I) · 13 May (Communication II – Medical History)", f:"22 Oca · 22 Haz", b:"13 Tem · 1 Tem", k:"Vize 13 Oca, 13 May · Final 22 Oca, 22 Haz", not:teyitBut}
+  });
+  const uzNot = "İngilizce programda 11 Oca sınavı “repeat”, 22 Oca sınavı “supplementary” diye yazılmış; tarihler Türkçe programdaki final ve bütünleme tarihleriyle aynı olduğundan öyle gösterildi. Teyit et.";
+  const uz = (v, f, b, not) => ({v, f, b, uz:1, not});
+  SD_EN[1][1001] = uz("24 Ara 13:30", "11 Oca 12:00", "22 Oca 14:00", uzNot);
+  SD_EN[1][1] = uz("24 Ara 13:30", "11 Oca 12:00", "22 Oca 14:00", uzNot);
+  SD_EN[1][1002] = uz("20 Nis 12:00", "4 Haz 13:00", "25 Haz 13:00");
+  SD_EN[1][5] = uz("20 Nis 12:00", "4 Haz 13:00", "25 Haz 13:00");
+}
+{
+  const u1 = "Histoloji 6 Oca · Anatomi 7 Oca · Fizyoloji 8 Oca", b1 = "Uygulama: Fizyoloji 21 Haz, Histoloji 22 Haz, Anatomi 24 Haz";
+  const yaz14 = ad => `İngilizce programda 14 Haz sınav satırında yalnız Urogenital and Reproductive I yazıyor; ${ad} bu oturumda olduğu bütünleme satırından (12 Tem) ve Türkçe programdan çıkarıldı. Teyit et.`;
+  Object.assign(SD_EN[2], {
+    2115:{v:"19 Eki", f:"29 Ara", u:"Histoloji 6 Oca · Fizyoloji 8 Oca", b:"Kuramsal 25 Haz · Uygulama: Fizyoloji 21 Haz, Histoloji 22 Haz"},
+    2116:{v:"19 Eki", f:"29 Ara", u:u1, b:"Kuramsal 25 Haz · " + b1},
+    2117:{v:"24 Ara", f:"4 Oca", u:u1, b:"Kuramsal 28 Haz · " + b1},
+    2118:{v:"24 Ara", f:"4 Oca", u:"Biyokimya: İ1 grubu 14 Ara 08:30, İ2 grubu 14 Ara 10:30 · PDÖ oturumlarıyla değerlendirilir", b:"Kuramsal 28 Haz · Uygulama (alttan alanlar): Biyokimya 21 Haz"},
+    2119:{v:"24 Ara", f:"4 Oca", u:"Histoloji 6 Oca · Anatomi 7 Oca", b:"Kuramsal 28 Haz · Uygulama: Histoloji 22 Haz, Anatomi 24 Haz"},
+    2120:{v:"15 Mar", f:"14 Haz", u:"Histoloji 7 Haz · PDÖ oturumlarıyla değerlendirilir", b:"Kuramsal 12 Tem · Uygulama: Histoloji 6 Tem", not:yaz14("Endocrine I'in")},
+    2121:{v:"15 Mar", f:"14 Haz", u:"Biyokimya 8 Şub (İ1 ve İ2) · Histoloji 7 Haz · Anatomi 10 Haz", b:"Kuramsal 12 Tem · Uygulama: Histoloji 6 Tem, Anatomi 7 Tem",
+          not:"İngilizce programda 10 Haz anatomi sınavı “repeat examination” diye yazılmış; tarih Türkçe programdaki anatomi uygulama sınavıyla aynı olduğundan uygulama sınavı olarak gösterildi. Teyit et."},
+    2122:{v:"6 May", f:"16 Haz", u:"Histoloji 7 Haz · Fizyoloji 8 Haz · Anatomi 10 Haz", b:"Kuramsal 13 Tem · Uygulama: Fizyoloji 5 Tem, Histoloji 6 Tem, Anatomi 7 Tem"},
+    2123:{v:"4 Haz", f:"16 Haz", u:"Mikrobiyoloji 9 Haz · Patoloji 11 Haz", b:"Kuramsal 13 Tem · Uygulama: Patoloji 8 Tem, Mikrobiyoloji 9 Tem",
+          not:"İngilizce programda 9 Haz mikrobiyoloji sınavı “repeat”, 9 Tem sınavı “examination” diye yazılmış; tarihler Türkçe programdaki sıraya göre (önce sınav, sonra bütünleme) gösterildi. Teyit et."},
+    2124:{v:"24 Ara · 6 May (Bilimsel Araştırmaya Giriş)", f:"4 Oca · 14 Haz", u:"Beceri uygulamaları: uygulamalar sırasında değerlendirilir", b:"28 Haz · 12 Tem",
+          k:"Vize 24 Ara, 6 May · Final 4 Oca, 14 Haz", not:yaz14("Medical Skills Laboratory II'nin")}
+  });
+  const u3 = "Klinik bilimler sözlüsü 8–9 Haz · Mikrobiyoloji 10 Haz · Patoloji 11 Haz (yıl sonunda bir kez)", ub3 = "Uygulama: Klinik bilimler 29 Haz, Mikrobiyoloji 30 Haz, Patoloji 1 Tem";
+  const g3 = (v, f, b, ids) => ids.forEach(id => SD_EN[3][id] = {v, f, u:u3, b:`Kuramsal ${b} · ${ub3}`});
+  g3("17 Kas", "13 Oca", "6 Tem", [3003, 3007]);
+  g3("8 Oca", "15 Oca", "7 Tem", [3004, 3010]);
+  g3("30 Mar", "15 Haz", "8 Tem", [3006, 3005]);
+  g3("1 Haz", "16 Haz", "9 Tem", [3011, 3008]);
+  SD_EN[3][3009] = {v:"17 Kas", f:"13 Oca", u:"Klinik bilimler sözlüsü 8–9 Haz (uygulama notunun tamamı)", b:"Kuramsal 6 Tem · Uygulama: Klinik bilimler 29 Haz"};
+  SD_EN[3][3001] = {v:"8 Oca", f:"15 Oca", u:"Klinikte hasta izlemi: yeterlilik (Biyoistatistik dönem sınavının ön koşulu)", b:"Kuramsal 7 Tem"};
+  SD_EN[3][3002] = {v:"30 Mar (Bilimsel Okuma Yazma) · 1 Haz (Tıbbi Etik)", f:"16 Haz", b:"Kuramsal 9 Tem", k:"Vize 30 Mar, 1 Haz · Final 16 Haz",
+    not:"İngilizce programda dönem sınavı ve bütünleme satırlarında bu dilimden yalnız Tıbbi Etik yazıyor; Bilimsel Okuma Yazma bölümünün final ve bütünleme tarihini teyit et."};
+}
+// Dönem 4–5: dilim adları İngilizce programdaki gibi (Türkçe büyük harfe çevrilmiş halleriyle eşleşir); sınav satırları programda Türkçe yazılıyor.
+// Dördüncü öğe: dersin kendi bitirme sınavı (Klinik Farmakoloji programda ayrı bir bitirme sınavı olarak yazılı)
+const KD_EN = {
+  4:{dl:{ic:/^[İI]NTERNAL MED/, co:/^CH[İI]LD HEALTH/, ce:/^SURGERY/, kv:/^CARD[İI]OVASC/},
+     dx:{ic:/İÇ HASTALIKLARI DİLİMİ.*BİTİRME/, co:/ÇOCUK SAĞLIĞI DİLİMİ.*BİTİRME/, ce:/CERRAHİ DİLİMİ.*BİTİRME/, kv:/KARDİYOVASKÜLER DİLİMİ.*BİTİRME/},
+     c:{4153:["ic", /İÇ HAST.*SÖZLÜ/], 4157:["ic", null, null, /KLİNİK FARMAKOLOJİ.*BİTİRME/], 4151:["co", /ÇOCUK SAĞLIĞI.*SÖZLÜ/], 4160:["co"],
+        4152:["ce", /GENEL CERRAHİ.*SÖZLÜ/], 4154:["ce", /KADIN HAST.*SÖZLÜ/], 4158:["ce"],
+        4156:["kv", /KARDİYOLOJİ.*SÖZLÜ/], 4155:["kv", /KALP DAMAR.*SÖZLÜ/], 4150:["kv"], 4159:["kv"]}},
+  5:{dl:{se:/^THE D[İI]AGNOS[İI]S OF SYMPTOMS/, du:/^SENSORY/, go:/^CHEST/, yb:/^L[İI]FELONG/, he:/^LEGAL/, sp:/^SPEC[İI]F[İI]C/, no:/^NEUROPSYCH/},
+     dx:{se:/SEMPTOMDAN TEŞHİSE.*SINAV/, du:/DUYU DİLİMİ.*SINAV/, go:/GÖĞÜS HASTALIKLARI DİLİMİ/, yb:/YAŞAM\s*BOYU SAĞLIK DİLİMİ/, he:/HEKİMLİĞİN YASAL.*DİLİMİ/, sp:/SPESİFİK CERRAHİ DİLİMİ/, no:/NÖROPSİKİYATRİ DİLİMİ/},
+     c:{5002:["du", /KULAK BURUN BOĞAZ.*SÖZLÜ/], 5003:["du", /GÖZ HASTALIKLARI SÖZLÜ/], 5001:["du", /DERMATOLOJİ GÖRSEL/, "Görsel sınav"],
+        5005:["go", /GÖĞÜS HASTALIKLARI SÖZLÜ/], 5004:["go"], 5006:["go"],
+        5007:["yb", /FİZİK(S?E)?L TIP.*SÖZLÜ/], 5008:["yb", /ORTOPEDİ SÖZLÜ/], 5010:["yb"],
+        5018:["sp"], 5017:["sp", /ÜROLOJİ SÖZLÜ/], 5019:["sp"], 5021:["sp", /BEYİN VE SİNİR.*SÖZLÜ/],
+        5022:["no", /NÖROLOJİ SÖZLÜ/], 5023:["no", /^PSİKİYATRİ SÖZLÜ/], 5024:["no"],
+        5025:["se", /^(TIBBİ )?FARMAKOLOJİ SINAV/, "Farmakoloji (sözlü/olgu)"], 5026:["se"],
+        5013:["he"], 5014:["he"], 5015:["he"], 5016:["he", /TIBBİ ETİK SINAV/, "Tıbbi Etik sınavı"]}}
+};
+const DLAD_EN = {ic:"Internal Medicine Section", co:"Child Health and Diseases Section", ce:"Surgery Section", kv:"Cardiovascular Section",
+  se:"The Diagnosis of Symptoms and Diagnosis of Treatment", du:"Sensory Section", go:"Chest Diseases Section", yb:"Lifelong Health Section",
+  he:"Legal and Social Aspects of Medicine Section", sp:"Specific Surgical Section", no:"Neuropsychiatry Section"};
+// Türkçe ↔ İngilizce Tıp: ders listeleri, sınav tarihleri ve kayıtlı notlar birlikte değişir
+function setProg(en){
+  en = !!en; if (en === EN) return false;
+  EN = en; KEY = en ? KEY_EN : KEY_TR; DEFS = en ? DEFS_EN : DEFS_TR; SD = en ? SD_EN : SD_TR; KD = en ? KD_EN : KD_TR;
+  return true;
+}
+setProg(!!window.PROG_EN);
 const DLAD = {ic:"İç Hastalıkları", co:"Çocuk Sağlığı", ce:"Cerrahi", kv:"Kardiyovasküler", se:"Semptomdan Teşhise", du:"Duyu", go:"Göğüs Hastalıkları", yb:"Yaşam Boyu Sağlık", he:"Hekimliğin Yasal ve Toplumsal Yönü", sp:"Spesifik Cerrahi Dallar", no:"Nöropsikiyatri"};
 const saatli = e => gun(e.d) + (e.s ? " " + e.s : "");
 // bir dersin sınav satırları: {kisa, rows:[[etiket, metin]], not}
 function sinavOf(c, n = S.n){
   const code = +String(c.id).replace(/^c/, "");
   if (n === 1 || n === 2 || n === 3){
-    const x = SD[n][n === 1 ? c.id : code]; if (!x) return null;
+    const x = SD[n][n === 1 && !EN ? c.id : code]; if (!x) return null;
     if (x.uz) return {kisa:`Uzaktan · Vize ${x.v.split(" ").slice(0, 2).join(" ")} · Final ${x.f.split(" ").slice(0, 2).join(" ")}`,
-      rows:[["Vize (uzaktan, online)", x.v], ["Final (uzaktan, online)", x.f], ["Bütünleme (uzaktan)", x.b]]};
+      rows:[["Vize (uzaktan, online)", x.v], ["Final (uzaktan, online)", x.f], ["Bütünleme (uzaktan)", x.b]], not:x.not};
     if (x.yok) return {kisa:"", rows:[], not:x.yok};
     let u = x.u;
     const P = window.PROG && window.PROG.sinavlar && +window.PROG_DONEM === n ? window.PROG.sinavlar() : null;
@@ -4041,21 +4236,21 @@ function sinavOf(c, n = S.n){
     const rows = [["Vize (dilim sınavı)", x.v], [n === 1 ? "Final (kuramsal)" : "Final (dönem sınavı, kuramsal)", x.f]];
     if (u) rows.push(["Uygulama sınavı", u]);
     rows.push(["Bütünleme", x.b]);
-    return {kisa:x.k || `Vize ${x.v} · Final ${x.f}`, rows};
+    return {kisa:x.k || `Vize ${x.v} · Final ${x.f}`, rows, not:x.not};
   }
   if (n !== 4 && n !== 5) return null;
   const K = KD[n], cf = K.c[code]; if (!cf) return null;
   const [dk, szRe, szAd] = cf;
   if (!dk) return {kisa:"", rows:[], not:"Sınav kurallarındaki dilim tablolarında bu ders için ayrı bir sınav yok."};
   const P = window.PROG && window.PROG.sinavlar && +window.PROG_DONEM === n ? window.PROG.sinavlar() : null;
-  const dlAd = `${DLAD[dk]} dilimi`;
-  if (!P) return {kisa:dlAd, rows:[["Dilim", dlAd]], not:`Sınav tarihleri gruba göre değişir. Dönem ${n} öğrenci numaranla giriş yaparsan grubunun tarihleri burada görünür.`};
+  const dlAd = EN ? DLAD_EN[dk] : `${DLAD[dk]} dilimi`;
+  if (!P) return {kisa:dlAd, rows:[["Dilim", dlAd]], not:`Sınav tarihleri gruba göre değişir. ${EN ? "İngilizce Tıp " : ""}Dönem ${n} öğrenci numaranla giriş yaparsan grubunun tarihleri burada görünür.`};
   const ae = String.prototype.toLocaleUpperCase;
   const dr = Object.entries(P.dl).filter(([k]) => K.dl[dk].test(ae.call(k, "tr").replace(/^\s+/, ""))).map(([, r]) => r).sort((a, b) => a[0].localeCompare(b[0]))[0] || null;
   const rows = [["Dilim", dlAd + (dr ? ` · ${aralik(dr[0], dr[1])}` : "")]];
   const yaz = list => { const o = list.filter(e => e.own), l = o.length ? o : list; return l.map(saatli).join(" · ") + (o.length ? "" : " (grubunun programında yazan)"); };
   let kisa = [];
-  const kur = P.ex.filter(e => K.dx[dk].test(e.t));
+  const kur = P.ex.filter(e => (cf[3] || K.dx[dk]).test(e.t));
   let kurTxt;
   if (kur.length) kurTxt = yaz(kur);
   else if (n === 4){
@@ -4523,6 +4718,8 @@ function renderDsel(){
     const d = +b.dataset.d; b.setAttribute("aria-pressed", String(d === S.n)); b.classList.toggle("mine", d === MINE);
     b.title = d === MINE ? "Senin dönemin" : ""; b.setAttribute("aria-label", `Dönem ${d}` + (d === MINE ? " (senin dönemin)" : ""));
   });
+  $("ntDsel").previousElementSibling.textContent = EN ? "İngilizce Tıp · Dönem" : "Dönem";
+  $("ntEnNot").hidden = !(EN && S.n === 1);
   window.NT_DONEM = S.n; window.dispatchEvent(new CustomEvent("nt-donem", {detail:S.n}));
   $("ntInfoD").hidden = TYP[S.n] !== "dilim"; $("ntInfoK").hidden = TYP[S.n] !== "klinik"; $("ntInfoS").hidden = TYP[S.n] !== "staj";
   // Dönem 6'da sınav yok: yaklaşan sınavlar ve sınav oranları gizlenir
@@ -4547,11 +4744,14 @@ function renderD6(){
 // giriş yapan öğrencinin dönemi: ilk girişte (ya da dönem değişince) not sayfası o dönemde açılır; sonra seçtiğin dönem korunur
 function onProg(n){
   MINE = +n || 0;
+  // İngilizce Tıp öğrencisi girince (ya da çıkınca) ders listeleri ve kayıtlı notlar o programınkilerle değişir
+  if (setProg(!!window.PROG_EN && MINE > 0)){ OPEN.clear(); MORE.clear(); ALL = loadAll(); useDonem(ALL.d); wInputs(); }
   renderD6();
   if (MINE === 6) return;
   let seen = null; try { seen = localStorage.getItem("nt_progSeen"); } catch(e){}
-  if (MINE && String(MINE) !== seen){
-    try { localStorage.setItem("nt_progSeen", String(MINE)); } catch(e){}
+  const sk = (EN ? "i" : "") + MINE;
+  if (MINE && sk !== seen){
+    try { localStorage.setItem("nt_progSeen", sk); } catch(e){}
     if (MINE !== S.n){ OPEN.clear(); MORE.clear(); useDonem(MINE); save(); renderDsel(); wInputs(); renderList(); return; }
   }
   renderDsel();

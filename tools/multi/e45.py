@@ -105,6 +105,16 @@ def program(sheets, donem, warn):
     if ad is None:
         raise KaynakHatasi("ders", "ders tablosu sayfası ('TIME TABLE') bulunamadı")
     ev = d45.weekly(hazirla(sheets[ad]), "A", donem, warn, ad, baslik=bolum_adi, uyg=UYG)
+    for e in ev:
+        if e.get("k"):
+            continue
+        t = up(e.get("t", ""))
+        # Türkçe Tıp'taki "SEÇMELİ STAJ" satırı gibi seçmeli staj olarak gösterilir
+        if re.match(r"ELECTIVE\b", t):
+            e["k"] = "sec"
+        # İngilizce programdaki "GÖZ HASTALIKLARI SÖZLÜ 13:00" gibi satırlar ("SINAV" sözcüğü yok) sınavdır
+        elif re.search(r"\bSÖZLÜ\b", t):
+            e["k"] = "exam"
     return ev, ad
 
 
