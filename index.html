@@ -2102,6 +2102,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
     <button class="dr" type="button" data-go="kilavuz" style="--c:#2f6fd0"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg></span><b>Kullanım kılavuzu</b><svg class="dch" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="dr" type="button" data-go="sss" style="--c:#d49a1f"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.8-2.5 2.2-2.5 4"/><path d="M12 17.5v.5"/></svg></span><b>Sık sorulan sorular</b><svg class="dch" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="dr" type="button" data-go="yasal" style="--c:#8b5cc8"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><b>Kullanım koşulları ve gizlilik</b><svg class="dch" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="dr" type="button" data-go="bildir" style="--c:#d0475c"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4M12 14h.01"/></svg></span><b>Geri bildirim: Hata bildir, öneride bulun</b><svg class="dch" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="dr" type="button" data-go="iletisim" style="--c:#e2734a"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg></span><b>İletişim</b><svg class="dch" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
   <p class="dsec">Bölümler</p>
@@ -5326,7 +5327,10 @@ let gorseller = [];   // {blob, url}
 // formu açmadan önce bakılan sayfa (teknik bilgi olarak eklenir)
 let onceki = "Ana ekran";
 window.addEventListener("hm-route", () => {
-  if (document.body.dataset.route !== "bildir") { const t = $("brandSec") && $("brandSec").textContent; if (t) onceki = t; }
+  if (document.body.dataset.route !== "bildir") {
+    const t = $("brandSec") && $("brandSec").textContent; if (t) onceki = t;
+    if (!$("bfOk").hidden) sifirla();   // teşekkür ekranı bir kez görünür; sayfa yeniden açılınca boş form gelir
+  }
   else turnstileHazirla();
 });
 
@@ -5438,13 +5442,14 @@ form.addEventListener("submit", async e => {
     send.disabled = false; send.textContent = "Gönder";
   }
 });
-$("bfAgain").addEventListener("click", () => {
+function sifirla(){
   form.reset(); gorseller.forEach(g => URL.revokeObjectURL(g.url)); gorseller = []; ciz();
   konu.disabled = true; konu.innerHTML = `<option value="">Önce bildirim türünü seçin</option>`; metinler("");
   $("bfBasC").textContent = "0/80"; $("bfMetC").textContent = "0/2000"; $("bfWho").hidden = true;
   if (window.turnstile && tsId !== null) window.turnstile.reset(tsId);
-  $("bfOk").hidden = true; form.hidden = false; scrollTo(0, 0);
-});
+  $("bfOk").hidden = true; form.hidden = false;
+}
+$("bfAgain").addEventListener("click", () => { sifirla(); scrollTo(0, 0); });
 if (document.body.dataset.route === "bildir") turnstileHazirla();
 })();
 </script>
