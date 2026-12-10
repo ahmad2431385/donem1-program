@@ -11,6 +11,7 @@ on:
   #   yapılır; hiçbiri değişmediyse iş biter (derleme, kayıt, yayın yok). Bir dosya indirilemezse karar
   #   verilmez, bir sonraki saat başı tam güncelleme her şeyi yeniden dener ve hatayı bildirir.
   # - Sınav kuralları ve kredi dosyaları (Sınav·Not) 14 günde bir kontrol edilir (tools/watch_son.txt).
+  # - Kaynak bekçisi 3 saatte bir fakültenin sayfalarını tarar: yeni yüklenen ya da kaldırılan dosya (tools/kaynak_bekci.py).
   # Diğer tetiklemeler birkaç saniyede biter. Elle çalıştırırken "saate bakmadan" seçilirse tam güncelleme yapılır.
   workflow_dispatch:
     inputs:
@@ -158,6 +159,21 @@ jobs:
           [ "$code" = 0 ] || [ "$code" = 4 ] && date -u +%Y-%m-%d > out/watch_son.txt
           echo "code=$code" >> "$GITHUB_OUTPUT"
 
+      # Kaynak bekçisi: fakülte yeni bir program/liste dosyası yükledi mi, Hemsefer'in okuduğu dosya fakültenin sayfasından
+      # kalktı mı? (fakültenin öğrenci sayfaları ve Drive klasörleri; 3 saatte bir, yaklaşık 20 saniye). Yayını etkilemez;
+      # yeni/kalkan dosya bir kez, okunan dosyanın kaybolması giderilene kadar "Bildirim" adımıyla e-postayla bildirilir.
+      - name: Kaynak bekçisi (3 saatte bir)
+        if: steps.kaynak.outputs.devam == '1'
+        id: bekci
+        run: |
+          set +e
+          son=$(python3 -c "import json;print(json.load(open('tools/kaynak_bekci_durum.json')).get('zaman',''))" 2>/dev/null)
+          gecen=999999; [ -n "$son" ] && gecen=$(( $(date -u +%s) - $(TZ=Europe/Istanbul date -d "$son" +%s) ))
+          if [ "$gecen" -ge 10500 ]; then
+            timeout 300 python3 tools/kaynak_bekci.py --envanter tools/kaynak_envanter.json --out out/kaynak_envanter.json --rapor out/kaynak_bekci.json
+          else echo "Son tarama $((gecen / 60)) dakika önce; bu sefer atlandı."; fi
+          exit 0
+
       - name: Veriyi depoya kaydet
         id: kaydet
         if: steps.kaynak.outputs.devam == '1'
@@ -172,8 +188,10 @@ jobs:
             cp out/ogr.json out/d[2-6].json out/i[1-6].json . 2>/dev/null || true
             [ -f out/watch.json ] && cp out/watch.json tools/watch.json
             [ -f out/watch_son.txt ] && cp out/watch_son.txt tools/watch_son.txt
+            [ -f out/kaynak_envanter.json ] && cp out/kaynak_envanter.json tools/kaynak_envanter.json
+            [ -f out/kaynak_bekci.json ] && cp out/kaynak_bekci.json tools/kaynak_bekci_durum.json
             echo "${{ steps.kaynak.outputs.imza }}" > tools/kaynak_imza.txt
-            git add data.json ogr.json d[2-6].json i[1-6].json tools/watch.json tools/watch_son.txt tools/kaynak_imza.txt 2>/dev/null || git add data.json tools/kaynak_imza.txt
+            git add data.json ogr.json d[2-6].json i[1-6].json tools/watch.json tools/watch_son.txt tools/kaynak_imza.txt tools/kaynak_envanter.json tools/kaynak_bekci_durum.json 2>/dev/null || git add data.json tools/kaynak_imza.txt
             git commit -q -m "Program verisi güncellendi (otomatik kontrol)" || { echo "Değişiklik yok"; exit 0; }
             git push -q origin HEAD:main && break
             [ "$i" = 3 ] && exit 1

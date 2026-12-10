@@ -149,6 +149,16 @@ def jsonoku(p):
         return None
 
 
+def kaynak_link(k):
+    return k if k.startswith("http") else f"https://drive.google.com/file/d/{k}/view"
+
+
+def kaynak_bekci(out):
+    """Kaynak bekçisinin son raporu: bu çalışmada tarandıysa out/, yoksa depodaki son tarama (3 saatte bir taranır)."""
+    return jsonoku(os.path.join(out, "kaynak_bekci.json")) or \
+        jsonoku(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kaynak_bekci_durum.json")) or {}
+
+
 def topla(out, steps, mod, devam, kurallar):
     """-> sorun listesi: {anahtar, donem (0 = bütün dönemler), dosya, link, sorun, etki}"""
     S = []
@@ -291,6 +301,23 @@ def topla(out, steps, mod, devam, kurallar):
              + ("SD_EN" if m and m.group(1) else "SD_TR") + " tablosu güncellenmeli.",
              ad="Sınav·Not sınav tarihleri (index.html)", url="")
 
+    # Kaynak bekçisi: Hemsefer'in okuduğu dosya fakültenin sayfasında artık yok (yerine yeni dosya konmuş olabilir)
+    kb = kaynak_bekci(out)
+    for x in kb.get("eksik") or []:
+        ekle(0, None, "Hemsefer'in okuduğu dosya fakültenin öğrenci sayfasında ve klasörlerinde artık yok"
+             + (f" (önceki yeri: {x['onceki_yer']})" if x.get("onceki_yer") else "") + ".",
+             "Fakülte dosyayı yenisiyle değiştirmiş olabilir; Hemsefer eski dosyayı okumaya devam ediyor. Fakültenin sayfasındaki "
+             "yeni dosya bulunup Hemsefer'in kaynak kimliği güncellenmeli.", ad=x.get("aciklama") or "Kaynak dosya",
+             url=kaynak_link(x.get("kimlik", "")))
+    try:
+        son = dt.datetime.strptime(kb.get("son_basarili") or "", "%Y-%m-%d %H:%M")
+        if kb and not kb.get("basarili") and (dt.datetime.now(TZ).replace(tzinfo=None) - son).total_seconds() > 26 * 3600:
+            ekle(0, None, "Fakültenin öğrenci sayfaları 1 günden uzun süredir taranamıyor (kaynak bekçisi).",
+                 "Program etkilenmez; fakülte yeni bir dosya yüklerse ya da okunan dosyayı kaldırırsa bu süre içinde fark edilmez.",
+                 ad="Kaynak bekçisi", url="https://ogrenci-istanbultip.istanbul.edu.tr/tr/")
+    except ValueError:
+        pass
+
     # siteye yansıma: depoya kayıt ve yayın
     if (steps.get("kaydet") or {}).get("outcome") == "failure":
         ekle(0, None, "Derlenen veriler depoya kaydedilemedi.", "Bu güncellemedeki hiçbir değişiklik siteye yansımadı.", ad="Depoya kayıt", url="")
@@ -387,6 +414,21 @@ def main():
         iss = gh("POST", "/issues", {"title": "Hemsefer: sınav kuralları / kredi dosyası değişti", "body": t})
         gh("PATCH", f"/issues/{iss['number']}", {"state": "closed", "state_reason": "completed"})
         print(f"değişen kural/kredi dosyası bildirildi: {iss['html_url']}")
+    KB = jsonoku(os.path.join(a.out, "kaynak_bekci.json")) or {}   # yalnız bu çalışmadaki tarama (bir kerelik haber)
+    if KB.get("yeni") or KB.get("kalkan"):
+        t = (f"@{sahip} Fakültenin öğrenci sayfalarındaki program, uygulama, amfi, ölçme ya da kredi bölümlerinde dosya değişikliği "
+             f"var ({zaman}). Hemsefer yalnız tanıdığı dosyaları okur; yeni dosyanın programı etkileyip etkilemediğine (ör. yeni sürüm, "
+             "telafi listesi) bakılmalı:\n\n"
+             + "".join(f"- **Yeni:** [{x.get('ad') or x['kimlik']}]({kaynak_link(x['kimlik'])}) · {x.get('yer', '')}\n" for x in KB.get("yeni") or [])
+             + "".join(f"- **Kaldırıldı:** {x.get('ad') or x['kimlik']} · {x.get('yer', '')}"
+                       + (f" (Hemsefer bunu okuyor: {x['okunuyor']})" if x.get("okunuyor") else "") + "\n" for x in KB.get("kalkan") or [])
+             + f"\nGünlük: {run_url}")
+        if a.yazdir:
+            print(t)
+        else:
+            iss = gh("POST", "/issues", {"title": "Hemsefer: fakültenin sayfasında yeni ya da kaldırılmış dosya", "body": t})
+            gh("PATCH", f"/issues/{iss['number']}", {"state": "closed", "state_reason": "completed"})
+            print(f"fakülte sayfasındaki dosya değişikliği bildirildi: {iss['html_url']}")
     tam = os.environ.get("DEVAM") == "1"
     for x in S:
         print(f"::error title={dad(x['donem']) if x['donem'] else 'Genel'} · {x['dosya']}::{x['sorun']} {x['etki']}")
