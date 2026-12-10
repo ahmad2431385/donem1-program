@@ -59,13 +59,11 @@ SOURCES_EN = {
            "ders": ("sheet", "124piafnwwDABuaDRt_tiOHCQR72HwiYqw_lPxfn3GVU"),
            "uyg": ("sheet", "1SjEJVjfrmDqrCp2HWnsiz_eIlHO7xC5oELQWRqrKbzk"),
            "pdo": ("xlsx", "1iRwPw1T4BAre98WH4vog8FJrAGHZmj6e")},
-    "i3": {"ogrenci": SOURCES[3]["ogrenci"],
+    # İngilizce Dönem 3: öğrenciler ve uygulamalar Türkçe Dönem 3 kaynaklarından (e3.py), ders programı İngilizce
+    "i3": {**{k: SOURCES[3][k] for k in ("ogrenci", "ders_A", "ders_B", "hastabasi_A", "hastabasi_B", "mikpat_liste",
+                                         "mikpat_prog", "ogruye_A", "ogruye_B")},
            "ders": ("sheet", "172RQKAcj93egGt8wpz81iSztYqakCrLC89WAdrz2fSo"),
-           "ders_A": SOURCES[3]["ders_A"],
-           "hastabasi_A": SOURCES[3]["hastabasi_A"],
-           "ogruye_A": SOURCES[3]["ogruye_A"],
-           "mikpat_liste": ("xlsx", "1xaX862zas4HaaeRFyC751jT73cSKQvrz"),
-           "mikpat_prog": SOURCES[3]["mikpat_prog"]},
+           "mikpat_liste_en": ("xlsx", "1xaX862zas4HaaeRFyC751jT73cSKQvrz")},
     "i4": {"ogrenci": ("xlsx", "1ICAY4dJVFJvJ9DgDN7JkjiigcNj47B2p"),
            "ders": ("xlsx", "13p6n6nn7o99vNMH3bR17jfGF6M_bziV1")},
     "i5": {"ogrenci": ("xlsx", "1UpDlpyRFWpXKQ3LrikIQJEow6Aw3J39j"),
@@ -74,7 +72,7 @@ SOURCES_EN = {
            "rot": ("xlsx", "1bMuBo3T_oDyntux9ot4ktzAlhZGECI6P")},
 }
 AMFI = ("sheet", "1uCfBw8_mRI47Am2SrijTiOYP71jl1ZWatu26sXrJLJw")
-OPTIONAL = {(2, "dikey"), (2, "pdo")}   # açılamazsa dönem yine derlenir, yalnız bu ek bilgi eksik kalır
+OPTIONAL = {(2, "dikey"), (2, "pdo"), ("i3", "mikpat_liste_en")}   # açılamazsa dönem yine derlenir, yalnız bu ek bilgi eksik kalır
 TUM = {**SOURCES, **SOURCES_EN}
 
 
