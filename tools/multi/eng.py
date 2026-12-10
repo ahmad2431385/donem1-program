@@ -125,6 +125,22 @@ def ekle_not(x, t, key="not"):
         x[key] = (x[key] + " " + t) if x.get(key) else t
 
 
+def ayni_saat_notu(ev):
+    """Ders programında aynı gün, aynı saat aralığına birden çok numaralı teorik ders ('9-…', '14-…') yazılmışsa:
+    hangisinin o saatte işleneceği kaynakta belli değil; ikisi de gösterilir, teyit notu düşülür. (Gruplara yazılmış
+    uygulama/sınav satırları aynı saatte olabilir; onlara dokunulmaz.)"""
+    gun = {}
+    for e in ev:
+        if e.get("g") or not e.get("s") or not re.match(r"\s*\d{1,3}\s*[-–.]\s*\S", e["t"]):
+            continue
+        gun.setdefault((e["d"], e["s"], e["e"]), []).append(e)
+    for (_, s, b), L in gun.items():
+        if len({x["t"] for x in L}) > 1:
+            for x in L:
+                ekle_not(x, f"Ders programında {s}–{b} saatine {len(L)} ayrı ders yazılmış; hangisinin bu saatte işleneceği "
+                            "kaynakta belli değil. Saatini dönem koordinatörlüğünden teyit et.")
+
+
 CELISKI = ("Ders programı ile uygulama tablosu bu oturum için farklı grup yazıyor (ders programı: {p}; uygulama tablosu: {t}). "
            "İki kaynaktaki kayıt da gösteriliyor; hangisine katılacağını dönem koordinatörlüğünden teyit et.")
 YAZIM = ("Ders programında bu oturumun grubu '{p}', uygulama tablosunda '{t}' yazılmış; uygulama tablosuna göre gösteriliyor. "

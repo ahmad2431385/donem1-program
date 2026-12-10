@@ -20,7 +20,7 @@ from collections import Counter
 from . import d2
 from .common import cell, clean, low, up, norm_no, ders_rows, amfi_rows, en_title, parse_date, KaynakHatasi
 from .e45 import dolgu
-from .eng import HARF, birlestir, ekle_not, dilim_duzelt, ust, pdo_listesi, amfi_etiket
+from .eng import HARF, birlestir, ekle_not, dilim_duzelt, ust, pdo_listesi, amfi_etiket, ayni_saat_notu
 
 def _etiket(v, buyuk):
     m = re.fullmatch(r"[İIi]\s*-?\s*([1-9])", clean(v))
@@ -59,7 +59,7 @@ def program(sheets, donem=2):
         for j in range(min(3, len(r))):
             if low(cell(r, j)) in ("start date", "date"):
                 r[j] = "TARİH"
-    ev = ders_rows(rows)
+    ev = ders_rows(rows, aralik=True)
     for e in ev:
         e.pop("g", None)   # Türkçe grup anması kuralı ('A-B GRUBU') İngilizce başlığa uygulanmaz
         e["t"] = dolgu(e["t"])
@@ -68,6 +68,7 @@ def program(sheets, donem=2):
         m = re.fullmatch(r"D[öÖoO]nem\s*-?\s*(\d)\s*\(\s*D[öÖoO]nem\s+S[ıIiİ]nav[ıIiİ]?\s*\)", e["t"].strip())
         if m and int(m.group(1)) != donem:
             e["t"] = f"SERBEST ÇALIŞMA (Dönem {m.group(1)} sınavı)"
+    ayni_saat_notu(ev)
     return ev
 
 

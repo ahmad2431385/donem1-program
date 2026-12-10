@@ -18,7 +18,7 @@ import re
 from . import d3
 from .common import cell, low, up, tr_title, norm_no, ders_rows, amfi_rows, KaynakHatasi
 from .e45 import dolgu
-from .eng import ekle_not, dilim_duzelt
+from .eng import ekle_not, dilim_duzelt, ayni_saat_notu
 
 TR_KAYNAK = ("ogrenci", "ders_A", "ders_B", "hastabasi_A", "hastabasi_B", "mikpat_liste", "mikpat_prog", "ogruye_A", "ogruye_B")
 ALT = re.compile(r"(?<![A-Za-zÇĞİÖŞÜçğıöşü0-9])([AB])\s*-?\s*([1-8])(?![0-9])")
@@ -56,11 +56,12 @@ def program(sheets):
         for j in range(min(3, len(r))):
             if low(cell(r, j)) in ("date", "start date"):
                 r[j] = "TARİH"
-    ev = ders_rows(rows)
+    ev = ders_rows(rows, aralik=True)
     if not ev:
         raise KaynakHatasi("ders", "İngilizce Dönem 3 ders programı okunamadı ('DATE' başlığı yok)")
     for e in ev:
         e["t"] = dolgu(e["t"])
+    ayni_saat_notu(ev)
     return ev
 
 

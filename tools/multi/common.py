@@ -312,8 +312,10 @@ def mentioned_groups(title):
     return sorted(set(re.findall(r"[A-H]", m.group(1)))) if m else None
 
 
-def ders_rows(rows, group_tag=None):
-    """'TARİH | Başlama | Bitiş | KONU | DİLİM ADI / ANABİLİM DALI | YER' düzenindeki ders programı."""
+def ders_rows(rows, group_tag=None, aralik=False):
+    """'TARİH | Başlama | Bitiş | KONU | DİLİM ADI / ANABİLİM DALI | YER' düzenindeki ders programı.
+    aralik=True (İngilizce Tıp): başlama hücresinde '08:30-09:30' gibi bir aralık yazılıysa (başlama ve bitiş sütunları
+    birleştirilmiş hücre) bitiş saati de oradan alınır."""
     events, hdr = [], None
     for r in rows:
         if hdr is None:
@@ -325,6 +327,10 @@ def ders_rows(rows, group_tag=None):
         if not day or not title:
             continue
         s, e = parse_time(cell(r, hdr + 1)), parse_time(cell(r, hdr + 2))
+        if aralik:
+            rs, rb = time_range(cell(r, hdr + 1))
+            if rs and rb and e in (None, s):
+                s, e = rs, rb
         konu, hoca = title, ""
         parts = re.split(r"\s*/\s*", title, maxsplit=1)
         if len(parts) == 2 and re.search(r"(Dr\.|Prof|Doç|Öğr|Uzm|Gör)", parts[1]):

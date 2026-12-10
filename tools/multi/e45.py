@@ -106,6 +106,14 @@ def program(sheets, donem, warn):
         raise KaynakHatasi("ders", "ders tablosu sayfası ('TIME TABLE') bulunamadı")
     ev = d45.weekly(hazirla(sheets[ad]), "A", donem, warn, ad, baslik=bolum_adi, uyg=UYG)
     for e in ev:
+        # "… BİTİRME SINAVI SAAT: 10.30" satırı tabloda 10:00 saatinde: metindeki saat ile satırın saati farklı
+        m = re.search(r"\bSAAT\s*:?\s*(\d{1,2})[.:](\d{2})", up(e.get("t", "")))
+        if m and e.get("s") and f"{int(m.group(1)):02d}:{m.group(2)}" != e["s"]:
+            x = f"{int(m.group(1)):02d}:{m.group(2)}"
+            t = (f"Programda bu satır {e['s']} saatinde, metninde ise saat {x} yazıyor; sınav listesinde {x} gösteriliyor. "
+                 "Saatini dönem koordinatörlüğünden teyit et.")
+            if t not in (e.get("not") or ""):
+                e["not"] = (e["not"] + " " + t) if e.get("not") else t
         if e.get("k"):
             continue
         t = up(e.get("t", ""))
