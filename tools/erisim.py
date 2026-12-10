@@ -190,7 +190,7 @@ def main():
                 sk.pop(h)
         print("Yalnız izinli numaralar açık:", len(izinli))
 
-    # 4) onay sıfırlama: {numara: "YYYY-AA-GG SS:DD"} → {karma: ISO zaman}; bu zamandan önceki yasal uyarı onayı geçersiz sayılır
+    # 4) onay sıfırlama: {numara: "YYYY-AA-GG SS:DD"} → {karma: ISO zaman}; bu zamandan önceki kullanım koşulları onayı geçersiz sayılır
     sifirla = {}
     oz = A.get("onay_sifirla") or {}
     if not isinstance(oz, dict):

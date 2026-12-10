@@ -1672,16 +1672,16 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
         <h2>Hemsefer'e hoş geldiniz!</h2>
         <div class="onay-metin">
           <p>Hemsefer resmî değildir. Bilgiler fakültenin asıl programlarından otomatik olarak alınır; asıl programlardaki hatalar ve değişiklikler buraya da yansır. <b>Ders, uygulama, sınav ve yerleri asıl programlardan teyit etmek sizin sorumluluğunuzdadır.</b> Teyit edilmemesinden ya da herhangi bir hatadan doğan sonuçlardan Hemsefer'in geliştiricisi sorumlu değildir.</p>
-          <div class="onay-link"><a href="#hakkinda">Hemsefer nedir?</a><a href="#yasal">Yasal uyarı ve gizlilik</a></div>
+          <div class="onay-link"><a href="#hakkinda">Hemsefer nedir?</a><a href="#yasal">Kullanım koşulları ve gizlilik</a></div>
         </div>
-        <p class="onay-zorunlu"><b>Hemsefer'i kullanmaya başlamadan önce Yasal uyarı ve gizlilik bölümünü mutlaka okuyunuz.</b> Kutucuğu işaretleyip onaylayana kadar programınız ve diğer bölümler görüntülenmez.</p>
-        <label class="onay-kutu" id="onayEtiket"><input type="checkbox" id="onayCb" disabled><span>Yasal uyarı ve gizlilik metnini okudum, anladım ve kabul ediyorum.</span></label>
-        <p class="onay-ipucu" id="onayIpucu">Kutucuğu işaretleyebilmek için önce <a href="#yasal">Yasal uyarı ve gizlilik</a> sayfasını açıp okuyunuz.</p>
+        <p class="onay-zorunlu"><b>Hemsefer'i kullanmaya başlamadan önce Kullanım koşulları ve gizlilik bölümünü mutlaka okuyunuz.</b> Kutucuğu işaretleyip onaylayana kadar programınız ve diğer bölümler görüntülenmez.</p>
+        <label class="onay-kutu" id="onayEtiket"><input type="checkbox" id="onayCb" disabled><span>Kullanım koşulları ve gizlilik metnini okudum, anladım ve kabul ediyorum.</span></label>
+        <p class="onay-ipucu" id="onayIpucu">Kutucuğu işaretleyebilmek için önce <a href="#yasal">Kullanım koşulları ve gizlilik</a> sayfasını açıp okuyunuz.</p>
         <button type="button" class="primary" id="onayBtn" disabled>Onaylıyorum</button>
       </div>
       <!-- onay verildikten sonra: açılır kapanır -->
       <details id="onayVerildi" hidden>
-        <summary><span class="onay-tik" aria-hidden="true">✓</span><span><b>Yasal uyarıyı kabul ettiniz</b><small id="onayTarih"></small></span></summary>
+        <summary><span class="onay-tik" aria-hidden="true">✓</span><span><b>Kullanım koşullarını kabul ettiniz</b><small id="onayTarih"></small></span></summary>
         <div class="onay-metin"></div>
       </details>
     </section>
@@ -1777,7 +1777,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
   </div>
   <button class="tmh-pill" id="tmhPill" type="button" hidden aria-label="Odak sayacına git"><span class="pd" aria-hidden="true"></span><b id="tmhPillT"></b></button>
 
-  <!-- ============ Hemsefer hakkında: tanıtım, kılavuz, sorular, yasal uyarı, iletişim ============ -->
+  <!-- ============ Hemsefer hakkında: tanıtım, kılavuz, sorular, kullanım koşulları, iletişim ============ -->
   <div id="infoView">
     <button type="button" class="ig-back" data-go="program">← Giriş ekranına dön</button>
 
@@ -1807,7 +1807,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
           <li><b>İşleme:</b> Kaynaklarda bir değişiklik varsa programa işlenir ve “Son değişiklikler” bölümüne eklenir.</li>
           <li><b>Size özel program:</b> Öğrenci numaranızı girdiğinizde yalnız sizin grubunuzun ve alt gruplarınızın dersleri gösterilir.</li>
         </ol>
-        <p class="ig-note">Hemsefer kaynaklarda ne yazıyorsa onu gösterir. Asıl programlarda bir hata ya da eksik varsa Hemsefer'e de yansır. Ayrıntılar için <a href="#yasal">Yasal uyarı</a> sayfasına bakınız.</p>
+        <p class="ig-note">Hemsefer kaynaklarda ne yazıyorsa onu gösterir. Asıl programlarda bir hata ya da eksik varsa Hemsefer'e de yansır. Ayrıntılar için <a href="#yasal">Kullanım koşulları</a> sayfasına bakınız.</p>
       </div>
       <div class="card">
         <h3>Adı neden Hemsefer?</h3>
@@ -1819,8 +1819,8 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       <div class="card"><h2>Kullanım kılavuzu</h2><p class="muted">Her bölümün ne işe yaradığı ve nasıl kullanıldığı. Başlığa dokunarak açabilirsiniz.</p></div>
       <details class="card ig-acc"><summary>Başlarken: giriş, onay ve sekmeler</summary><div>
         <p><b>Giriş:</b> Giriş ekranına 10 haneli öğrenci numaranızı yazıp “Giriş yap”a dokunun. Numaranız birden fazla dönemin listesindeyse (ör. hem Türkçe hem İngilizce Tıp) hangi dönemi görmek istediğiniz sorulur. Numaranız cihazınızda hatırlanır; bir dahaki açışınızda doğrudan ana ekran açılır.</p>
-        <p><b>Yasal uyarı onayı:</b> İlk girişte ana ekranda yasal uyarı kartı çıkar. Önce <a href="#yasal">Yasal uyarı ve gizlilik</a> sayfasını açıp okuyun; ardından kutucuğu işaretleyip “Onaylıyorum”a dokunun. Onay verene kadar programınız ve diğer bölümler açılmaz. Onaydan sonra kart, onay tarihinizi gösteren küçük bir satıra dönüşür.</p>
-        <p><b>Sekmeler:</b> Alttaki (bilgisayarda üstteki) çubukta <b>Ana ekran · Program · Sınav·Not · Hava · Daha fazla</b> sekmeleri vardır. <b>Daha fazla</b>'ya dokunduğunuzda menü açılır; Yemek Takvimi, Harita, Sayaç ve Hemsefer hakkındaki sayfalar (bu kılavuz, Sık sorulan sorular, Yasal uyarı, İletişim) oradadır.</p>
+        <p><b>Kullanım koşulları onayı:</b> İlk girişte ana ekranda kullanım koşulları kartı çıkar. Önce <a href="#yasal">Kullanım koşulları ve gizlilik</a> sayfasını açıp okuyun; ardından kutucuğu işaretleyip “Onaylıyorum”a dokunun. Onay verene kadar programınız ve diğer bölümler açılmaz. Onaydan sonra kart, onay tarihinizi gösteren küçük bir satıra dönüşür.</p>
+        <p><b>Sekmeler:</b> Alttaki (bilgisayarda üstteki) çubukta <b>Ana ekran · Program · Sınav·Not · Hava · Daha fazla</b> sekmeleri vardır. <b>Daha fazla</b>'ya dokunduğunuzda menü açılır; Yemek Takvimi, Harita, Sayaç ve Hemsefer hakkındaki sayfalar (bu kılavuz, Sık sorulan sorular, Kullanım koşulları, İletişim) oradadır.</p>
         <p><b>Çıkış:</b> Başka bir numarayla girmek için ana ekrandaki öğrenci kartında bulunan “Çıkış” düğmesini kullanın.</p>
         <p><b>Telefonun ana ekranına ekleme</b> (Hemsefer'i uygulama gibi açmak için):</p>
         <ul class="ig-list"><li><b>iPhone:</b> Siteyi Safari'de açın, alttaki Paylaş düğmesine dokunun, “Ana Ekrana Ekle”yi seçin.</li>
@@ -1910,8 +1910,8 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       <details class="card ig-acc"><summary>Girdiğim notlar nerede saklanıyor? Başka telefonda görünür mü?</summary><div><p>Notlarınız yalnız kullandığınız cihazın tarayıcısında saklanır; hiçbir yere gönderilmez. Bu yüzden başka bir cihazda görünmez. Tarayıcı verilerini silerseniz notlarınız da silinir.</p></div></details>
       <details class="card ig-acc"><summary>Not hesabı resmî mi?</summary><div><p>Hayır. Hesaplamalar sınav yönergelerindeki oranlara göre yapılan tahminlerdir. Geçerli olan, fakültenin ilan ettiği nottur.</p></div></details>
       <details class="card ig-acc"><summary>Öğrenci numaram güvende mi?</summary><div><p>Numaranız cihazınızda hatırlanır. Programınızı getirmek için sunucuya numaranızın kendisi değil, şifrelenmiş ve geri çevrilemeyen bir özeti gönderilir.</p></div></details>
-      <details class="card ig-acc"><summary>Neden yasal uyarıyı onaylamam gerekiyor?</summary><div><p>Hemsefer'deki bilgiler fakültenin programlarından otomatik olarak alınır ve resmî değildir. Onay, bu bilgileri asıl programlardan teyit etmenin sizin sorumluluğunuzda olduğunu bildiğinizi gösterir. Onay kartı ana ekrandadır; onay vermeden program ve diğer bölümler açılmaz.</p></div></details>
-      <details class="card ig-acc"><summary>Başka bir telefonda neden yeniden onay istiyor?</summary><div><p>Onayınız kullandığınız cihazda hatırlanır. Yeni bir cihazda, tarayıcı verilerini sildiğinizde ya da yasal uyarı metni güncellendiğinde yeniden onay vermeniz gerekir.</p></div></details>
+      <details class="card ig-acc"><summary>Neden kullanım koşullarını onaylamam gerekiyor?</summary><div><p>Hemsefer'deki bilgiler fakültenin programlarından otomatik olarak alınır ve resmî değildir. Onay, bu bilgileri asıl programlardan teyit etmenin sizin sorumluluğunuzda olduğunu bildiğinizi gösterir. Onay kartı ana ekrandadır; onay vermeden program ve diğer bölümler açılmaz.</p></div></details>
+      <details class="card ig-acc"><summary>Başka bir telefonda neden yeniden onay istiyor?</summary><div><p>Onayınız kullandığınız cihazda hatırlanır. Yeni bir cihazda, tarayıcı verilerini sildiğinizde ya da kullanım koşulları güncellendiğinde yeniden onay vermeniz gerekir.</p></div></details>
       <details class="card ig-acc"><summary>Hemsefer'deki bilgi asıl programla çelişirse hangisi geçerlidir?</summary><div><p>Her zaman fakültenin asıl programı ve duyuruları geçerlidir. Bir çelişki fark ederseniz İletişim sayfasından bildirmeniz, düzeltilmesine yardımcı olur.</p></div></details>
       <details class="card ig-acc"><summary>İngilizce Tıp ya da Dönem 6 öğrencileri kullanabilir mi?</summary><div><p>Dönem 6 Türkçe Tıp öğrencileri kullanabilir: stajlarınız rotasyon tablosundan, başlangıç ve bitiş tarihleriyle gösterilir. Dönem 6'da sınav olmadığı için Sınav·Not sayfasında not girişi yoktur. İngilizce Tıp Dönem 1–6 öğrencileri de kullanabilir: programları İngilizce Tıp ders programlarından ve öğrenci listelerinden alınır; sayfaların dili Türkçedir.</p></div></details>
       <details class="card ig-acc"><summary>İnternetsiz çalışır mı?</summary><div><p>Hayır. Programınız her açılışta güncel hâliyle sunucudan alınır; bunun için internet bağlantısı gerekir.</p></div></details>
@@ -1919,7 +1919,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
     </section>
 
     <section class="ig" data-p="yasal">
-      <div class="card"><h2>Yasal uyarı ve gizlilik</h2></div>
+      <div class="card"><h2>Kullanım koşulları ve gizlilik</h2></div>
       <div class="card ig-warn">
         <h3>Resmî değildir</h3>
         <p>Hemsefer bağımsız bir öğrenci projesidir. <b>İstanbul Tıp Fakültesi ve İstanbul Üniversitesi ile resmî bir bağı yoktur</b>; fakülte ya da üniversite adına hareket etmez.</p>
@@ -1982,7 +1982,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       <div class="ft-brand"><img src="icon.svg" width="32" height="32" alt=""><div><b>Hemsefer</b><small>İstanbul Tıp öğrencileri için bağımsız bir öğrenci projesidir; fakülteyle resmî bir bağı yoktur.</small></div></div>
       <nav class="ft-links" aria-label="Hemsefer hakkında">
         <div class="ft-col"><h4>Hemsefer</h4><a href="#hakkinda">Hemsefer nedir?</a><a href="#kilavuz">Kullanım kılavuzu</a><a href="#sss">Sık sorulan sorular</a></div>
-        <div class="ft-col"><h4>Destek</h4><a href="#iletisim">Hata bildir · öneride bulun</a><a href="#iletisim">İletişim</a><a href="#yasal">Yasal uyarı ve gizlilik</a></div>
+        <div class="ft-col"><h4>Destek</h4><a href="#iletisim">Hata bildir · öneride bulun</a><a href="#iletisim">İletişim</a><a href="#yasal">Kullanım koşulları ve gizlilik</a></div>
       </nav>
     </div>
     <p class="contact-c">© 2026 · Tüm hakları mahfuzdur.</p>
@@ -1998,7 +1998,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
     <button class="dr" type="button" data-go="hakkinda" style="--c:#12936f"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span><b>Hemsefer nedir?</b><svg class="dch" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="dr" type="button" data-go="kilavuz" style="--c:#2f6fd0"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg></span><b>Kullanım kılavuzu</b><svg class="dch" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="dr" type="button" data-go="sss" style="--c:#d49a1f"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .8c0 1.8-2.5 2.2-2.5 4"/><path d="M12 17.5v.5"/></svg></span><b>Sık sorulan sorular</b><svg class="dch" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <button class="dr" type="button" data-go="yasal" style="--c:#8b5cc8"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><b>Yasal uyarı ve gizlilik</b><svg class="dch" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="dr" type="button" data-go="yasal" style="--c:#8b5cc8"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><b>Kullanım koşulları ve gizlilik</b><svg class="dch" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="dr" type="button" data-go="iletisim" style="--c:#e2734a"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg></span><b>İletişim</b><svg class="dch" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
   <p class="dsec">Bölümler</p>
@@ -4885,8 +4885,8 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
 })();
 </script>
 <script>
-/* ============ Yasal uyarı onayı ============
-   Öğrenci, Yasal uyarı ve gizlilik sayfasını açmadan kutucuğu işaretleyemez. Onay yalnız bu cihazda,
+/* ============ Kullanım koşulları onayı ============
+   Öğrenci, Kullanım koşulları ve gizlilik sayfasını açmadan kutucuğu işaretleyemez. Onay yalnız bu cihazda,
    öğrenci numarasına göre saklanır (sunucuya gönderilmez). Metin değişirse ONAY_SURUM artırılır, herkesten yeniden onay istenir. */
 (function(){
   const ONAY_SURUM = 2;   // 2: "Değişiklik ve erişim hakkı" eklendi (4 Aralık 2026)
@@ -4917,7 +4917,7 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
       const m = $("onayVerildi").querySelector(".onay-metin");
       if (!m.childElementCount){ m.innerHTML = $("onayYeni").querySelector(".onay-metin").innerHTML; }
       if (!m.querySelector(".onay-kayit")){ const p = document.createElement("p"); p.className = "onay-kayit"; m.appendChild(p); }
-      m.querySelector(".onay-kayit").innerHTML = `✓ Yasal uyarı ve gizlilik metnini okuyup kabul ettiniz (<b>${tarih(ne)}</b>).`;
+      m.querySelector(".onay-kayit").innerHTML = `✓ Kullanım koşulları ve gizlilik metnini okuyup kabul ettiniz (<b>${tarih(ne)}</b>).`;
       return;
     }
     const ok = okundu(), cb = $("onayCb");
@@ -4926,7 +4926,7 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
   };
   $("onayCb").addEventListener("change", yenile);
   $("onayBtn").addEventListener("click", () => { if (!okundu() || !$("onayCb").checked) return; ls.set(anahtar(), new Date().toISOString()); $("onayVerildi").open = false; yenile(); });
-  // Yasal uyarı sayfası açılınca "okundu" sayılır
+  // Kullanım koşulları sayfası açılınca "okundu" sayılır
   const KAPALI = ["program","notlar","hava","harita","yemek","sayac","grafik","gorunum","ses","ayar"];
   const izle = () => {
     const r = document.body.dataset.route;
@@ -4965,7 +4965,7 @@ function setRoute(r){
   else if (r === "hava"){ brandSec.textContent = "Hava durumu"; document.title = "Hava durumu · Hemsefer"; }
   else if (r === "sayac"){ brandSec.textContent = "StudyHemsefer · " + (window.tmhTitle || "Odak sayacı"); document.title = window.tmhDocTitle || "Odak sayacı · StudyHemsefer"; }
   else if (r === "harita"){ brandSec.textContent = "Yerleşke haritası"; document.title = "Yerleşke haritası · Hemsefer"; }
-  else if (INFO.includes(r)){ const T = {hakkinda:"Hemsefer nedir?", kilavuz:"Kullanım kılavuzu", sss:"Sık sorulan sorular", yasal:"Yasal uyarı ve gizlilik", iletisim:"İletişim"}[r]; brandSec.textContent = T; document.title = T + " · Hemsefer"; scrollTo(0, 0); }
+  else if (INFO.includes(r)){ const T = {hakkinda:"Hemsefer nedir?", kilavuz:"Kullanım kılavuzu", sss:"Sık sorulan sorular", yasal:"Kullanım koşulları ve gizlilik", iletisim:"İletişim"}[r]; brandSec.textContent = T; document.title = T + " · Hemsefer"; scrollTo(0, 0); }
   else if (r === "ana"){ brandSec.textContent = "Ana ekran"; document.title = DOC_T; }
   else { brandSec.textContent = "Ders programı"; document.title = "Ders programı · Hemsefer"; }
   // öğrenci kartı: ana ekranda selamlamanın altında, programda başlığın altında
