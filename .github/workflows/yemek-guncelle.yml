@@ -47,7 +47,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add yemek.json
           git commit -m "Yemek menüsü otomatik güncellendi"
-          git push origin main
+          # program güncellemesi de main'e yazdığı için itme reddedilebilir: en son main'in üzerine alınıp yeniden denenir
+          for i in 1 2 3 4; do
+            git push origin HEAD:main && exit 0
+            echo "itme reddedildi, main'in üzerine alınıp yeniden deneniyor ($i)"; sleep $((i * 5))
+            git pull --rebase -q origin main   # yemek.json'a yalnız bu iş akışı yazar: çakışma olmaz
+          done
+          exit 1
 
       # Bildirim: menü okunamazsa depoda sorun kaydı açılır (GitHub e-posta atar); yeniden okununca kapanır.
       # (Kod değişikliğiyle tetiklenen denemelerde bildirim yapılmaz.)
