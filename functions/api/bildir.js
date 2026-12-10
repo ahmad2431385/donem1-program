@@ -53,7 +53,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const ulasim = metin(f.get("ulasim"), 120) || null;
 
   let baglam = {};
-  try { const b = JSON.parse(metin(f.get("baglam"), 2000) || "{}"); for (const k of ["sayfa", "program", "cihaz", "tarayici", "ekran", "tema"]) if (b[k]) baglam[k] = metin(b[k], 120); } catch (e) {}
+  try { const b = JSON.parse(metin(f.get("baglam"), 2000) || "{}"); for (const k of ["sayfa", "program", "cihaz", "tarayici", "ekran", "tema"]) if (b[k]) baglam[k] = metin(b[k], 120);
+    const g = metin(b.girisNo, 20); if (/^\d{4,12}$/.test(g)) baglam.girisNo = g; } catch (e) {}
   baglam.ua = metin(request.headers.get("user-agent"), 300);
 
   const gorseller = [];
@@ -100,7 +101,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
 async function postala(env, b) {
   const saat = new Date(b.zaman).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", dateStyle: "long", timeStyle: "short" });
   const kisi = [["Ad soyad", b.ad], ["Dönem", b.donem], ["Öğrenci no", b.numara], ["Ulaşım", b.ulasim]].filter(x => x[1]);
-  const tek = [["Geldiği sayfa", b.baglam.sayfa], ["Programı", b.baglam.program], ["Cihaz", [b.baglam.cihaz, b.baglam.tarayici].filter(Boolean).join(", ")], ["Ekran", b.baglam.ekran], ["Tema", b.baglam.tema], ["Tarayıcı kimliği", b.baglam.ua]].filter(x => x[1]);
+  const tek = [["Giriş yapılan numara", b.baglam.girisNo || "Giriş yapılmamış"], ["Geldiği sayfa", b.baglam.sayfa], ["Programı", b.baglam.program], ["Cihaz", [b.baglam.cihaz, b.baglam.tarayici].filter(Boolean).join(", ")], ["Ekran", b.baglam.ekran], ["Tema", b.baglam.tema], ["Tarayıcı kimliği", b.baglam.ua]].filter(x => x[1]);
   const satir = l => l.map(([k, v]) => `${k}: ${v}`).join("\n");
   const text = [
     `${b.no} · ${b.tur} · ${b.konu}`, saat, "", b.baslik, "", b.aciklama, "",
@@ -122,7 +123,7 @@ async function postala(env, b) {
   const r = await env.POSTA.fetch("https://posta.hemsefer/", {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      konu: `[${b.tur}] ${b.konu}: ${b.baslik} (${b.no})`, text, html,
+      konu: `[${b.tur}] ${b.konu}: ${b.baslik} (${b.no}${b.baglam.girisNo ? " · " + b.baglam.girisNo : ""})`, text, html,
       yanit: b.ulasim && EPOSTA.test(b.ulasim) ? b.ulasim : undefined,
       ekler: b.gorseller.map((g, i) => ({ ad: `${b.no}-gorsel-${i + 1}.${uzanti(g.tip)}`, tip: g.tip, veri: b64(g.veri) })),
     }),

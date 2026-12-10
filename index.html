@@ -1989,7 +1989,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
         <h3>Gizlilik</h3>
         <ul class="ig-list">
           <li>Hemsefer kullanım verisi toplamaz ve sizi izlemez.</li>
-          <li><a href="#bildir">Bildirim formuyla</a> gönderdikleriniz (yazdıklarınız, eklediğiniz görseller ve isteğe bağlı kişi bilgileriniz), sorunun bulunabilmesi için açık olan sayfa, cihaz, tarayıcı, ekran boyutu ve tema bilgisiyle birlikte saklanır ve geliştiriciye e-postayla iletilir. Yalnız Hemsefer'i düzeltmek ve geliştirmek için kullanılır. Görseller 6 ay, bildirimler 1 yıl sonra silinir. Kötüye kullanımı önlemek için Cloudflare Turnstile doğrulaması yapılır; IP adresiniz saklanmaz, yalnız gönderim sınırı için geri çevrilemeyen özeti tutulur.</li>
+          <li><a href="#bildir">Bildirim formuyla</a> gönderdikleriniz (yazdıklarınız, eklediğiniz görseller ve isteğe bağlı kişi bilgileriniz), sorunun bulunabilmesi için Hemsefer'e giriş yaptığınız öğrenci numarası, açık olan sayfa, cihaz, tarayıcı, ekran boyutu ve tema bilgisiyle birlikte saklanır ve geliştiriciye e-postayla iletilir. Yalnız Hemsefer'i düzeltmek ve geliştirmek için kullanılır. Görseller 6 ay, bildirimler 1 yıl sonra silinir. Kötüye kullanımı önlemek için Cloudflare Turnstile doğrulaması yapılır; IP adresiniz saklanmaz, yalnız gönderim sınırı için geri çevrilemeyen özeti tutulur.</li>
           <li>Öğrenci numaranız cihazınızda hatırlanır. Programınızı getirmek için sunucuya numaranızın kendisi değil, şifrelenmiş ve geri çevrilemeyen özeti gönderilir.</li>
           <li>Girdiğiniz notlar, seçmeli ders seçiminiz ve görünüm tercihleriniz yalnız cihazınızda saklanır.</li>
           <li>Hemsefer, Cloudflare altyapısında barındırılır. Harita görüntüleri OpenStreetMap'ten, hava durumu Open-Meteo'dan, yazı tipleri Google Fonts'tan yüklenir. Bu hizmetler, her web sitesinde olduğu gibi, cihazınızın IP adresini görebilir.</li>
@@ -5426,7 +5426,8 @@ form.addEventListener("submit", async e => {
     for (const k of ["tur", "konu", "baslik", "metin", "web"]) fd.append(k, form.elements[k].value);
     if ($("bfWhoT").checked) for (const k of ["ad", "donem", "numara", "ulasim"]) fd.append(k, form.elements[k].value);
     const guest = document.body.classList.contains("guest");
-    fd.append("baglam", JSON.stringify({ sayfa: onceki, program: guest ? "Giriş yapılmamış" : ($("brandSmall").dataset.prog || ""), cihaz: cihaz() + (kurulu() ? " (ana ekrana eklenmiş)" : ""), tarayici: tarayici(), ekran: `${screen.width}×${screen.height}`, tema: tema() }));
+    let girisNo = ""; try { girisNo = guest ? "" : (localStorage.getItem("ogrNo") || ""); } catch (x) {}
+    fd.append("baglam", JSON.stringify({ girisNo, sayfa: onceki, program: guest ? "Giriş yapılmamış" : ($("brandSmall").dataset.prog || ""), cihaz: cihaz() + (kurulu() ? " (ana ekrana eklenmiş)" : ""), tarayici: tarayici(), ekran: `${screen.width}×${screen.height}`, tema: tema() }));
     gorseller.forEach((g, i) => fd.append("gorsel", g.blob, `gorsel-${i + 1}.jpg`));
     fd.append("cf-turnstile-response", token);
     const r = await fetch("/api/bildir", { method: "POST", body: fd });
