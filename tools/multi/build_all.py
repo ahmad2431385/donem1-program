@@ -24,6 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from multi import common  # noqa: E402
 from multi import d2 as d2mod  # noqa: E402
 from multi.eng import pdo2_notu  # noqa: E402
+from multi import degisim  # noqa: E402
 
 SOURCES = {
     2: {"ogrenci": ("sheet", "1JKQHtNaOixMEVFfWKdo1vh2MKISbMaXMWQjDMl_gAAM"),
@@ -252,6 +253,19 @@ def main():
             if bad:
                 rp["kontrol"] = {k: [stats.get(k) or 0, v] for k, v in need.items() if (stats.get(k) or 0) < v}
                 raise RuntimeError("kontrol başarısız: " + "; ".join(bad))
+            # değişim bekçisi: yayındaki hâline göre ani ve büyük kayıp varsa (ör. bir haftanın silinmesi, salonların boş
+            # gelmesi) yayın tutulur; küçük ama olağan dışı kayıp yayınlanır ve haber verilir (multi/degisim.py)
+            if prev:
+                eski_ogr = sum(1 for r in prev_ogr.get("sk", {}).values() if str(donem) in r)
+                seviye, ileti, _ = degisim.degerlendir(prev, data, now.date().isoformat(),
+                                                       ogrenci=(eski_ogr, len(st)) if eski_ogr else None)
+                if seviye == "tut" and not degisim.onaylandi(donem):
+                    rp["degisim"], rp["degisim_tut"] = ileti, True
+                    raise RuntimeError("değişim bekçisi yayını tuttu: " + "; ".join(ileti))
+                if seviye:
+                    rp["degisim"] = ileti
+                    rp["degisim_onay"] = seviye == "tut"
+                    print(f"  [{ad(donem)}] değişim bekçisi {'(onaylandı)' if seviye == 'tut' else 'uyarı'}: " + "; ".join(ileti))
             nch = common.finish(data, prev, now)
             data["schedule"] = d1.get("schedule")
             json.dump(data, open(os.path.join(a.out, f"{onek(donem)}.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
@@ -266,7 +280,7 @@ def main():
                 print(f"  [{ad(donem)}] uyarı: {w}")
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
-            if not rp["indirilemeyen"] and not rp["kontrol"]:   # derleme sırasında hata: en son okunan dosya
+            if not rp["indirilemeyen"] and not rp["kontrol"] and not rp.get("degisim_tut"):   # derleme sırasında hata: en son okunan dosya
                 rp["hata"] = f"{type(e).__name__}: {e}"[:300]
                 rp["son_dosya"] = getattr(e, "dosya", None) or grids.son
             failed.append(donem)

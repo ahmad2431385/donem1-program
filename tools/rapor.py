@@ -149,6 +149,23 @@ def jsonoku(p):
         return None
 
 
+# değişim bekçisinin tuttuğu yayını onaylama yolu (multi/degisim.py)
+ONAY_NOTU = ("Kaynakta gerçekten böyle bir değişiklik olduysa (ör. fakülte haftayı programdan çıkardıysa): GitHub'da Actions → "
+             "\"Program verisini güncelle\" → Run workflow → \"değişimi onayla\" alanına {n} yazıp çalıştırın; değişiklik yayınlanır.")
+
+
+def degisim_uyarilari(out):
+    """Yayınlanan ama dikkat çekici değişiklikler (bekçinin 'uyar' seviyesi ya da onaylanmış 'tut'): [(dönem adı, ileti)]"""
+    L = []
+    m = re.search(r"^DEĞİŞİM BEKÇİSİ(?: uyarı|: onaylandı, yayınlanıyor): (.*)$", oku(os.path.join(out, "d1_update.log")) or "", re.M)
+    if m:
+        L.append(("Dönem 1", m.group(1)))
+    for r in (jsonoku(os.path.join(out, "rapor_multi.json")) or {}).get("donemler", []):
+        if r.get("degisim") and not r.get("degisim_tut"):
+            L.append((dad(r["donem"]), "; ".join(r["degisim"])))
+    return L
+
+
 def kaynak_link(k):
     return k if k.startswith("http") else f"https://drive.google.com/file/d/{k}/view"
 
@@ -207,7 +224,11 @@ def topla(out, steps, mod, devam, kurallar):
              "Dönem 1'in geri kalanı güncellendi; seçmeli ders listesi (Dönem 1–3) önceki hâliyle kullanılıyor.")
     if fcode == "0" and d1code not in ("0", ""):
         m = re.search(r"KONTROL BAŞARISIZ, yayın yapılmayacak: (.*)$", ulog, re.M)
-        if m:
+        tut = re.search(r"^DEĞİŞİM BEKÇİSİ: yayın tutuldu: (.*)$", ulog, re.M)
+        if tut:
+            ekle(1, None, f"Programda ani ve büyük bir kayıp görüldü: {tut.group(1)[:300]}.", d1_etki + " " + ONAY_NOTU.format(n="1"),
+                 ad="Dönem 1 (değişim bekçisi)", url="")
+        elif m:
             for part in m.group(1).split("; "):
                 mm = re.match(r"(\w+)=(\S+) \(en az (\d+)\)", part)
                 if not mm:
@@ -259,6 +280,9 @@ def topla(out, steps, mod, devam, kurallar):
                     ekle(n, k, msg, etki)
                 else:
                     ekle(n, None, msg, etki, ad=dad(n), url="")
+        if r.get("degisim_tut"):
+            ekle(n, None, f"Programda ani ve büyük bir kayıp görüldü: {'; '.join(r.get('degisim') or [])[:300]}.",
+                 etki + " " + ONAY_NOTU.format(n=n), ad=f"{dad(n)} (değişim bekçisi)", url="")
         if r.get("hata"):
             k = r.get("son_dosya")
             if k == "amfi":
@@ -414,6 +438,16 @@ def main():
         iss = gh("POST", "/issues", {"title": "Hemsefer: sınav kuralları / kredi dosyası değişti", "body": t})
         gh("PATCH", f"/issues/{iss['number']}", {"state": "closed", "state_reason": "completed"})
         print(f"değişen kural/kredi dosyası bildirildi: {iss['html_url']}")
+    DU = degisim_uyarilari(a.out)   # yayınlanan ama dikkat çekici kayıp: bir kerelik haber
+    if DU:
+        t = (f"@{sahip} Programda dikkat çekici bir azalma görüldü ve yayınlandı ({zaman}). Kaynaktaki gerçek bir değişiklik "
+             "olabilir; fakültenin asıl programıyla karşılaştırılması önerilir:\n\n" + "".join(f"- **{d}:** {m}\n" for d, m in DU) + f"\nGünlük: {run_url}")
+        if a.yazdir:
+            print(t)
+        else:
+            iss = gh("POST", "/issues", {"title": "Hemsefer: programda dikkat çekici değişiklik (yayınlandı)", "body": t})
+            gh("PATCH", f"/issues/{iss['number']}", {"state": "closed", "state_reason": "completed"})
+            print(f"dikkat çekici değişiklik bildirildi: {iss['html_url']}")
     KB = jsonoku(os.path.join(a.out, "kaynak_bekci.json")) or {}   # yalnız bu çalışmadaki tarama (bir kerelik haber)
     if KB.get("yeni") or KB.get("kalkan"):
         t = (f"@{sahip} Fakültenin öğrenci sayfalarındaki program, uygulama, amfi, ölçme ya da kredi bölümlerinde dosya değişikliği "

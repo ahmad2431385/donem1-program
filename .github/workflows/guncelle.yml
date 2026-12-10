@@ -27,6 +27,10 @@ on:
         description: "Yalnız örnek bir sorun bildirimi gönder (e-posta geliyor mu diye denemek için)"
         type: boolean
         default: false
+      degisim_onayla:
+        description: "Değişim bekçisinin tuttuğu dönemleri yine de yayınla (ör. 2 ya da 1,i3; hepsi). Yalnız e-postada istendiyse."
+        type: string
+        default: ""
 
 # issues: sorun bildirimi (tools/rapor.py) depoda bir kayıt açar; GitHub depo sahibine e-posta atar
 permissions:
@@ -118,6 +122,8 @@ jobs:
       - name: Dönem 1 (derle, kontrol et)
         if: steps.kaynak.outputs.devam == '1'
         id: d1
+        env:
+          DEGISIM_ONAY: ${{ inputs.degisim_onayla }}
         run: |
           set +e
           code=${{ steps.kaynak.outputs.fetch_code }}
@@ -131,6 +137,8 @@ jobs:
       - name: Dönem 2–6 ve İngilizce Tıp (derle, kontrol et)
         if: steps.kaynak.outputs.devam == '1'
         id: multi
+        env:
+          DEGISIM_ONAY: ${{ inputs.degisim_onayla }}
         run: |
           set +e
           python3 tools/multi/build_all.py --d1 out/data.json --prev . --out out --cache out/cache --rapor out/rapor_multi.json

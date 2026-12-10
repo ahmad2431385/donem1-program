@@ -25,3 +25,8 @@ if bad:
     print("KONTROL BAŞARISIZ, yayın yapılmayacak: " + "; ".join(bad)); sys.exit(1)
 print(f"Kontrol tamam. Yeni değişiklik: {s.get('new_changes')} · Amfi haftası: {s.get('amfiWeek')}")
 PY
+
+# Değişim bekçisi (tools/multi/degisim.py): yayındaki data.json'a göre ani ve büyük kayıp (ör. bir haftanın silinmesi,
+# salonların boş gelmesi) varsa yayın tutulur; iş akışının "değişimi onayla" alanına 1 yazılırsa yayınlanır.
+dc=0; python3 tools/multi/degisim.py "$PREV" "$OUT" --donem 1 || dc=$?
+if [ "$dc" = 4 ]; then exit 1; fi
