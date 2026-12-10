@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Bildirimler · Hemsefer</title>
+<link rel="icon" href="/icon.svg">
+<style>
+/* Hemsefer bildirimleri: yalnız geliştirici için. Şifre bu tarayıcıda saklanır, veriler /api/yonetim'den gelir. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f5f4,#0f1513);--surface:light-dark(#fff,#151d1a);--raised:light-dark(#f7f9f8,#1b2521);
+--ink:light-dark(#14221d,#e6eeea);--muted:light-dark(#5d6b66,#93a39d);--line:light-dark(#dde3e0,#25302c);--line2:light-dark(#c9d2ce,#33403b);
+--accent:light-dark(#0b6b55,#4cc9a4);--accent-soft:light-dark(#e1f1eb,#12302a);--on-accent:light-dark(#fff,#06231a);
+--exam:light-dark(#b42318,#ff8a7f);--exam-soft:light-dark(#fde8e6,#361613)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:18px 14px 60px}
+h1{font-size:22px;margin:0 0 14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+input{width:100%;font-size:16px;background:var(--raised);border:1px solid var(--line);border-radius:9px;padding:11px 12px;min-height:46px}
+.btn{min-height:44px;padding:0 16px;border-radius:9px;border:1px solid var(--line2);background:transparent;font-weight:600;cursor:pointer}
+.btn.p{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px}
+.tabs button{flex:none;font-size:13px;padding:6px 11px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--surface);color:var(--ink);border-color:var(--line2);font-weight:600}
+.it{border-top:1px solid var(--line)}.it:first-child{border-top:0}
+.it>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 10px;padding:12px 0;align-items:start}
+.it>summary::-webkit-details-marker{display:none}
+.dot{width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--muted)}.dot.hata{background:var(--exam)}.dot.oneri{background:var(--accent)}
+.it b{font-weight:600}.it small{display:block;font-size:12.5px;color:var(--muted)}
+.st{font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:5px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
+.st.yeni{color:var(--accent);border-color:var(--accent)}
+.body{padding:0 0 16px 18px}
+.txt{white-space:pre-wrap;background:var(--raised);border-radius:8px;padding:10px 12px;margin:0 0 12px;overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-size:13.5px;margin:0 0 12px}
+dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+.imgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.imgs a{display:block;border:1px solid var(--line);border-radius:8px;overflow:hidden;aspect-ratio:3/4;background:var(--raised)}
+.imgs img{width:100%;height:100%;object-fit:cover}
+.muted{color:var(--muted)}.err{color:var(--exam)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Bildirimler</h1>
+  <form class="card" id="giris" hidden>
+    <label for="sifre" style="display:block;font-weight:600;margin-bottom:6px">Şifre</label>
+    <div class="row"><input id="sifre" type="password" autocomplete="current-password" style="flex:1"><button class="btn p" type="submit">Giriş</button></div>
+    <p class="err" id="gErr" role="alert"></p>
+  </form>
+  <section id="panel" hidden>
+    <div class="tabs" id="tabs"></div>
+    <div class="card" id="liste"><p class="muted">Yükleniyor…</p></div>
+    <p class="row" style="margin-top:14px"><button class="btn" id="yenile" type="button">Yenile</button><button class="btn" id="cikis" type="button">Çıkış</button></p>
+  </section>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const TUR = { hata: "Hata", oneri: "Öneri", diger: "Diğer" }, DUR = { yeni: "Yeni", okundu: "Okundu", cozuldu: "Çözüldü" };
+const FILTRE = [["yeni", "Yeni"], ["", "Tümü"], ["t:hata", "Hata"], ["t:oneri", "Öneri"], ["t:diger", "Diğer"], ["okundu", "Okundu"], ["cozuldu", "Çözüldü"]];
+let sifre = ""; try { sifre = localStorage.getItem("hm_yonetim") || ""; } catch (e) {}
+let filtre = "yeni", sayilar = {};
+const api = (yol, o = {}) => fetch("/api/yonetim/" + yol, { ...o, headers: { ...(o.headers || {}), "x-yonetim": sifre } });
+const zaman = z => new Date(z).toLocaleString("tr-TR", { timeZone: "Europe/Istanbul", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+function sekmeler() {
+  $("tabs").innerHTML = FILTRE.map(([k, a]) => `<button type="button" data-f="${k}" aria-pressed="${k === filtre}">${a}${k === "yeni" && sayilar.yeni ? " · " + sayilar.yeni : ""}</button>`).join("");
+}
+async function yukle() {
+  sekmeler();
+  const q = filtre.startsWith("t:") ? "tur=" + filtre.slice(2) : filtre ? "durum=" + filtre : "";
+  const r = await api("liste?" + q);
+  if (r.status === 401) return cik("Şifre yanlış.");
+  if (!r.ok) { $("liste").innerHTML = `<p class="err">Yüklenemedi (${r.status}).</p>`; return; }
+  const d = await r.json(); sayilar = d.sayilar || {}; sekmeler();
+  $("liste").innerHTML = d.kayitlar.length ? d.kayitlar.map(k => {
+    let b = {}; try { b = JSON.parse(k.baglam || "{}"); } catch (e) {}
+    const kisi = [["Ad soyad", k.ad], ["Dönem", k.donem], ["Öğrenci no", k.numara], ["Ulaşım", k.ulasim]].filter(x => x[1]);
+    const tek = [["Sayfa", b.sayfa], ["Programı", b.program], ["Cihaz", [b.cihaz, b.tarayici].filter(Boolean).join(", ")], ["Ekran", b.ekran], ["Tema", b.tema], ["E-posta", k.posta || "bekliyor"]].filter(x => x[1]);
+    const dl = l => `<dl>${l.map(([a, v]) => `<dt>${esc(a)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+    const g = (k.gorseller || "").split(",").filter(Boolean);
+    return `<details class="it" data-id="${k.id}"><summary><span class="dot ${esc(k.tur)}"></span><div><b>${esc(k.baslik)}</b><small>${esc(TUR[k.tur] || k.tur)} · ${esc(k.konu)}${k.donem ? " · " + esc(k.donem) : ""}</small><small>HS-${String(k.id).padStart(4, "0")} · ${esc(zaman(k.zaman))} · ${k.ad ? esc(k.ad) : "isimsiz"}${g.length ? " · " + g.length + " görsel" : ""}</small></div><span class="st ${esc(k.durum)}">${esc(DUR[k.durum] || k.durum)}</span></summary>
+      <div class="body"><p class="txt">${esc(k.metin)}</p>${g.length ? `<div class="imgs">${g.map(i => `<a data-g="${esc(i)}" target="_blank" rel="noopener"><img alt="Ekran görüntüsü"></a>`).join("")}</div>` : ""}${kisi.length ? dl(kisi) : `<p class="muted" style="font-size:13.5px">İsimsiz gönderildi.</p>`}${dl(tek)}
+      <div class="row">${Object.entries(DUR).filter(([d]) => d !== k.durum).map(([d, a]) => `<button class="btn" type="button" data-d="${d}">${a} yap</button>`).join("")}</div></div></details>`;
+  }).join("") : `<p class="muted">Bu bölümde bildirim yok.</p>`;
+}
+// görseller şifreyle alınır, açılınca yüklenir
+$("liste").addEventListener("toggle", async e => {
+  const it = e.target; if (!it.open || it.dataset.y) return; it.dataset.y = 1;
+  if (it.querySelector(".st.yeni")) api("durum", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: +it.dataset.id, durum: "okundu" }) });
+  for (const a of it.querySelectorAll("[data-g]")) {
+    const r = await api("gorsel/" + a.dataset.g); if (!r.ok) continue;
+    const u = URL.createObjectURL(await r.blob()); a.href = u; a.querySelector("img").src = u;
+  }
+}, true);
+$("liste").addEventListener("click", async e => {
+  const b = e.target.closest("[data-d]"); if (!b) return;
+  const id = +b.closest("[data-id]").dataset.id; b.disabled = true;
+  await api("durum", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, durum: b.dataset.d }) });
+  yukle();
+});
+$("tabs").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) { filtre = b.dataset.f; yukle(); } });
+$("yenile").addEventListener("click", yukle);
+function cik(m) { sifre = ""; try { localStorage.removeItem("hm_yonetim"); } catch (e) {} $("panel").hidden = true; $("giris").hidden = false; $("gErr").textContent = m || ""; }
+$("cikis").addEventListener("click", () => cik());
+$("giris").addEventListener("submit", e => {
+  e.preventDefault(); sifre = $("sifre").value.trim(); if (!sifre) return;
+  try { localStorage.setItem("hm_yonetim", sifre); } catch (e) {}
+  $("giris").hidden = true; $("panel").hidden = false; yukle();
+});
+if (sifre) { $("panel").hidden = false; yukle(); } else $("giris").hidden = false;
+}
+</script>
+</body>
+</html>

@@ -999,9 +999,9 @@ body.bgp-open{overflow:hidden}
 /* ============ Not hesaplama ============ */
 /* ============ Hemsefer hakkında sayfaları ============ */
 #infoView{display:none;flex-direction:column;gap:12px}
-body[data-route="hakkinda"] #infoView,body[data-route="kilavuz"] #infoView,body[data-route="sss"] #infoView,body[data-route="yasal"] #infoView,body[data-route="iletisim"] #infoView{display:flex}
+body[data-route="hakkinda"] #infoView,body[data-route="kilavuz"] #infoView,body[data-route="sss"] #infoView,body[data-route="yasal"] #infoView,body[data-route="iletisim"] #infoView,body[data-route="bildir"] #infoView{display:flex}
 #infoView .ig{display:none;flex-direction:column;gap:12px}
-body[data-route="hakkinda"] #infoView .ig[data-p="hakkinda"],body[data-route="kilavuz"] #infoView .ig[data-p="kilavuz"],body[data-route="sss"] #infoView .ig[data-p="sss"],body[data-route="yasal"] #infoView .ig[data-p="yasal"],body[data-route="iletisim"] #infoView .ig[data-p="iletisim"]{display:flex}
+body[data-route="hakkinda"] #infoView .ig[data-p="hakkinda"],body[data-route="kilavuz"] #infoView .ig[data-p="kilavuz"],body[data-route="sss"] #infoView .ig[data-p="sss"],body[data-route="yasal"] #infoView .ig[data-p="yasal"],body[data-route="iletisim"] #infoView .ig[data-p="iletisim"],body[data-route="bildir"] #infoView .ig[data-p="bildir"]{display:flex}
 #infoView h2{font-size:20px;margin:0 0 6px}
 #infoView h3{font-size:16px;margin:0 0 8px}
 #infoView p{margin:0 0 8px;line-height:1.55}
@@ -1028,6 +1028,56 @@ body[data-route="hakkinda"] #infoView .ig[data-p="hakkinda"],body[data-route="ki
 .ig-acc > summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:600;display:flex;align-items:center;gap:10px;-webkit-tap-highlight-color:transparent}
 .ig-acc > summary::-webkit-details-marker{display:none}
 .ig-acc > div{padding:0 16px 14px}
+/* ============ Hata bildir · öneride bulun formu ============ */
+#infoView .ig[data-p="bildir"]{gap:0}
+.bf-lead{color:var(--muted);font-size:14.5px}
+.bf-sh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:20px 2px 8px}
+.bf-sh h3{font:600 13px/1.3 var(--body)!important;color:var(--muted);margin:0!important;letter-spacing:.01em}
+.bf-sh small{font-size:12px;color:var(--muted)}
+.bf-f+.bf-f{margin-top:16px}
+.bf-l{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.bf-l i{font-style:normal;color:var(--exam);margin-left:2px}
+.bf-hint{font-size:12.5px;color:var(--muted);margin-top:5px;display:flex;justify-content:space-between;gap:10px}
+.bf input:not([type=checkbox]):not([type=file]),.bf select,.bf textarea{width:100%;font-size:16px;line-height:1.4;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:11px 12px;min-height:46px;color:var(--ink)}
+.bf select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%2393a39d' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+.bf select:disabled{opacity:.6}
+.bf textarea{min-height:132px;resize:vertical;font-family:inherit}
+.bf input::placeholder,.bf textarea::placeholder{color:var(--muted);opacity:.75}
+.bf input:focus,.bf select:focus,.bf textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.bf .bf-bad{border-color:var(--exam)!important}
+.bf-why{margin:0 0 12px!important;font-size:13.5px;color:var(--muted)}
+.bf-drop{display:flex;align-items:center;gap:12px;border:1px dashed var(--line);border-radius:10px;padding:14px;cursor:pointer;background:var(--bg)}
+.bf-drop:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.bf-drop .ic{width:40px;height:40px;border-radius:9px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;color:var(--accent);flex:none}
+.bf-drop b{display:block;font-size:14px;font-weight:600}.bf-drop small{font-size:12.5px;color:var(--muted)}
+.bf-th{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.bf-th:empty{display:none}
+.bf-th div{position:relative;aspect-ratio:3/4;border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+.bf-th img{width:100%;height:100%;object-fit:cover;display:block}
+.bf-th button{position:absolute;top:5px;right:5px;width:28px;height:28px;border-radius:7px;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:16px;line-height:1}
+.bf-sw{display:flex;align-items:center;gap:12px;cursor:pointer}
+.bf-sw > div{flex:1}.bf-sw b{display:block;font-size:14px;font-weight:600}.bf-sw small{font-size:12.5px;color:var(--muted)}
+.bf-tg{position:relative;flex:none;width:44px;height:26px}
+.bf-tg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.bf-tg span{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:background .15s}
+.bf-tg span::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.bf-tg input:checked+span{background:var(--accent)}.bf-tg input:checked+span::after{transform:translateX(18px)}
+.bf-tg input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.bf-who{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.bf-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.bf-trap{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+.bf-ts{margin-top:16px;min-height:0}
+.bf-err{color:var(--exam);font-size:13.5px;margin:14px 2px 0!important}.bf-err:empty{display:none}
+.bf-send{margin-top:16px;width:100%;min-height:50px;border:0;border-radius:10px;background:var(--accent);color:var(--on-accent);font-size:16px;font-weight:600}
+.bf-send:disabled{opacity:.55;cursor:progress}
+.bf-priv{margin:10px 2px 0!important;font-size:12.5px;color:var(--muted);text-align:center}
+.bf-priv a{color:var(--accent)}
+.bf-ok{text-align:center;padding:32px 20px}
+.bf-ok .ic{width:56px;height:56px;margin:0 auto 14px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
+.bf-ok h2{margin-bottom:6px!important}.bf-ok p{color:var(--muted)}
+.bf-ok .ref{margin:14px auto 0;display:inline-block;font:13px var(--mono);background:var(--bg);border:1px solid var(--line);padding:6px 10px;border-radius:7px}
+.bf-ok button{display:block;margin:18px auto 0;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:14.5px;font-weight:600}
+@media (prefers-reduced-motion:reduce){.bf-tg span,.bf-tg span::after{transition:none}}
 #infoView ul + p{margin-top:10px}
 #infoView a{color:var(--accent);font-weight:600}
 .ig-back{display:none;align-self:flex-start;background:none;border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--accent);font-weight:600}
@@ -1915,7 +1965,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       <details class="card ig-acc"><summary>Hemsefer'deki bilgi asıl programla çelişirse hangisi geçerlidir?</summary><div><p>Her zaman fakültenin asıl programı ve duyuruları geçerlidir. Bir çelişki fark ederseniz İletişim sayfasından bildirmeniz, düzeltilmesine yardımcı olur.</p></div></details>
       <details class="card ig-acc"><summary>İngilizce Tıp ya da Dönem 6 öğrencileri kullanabilir mi?</summary><div><p>Dönem 6 Türkçe Tıp öğrencileri kullanabilir: stajlarınız rotasyon tablosundan, başlangıç ve bitiş tarihleriyle gösterilir. Dönem 6'da sınav olmadığı için Sınav·Not sayfasında not girişi yoktur. İngilizce Tıp Dönem 1–6 öğrencileri de kullanabilir: programları İngilizce Tıp ders programlarından ve öğrenci listelerinden alınır; sayfaların dili Türkçedir.</p></div></details>
       <details class="card ig-acc"><summary>İnternetsiz çalışır mı?</summary><div><p>Hayır. Programınız her açılışta güncel hâliyle sunucudan alınır; bunun için internet bağlantısı gerekir.</p></div></details>
-      <details class="card ig-acc"><summary>Hata ya da öneriyi nasıl bildiririm?</summary><div><p><a href="#iletisim">İletişim</a> sayfasındaki kanallardan yazabilirsiniz. Hata bildirirken dönem, grup, tarih, saat ve mümkünse ekran görüntüsü eklemeniz, sorunun daha hızlı bulunup düzeltilmesini sağlar.</p></div></details>
+      <details class="card ig-acc"><summary>Hata ya da öneriyi nasıl bildiririm?</summary><div><p><a href="#bildir">Hata bildir · öneride bulun</a> formunu doldurabilir ya da <a href="#iletisim">İletişim</a> sayfasındaki kanallardan yazabilirsiniz. Hata bildirirken tarih, saat ve mümkünse ekran görüntüsü eklemeniz, sorunun daha hızlı bulunup düzeltilmesini sağlar.</p></div></details>
     </section>
 
     <section class="ig" data-p="yasal">
@@ -1939,6 +1989,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
         <h3>Gizlilik</h3>
         <ul class="ig-list">
           <li>Hemsefer kullanım verisi toplamaz ve sizi izlemez.</li>
+          <li><a href="#bildir">Bildirim formuyla</a> gönderdikleriniz (yazdıklarınız, eklediğiniz görseller ve isteğe bağlı kişi bilgileriniz), sorunun bulunabilmesi için açık olan sayfa, cihaz, tarayıcı, ekran boyutu ve tema bilgisiyle birlikte saklanır ve geliştiriciye e-postayla iletilir. Yalnız Hemsefer'i düzeltmek ve geliştirmek için kullanılır. Görseller 6 ay, bildirimler 1 yıl sonra silinir. Kötüye kullanımı önlemek için Cloudflare Turnstile doğrulaması yapılır; IP adresiniz saklanmaz, yalnız gönderim sınırı için geri çevrilemeyen özeti tutulur.</li>
           <li>Öğrenci numaranız cihazınızda hatırlanır. Programınızı getirmek için sunucuya numaranızın kendisi değil, şifrelenmiş ve geri çevrilemeyen özeti gönderilir.</li>
           <li>Girdiğiniz notlar, seçmeli ders seçiminiz ve görünüm tercihleriniz yalnız cihazınızda saklanır.</li>
           <li>Hemsefer, Cloudflare altyapısında barındırılır. Harita görüntüleri OpenStreetMap'ten, hava durumu Open-Meteo'dan, yazı tipleri Google Fonts'tan yüklenir. Bu hizmetler, her web sitesinde olduğu gibi, cihazınızın IP adresini görebilir.</li>
@@ -1957,7 +2008,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
     <section class="ig" data-p="iletisim">
       <div class="card">
         <h2>İletişim</h2>
-        <p>Bir hata fark ettiyseniz, bir öneriniz ya da sorunuz varsa Hemsefer'in geliştiricisine yazabilirsiniz.</p>
+        <p>Bir hata fark ettiyseniz, bir öneriniz ya da sorunuz varsa Hemsefer'in geliştiricisine yazabilirsiniz. En kolayı <a href="#bildir">bildirim formu</a>.</p>
         <dl class="ct-list">
           <div><dt>Ad Soyad</dt><dd>Ahmad Omar Mukhtar</dd></div>
           <div><dt>WhatsApp</dt><dd><a href="https://wa.me/905518929758?text=Merhaba%2C%20Hemsefer%20hakk%C4%B1nda%20yaz%C4%B1yorum." target="_blank" rel="noopener">0551 892 97 58</a></dd></div>
@@ -1975,6 +2026,58 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
         <p class="ig-note ct-sss">Sorunuzun cevabı <a href="#sss">Sık sorulan sorular</a> sayfasında olabilir.</p>
       </div>
     </section>
+    <section class="ig" data-p="bildir">
+      <form class="bf" id="bfForm" novalidate>
+        <div class="card"><h2>Hata bildir veya öneride bulun</h2><p class="bf-lead">Bildirimler doğrudan Hemsefer'in geliştiricisine ulaşır. Formu doldurmak yaklaşık bir dakika sürer.</p></div>
+
+        <div class="bf-sh"><h3>Ayrıntılar</h3></div>
+        <div class="card">
+          <div class="bf-f"><label class="bf-l" for="bfTur">Bildirim türü<i>*</i></label>
+            <select id="bfTur" name="tur" required><option value="">Seçin</option><option value="hata">Hata</option><option value="oneri">Öneri</option><option value="diger">Diğer</option></select></div>
+          <div class="bf-f"><label class="bf-l" for="bfKonu">Konu<i>*</i></label>
+            <select id="bfKonu" name="konu" required disabled><option value="">Önce bildirim türünü seçin</option></select></div>
+          <div class="bf-f"><label class="bf-l" for="bfBas">Başlık<i>*</i></label>
+            <input id="bfBas" name="baslik" maxlength="80" placeholder="Kısa bir özet" autocomplete="off" required>
+            <div class="bf-hint"><span>Sorunu ya da fikri tek cümleyle özetleyin.</span><span id="bfBasC">0/80</span></div></div>
+          <div class="bf-f"><label class="bf-l" for="bfMet">Açıklama<i>*</i></label>
+            <textarea id="bfMet" name="metin" maxlength="2000" placeholder="Ayrıntıları yazın" required></textarea>
+            <div class="bf-hint"><span id="bfMetH">Ne olduğunu ve nerede gördüğünüzü yazın.</span><span id="bfMetC">0/2000</span></div></div>
+        </div>
+
+        <div class="bf-sh"><h3>Ekran görüntüsü veya görsel</h3><small>İsteğe bağlı · en fazla 3</small></div>
+        <div class="card">
+          <p class="bf-why" id="bfWhy">Ekran görüntüsü, sorunun tam olarak nerede ve nasıl göründüğünü gösterir. Böylece size tekrar sormadan bulup çok daha hızlı düzeltebilirim.</p>
+          <label class="bf-drop" for="bfFile"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span><span><b>Görsel ekle</b><small>Gönderirken otomatik küçültülür</small></span>
+            <input type="file" id="bfFile" accept="image/*" multiple hidden></label>
+          <div class="bf-th" id="bfTh"></div>
+        </div>
+
+        <div class="bf-sh"><h3>Kişi bilgileri</h3><small>İsteğe bağlı</small></div>
+        <div class="card">
+          <label class="bf-sw"><div><b>Bilgilerimi ekle</b><small>Kapalı bırakırsanız bildirim isimsiz gönderilir.</small></div><span class="bf-tg"><input type="checkbox" id="bfWhoT"><span></span></span></label>
+          <div class="bf-who" id="bfWho" hidden>
+            <div class="bf-f"><label class="bf-l" for="bfAd">Ad soyad</label><input id="bfAd" name="ad" maxlength="80" autocomplete="name"></div>
+            <div class="bf-f bf-2">
+              <div><label class="bf-l" for="bfDon">Dönem</label><select id="bfDon" name="donem"><option value="">Seçin</option><optgroup label="Türkçe Tıp"><option>Türkçe Tıp 1</option><option>Türkçe Tıp 2</option><option>Türkçe Tıp 3</option><option>Türkçe Tıp 4</option><option>Türkçe Tıp 5</option><option>Türkçe Tıp 6</option></optgroup><optgroup label="İngilizce Tıp"><option>İngilizce Tıp 1</option><option>İngilizce Tıp 2</option><option>İngilizce Tıp 3</option><option>İngilizce Tıp 4</option><option>İngilizce Tıp 5</option><option>İngilizce Tıp 6</option></optgroup></select></div>
+              <div><label class="bf-l" for="bfNo">Öğrenci no</label><input id="bfNo" name="numara" inputmode="numeric" maxlength="12" autocomplete="off"></div>
+            </div>
+            <div class="bf-f"><label class="bf-l" for="bfUl">E-posta veya telefon</label><input id="bfUl" name="ulasim" maxlength="120" autocomplete="email"><div class="bf-hint"><span>Size geri dönüş yapılabilmesi için.</span></div></div>
+          </div>
+        </div>
+        <div class="bf-trap" aria-hidden="true"><label>Web sitesi <input name="web" tabindex="-1" autocomplete="off"></label></div>
+        <div class="bf-ts" id="bfTs"></div>
+        <p class="bf-err" id="bfErr" role="alert"></p>
+        <button class="bf-send" id="bfSend" type="submit">Gönder</button>
+        <p class="bf-priv">Bilgileriniz yalnızca Hemsefer'i geliştirmek için kullanılır. <a href="#yasal">Gizlilik</a></p>
+      </form>
+      <div class="card bf-ok" id="bfOk" hidden aria-live="polite">
+        <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+        <h2>Bildiriminiz alındı</h2>
+        <p id="bfOkT"></p>
+        <span class="ref" id="bfRef"></span>
+        <button type="button" id="bfAgain">Yeni bildirim oluştur</button>
+      </div>
+    </section>
   </div>
 
   <footer class="contact" id="contact">
@@ -1982,7 +2085,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       <div class="ft-brand"><img src="icon.svg" width="32" height="32" alt=""><div><b>Hemsefer</b><small>İstanbul Tıp öğrencileri için bağımsız bir öğrenci projesidir; fakülteyle resmî bir bağı yoktur.</small></div></div>
       <nav class="ft-links" aria-label="Hemsefer hakkında">
         <div class="ft-col"><h4>Hemsefer</h4><a href="#hakkinda">Hemsefer nedir?</a><a href="#kilavuz">Kullanım kılavuzu</a><a href="#sss">Sık sorulan sorular</a></div>
-        <div class="ft-col"><h4>Destek</h4><a href="#iletisim">Hata bildir · öneride bulun</a><a href="#iletisim">İletişim</a><a href="#yasal">Kullanım koşulları ve gizlilik</a></div>
+        <div class="ft-col"><h4>Destek</h4><a href="#bildir">Hata bildir · öneride bulun</a><a href="#iletisim">İletişim</a><a href="#yasal">Kullanım koşulları ve gizlilik</a></div>
       </nav>
     </div>
     <p class="contact-c">© 2026 · Tüm hakları mahfuzdur.</p>
@@ -4951,7 +5054,7 @@ const drawer = $("drawer"), scrim = $("drawerScrim"), menuBtn = $("moreBtn");
 const brandT = $("brandTitle"), brandS = $("brandSmall"), brandSec = $("brandSec"), T0 = [brandT.textContent, brandS.textContent];
 const guest = () => document.body.classList.contains("guest");
 function setRoute(r){
-  const INFO = ["hakkinda","kilavuz","sss","yasal","iletisim"];
+  const INFO = ["hakkinda","kilavuz","sss","yasal","iletisim","bildir"];
   if (guest() && !INFO.includes(r.split("/")[0])) r = "program";   // giriş yapılmadan: giriş sayfası ve Hemsefer hakkında sayfaları
   const own = !guest() && brandS.dataset.prog || T0[1], full = r; r = r.split("/")[0];
   document.body.dataset.route = r; document.body.dataset.sub = full;
@@ -4965,7 +5068,7 @@ function setRoute(r){
   else if (r === "hava"){ brandSec.textContent = "Hava durumu"; document.title = "Hava durumu · Hemsefer"; }
   else if (r === "sayac"){ brandSec.textContent = "StudyHemsefer · " + (window.tmhTitle || "Odak sayacı"); document.title = window.tmhDocTitle || "Odak sayacı · StudyHemsefer"; }
   else if (r === "harita"){ brandSec.textContent = "Yerleşke haritası"; document.title = "Yerleşke haritası · Hemsefer"; }
-  else if (INFO.includes(r)){ const T = {hakkinda:"Hemsefer nedir?", kilavuz:"Kullanım kılavuzu", sss:"Sık sorulan sorular", yasal:"Kullanım koşulları ve gizlilik", iletisim:"İletişim"}[r]; brandSec.textContent = T; document.title = T + " · Hemsefer"; scrollTo(0, 0); }
+  else if (INFO.includes(r)){ const T = {hakkinda:"Hemsefer nedir?", kilavuz:"Kullanım kılavuzu", sss:"Sık sorulan sorular", yasal:"Kullanım koşulları ve gizlilik", iletisim:"İletişim", bildir:"Hata bildir · öneride bulun"}[r]; brandSec.textContent = T; document.title = T + " · Hemsefer"; scrollTo(0, 0); }
   else if (r === "ana"){ brandSec.textContent = "Ana ekran"; document.title = DOC_T; }
   else { brandSec.textContent = "Ders programı"; document.title = "Ders programı · Hemsefer"; }
   // öğrenci kartı: ana ekranda selamlamanın altında, programda başlığın altında
@@ -4973,7 +5076,7 @@ function setRoute(r){
   if (who && who.parentNode !== yer) yer.appendChild(who);
   window.dispatchEvent(new Event("hm-route"));
 }
-const routeFromHash = () => setRoute(/^#(hakkinda|kilavuz|sss|yasal|iletisim)$/.test(location.hash) ? location.hash.slice(1) : location.hash === "#notlar" ? "notlar" : location.hash === "#yemek" ? "yemek" : location.hash === "#hava" ? "hava" : location.hash === "#harita" ? "harita" : /^#sayac(\/(grafik|gorunum|ses|ayar))?$/.test(location.hash) ? location.hash.slice(1) : location.hash === "#program" ? "program" : "ana");
+const routeFromHash = () => setRoute(/^#(hakkinda|kilavuz|sss|yasal|iletisim|bildir)$/.test(location.hash) ? location.hash.slice(1) : location.hash === "#notlar" ? "notlar" : location.hash === "#yemek" ? "yemek" : location.hash === "#hava" ? "hava" : location.hash === "#harita" ? "harita" : /^#sayac(\/(grafik|gorunum|ses|ayar))?$/.test(location.hash) ? location.hash.slice(1) : location.hash === "#program" ? "program" : "ana");
 window.addEventListener("hashchange", routeFromHash);
 // giriş / çıkış (body.guest) değişince görünen sayfa ve başlık yeniden belirlenir
 new MutationObserver(routeFromHash).observe(document.body, {attributes:true, attributeFilter:["class"]});
@@ -4995,7 +5098,7 @@ function closeDrawer(focusBack){
 }
 scrim.addEventListener("click", () => closeDrawer(true));
 $("drawerClose").addEventListener("click", () => closeDrawer(true));
-$("drawerContact").addEventListener("click", e => { e.preventDefault(); closeDrawer(false); if (location.hash !== "#iletisim") history.pushState(null, "", "#iletisim"); setRoute("iletisim"); window.scrollTo(0, 0); });
+$("drawerContact").addEventListener("click", e => { e.preventDefault(); closeDrawer(false); if (location.hash !== "#bildir") history.pushState(null, "", "#bildir"); setRoute("bildir"); window.scrollTo(0, 0); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && drawer.classList.contains("open")) closeDrawer(true); });
 const onGo = e => {
   const b = e.target.closest("[data-go]"); if (!b) return;
@@ -5198,6 +5301,151 @@ const handle = x => {
 window.KAYIT_Q = {push:handle};
 (Array.isArray(q0) ? q0 : []).forEach(handle);
 gonder();
+})();
+</script>
+<script>
+// ============ Hata bildir · öneride bulun formu (#bildir) → /api/bildir ============
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const form = $("bfForm"); if (!form) return;
+const SUB = {
+  hata: ["Ders programı","Sınav ve not hesaplama","Giriş ya da sayfa açılmıyor","Görünüm bozuk","Yemek, hava, harita","StudyHemsefer","Diğer"],
+  oneri: ["Yeni özellik","Mevcut bir özelliğin geliştirilmesi","Tasarım ve kullanım kolaylığı","Yeni bilgi ya da içerik","Diğer"],
+  diger: ["Soru","Teşekkür","Diğer"]
+};
+const TXT = {
+  hata: ["Örn. Perşembe pratik saati yanlış görünüyor", "Ne gördünüz, ne olması gerekiyordu? Tarih ve saat eklerseniz daha hızlı düzeltilir.", "Ne olduğunu ve nerede gördüğünüzü yazın.", "Ekran görüntüsü, hatanın tam olarak nerede ve nasıl göründüğünü gösterir. Böylece sorunu size tekrar sormadan bulup çok daha hızlı düzeltebilirim."],
+  oneri: ["Örn. Sınavlar için geri sayım", "Ne eklensin ya da değişsin, size nasıl yardımcı olur?", "Fikrinizi ve neden faydalı olacağını yazın.", "Bir çizim, başka bir uygulamadan örnek ya da Hemsefer'de değişmesini istediğiniz yerin görüntüsü, fikrinizi tam anlamamı sağlar."],
+  diger: ["Kısa bir özet", "Ne söylemek istersiniz?", "Mesajınızı yazın.", "Konuyla ilgili bir görsel varsa eklemeniz, ne demek istediğinizi anlamamı kolaylaştırır."]
+};
+const VARSAYILAN = ["Kısa bir özet", "Ayrıntıları yazın", "Ne olduğunu ve nerede gördüğünüzü yazın.", $("bfWhy").textContent];
+const tur = $("bfTur"), konu = $("bfKonu"), bas = $("bfBas"), met = $("bfMet"), err = $("bfErr"), send = $("bfSend");
+let gorseller = [];   // {blob, url}
+
+// formu açmadan önce bakılan sayfa (teknik bilgi olarak eklenir)
+let onceki = "Ana ekran";
+window.addEventListener("hm-route", () => {
+  if (document.body.dataset.route !== "bildir") { const t = $("brandSec") && $("brandSec").textContent; if (t) onceki = t; }
+  else turnstileHazirla();
+});
+
+function metinler(t){
+  const x = TXT[t] || VARSAYILAN;
+  bas.placeholder = x[0]; met.placeholder = x[1]; $("bfMetH").textContent = x[2]; $("bfWhy").textContent = x[3];
+}
+tur.addEventListener("change", () => {
+  const t = tur.value; tur.classList.remove("bf-bad"); err.textContent = "";
+  konu.disabled = !t;
+  konu.innerHTML = t ? `<option value="">Seçin</option>` + SUB[t].map(s => `<option>${s}</option>`).join("") : `<option value="">Önce bildirim türünü seçin</option>`;
+  metinler(t);
+});
+konu.addEventListener("change", () => konu.classList.remove("bf-bad"));
+for (const [el, c, m] of [[bas, "bfBasC", 80], [met, "bfMetC", 2000]]) el.addEventListener("input", () => { $(c).textContent = el.value.length + "/" + m; el.classList.remove("bf-bad"); });
+
+// kişi bilgileri: açılınca giriş yapılmışsa dönem önceden seçilir
+$("bfWhoT").addEventListener("change", e => {
+  $("bfWho").hidden = !e.target.checked;
+  if (e.target.checked && !$("bfDon").value && !document.body.classList.contains("guest")){
+    const m = ($("brandSmall").dataset.prog || "").match(/Dönem (\d) (Türkçe|İngilizce)/);
+    if (m) $("bfDon").value = `${m[2]} Tıp ${m[1]}`;
+  }
+});
+
+// görseller: tarayıcıda en uzun kenar 1600 px, JPEG olarak küçültülür
+async function kucult(f){
+  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(f); });
+  const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+  URL.revokeObjectURL(img.src);
+  let q = .82, b;
+  do { b = await new Promise(r => c.toBlob(r, "image/jpeg", q)); q -= .15; } while (b && b.size > 1200000 && q > .3);
+  if (!b) throw new Error("küçültülemedi");
+  return b;
+}
+const ciz = () => { $("bfTh").innerHTML = gorseller.map((g, i) => `<div><img alt="Ekran görüntüsü ${i + 1}" src="${g.url}"><button type="button" data-i="${i}" aria-label="Görseli kaldır">×</button></div>`).join(""); };
+async function ekle(list){
+  err.textContent = "";
+  for (const f of list){
+    if (gorseller.length >= 3){ err.textContent = "En fazla 3 görsel ekleyebilirsiniz."; break; }
+    if (!/^image\//.test(f.type)) continue;
+    try { const blob = await kucult(f); gorseller.push({ blob, url: URL.createObjectURL(blob) }); }
+    catch (e) { err.textContent = "Bu görsel açılamadı. Ekran görüntüsünü JPG ya da PNG olarak eklemeyi deneyin."; }
+  }
+  ciz();
+}
+$("bfFile").addEventListener("change", e => { ekle([...e.target.files]); e.target.value = ""; });
+$("bfTh").addEventListener("click", e => { const b = e.target.closest("button[data-i]"); if (!b) return; const [g] = gorseller.splice(+b.dataset.i, 1); URL.revokeObjectURL(g.url); ciz(); });
+const drop = form.querySelector(".bf-drop");
+drop.addEventListener("dragover", e => e.preventDefault());
+drop.addEventListener("drop", e => { e.preventDefault(); ekle([...e.dataTransfer.files]); });
+
+// Cloudflare Turnstile: sayfa ilk açıldığında yüklenir; çoğu zaman kullanıcı hiçbir şey görmez
+const SITEKEY = /(^|\.)hemsefer\.com$/.test(location.hostname) ? "0x4AAAAAAGpNzliiy2eTtbLP" : "1x00000000000000000000AA";
+let tsId = null, tsYuk = null;
+function turnstileHazirla(){
+  if (tsYuk) return tsYuk;
+  tsYuk = new Promise((ok, no) => {
+    const s = document.createElement("script");
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true;
+    s.onload = () => { try { tsId = window.turnstile.render("#bfTs", { sitekey: SITEKEY, appearance: "interaction-only", language: "tr", theme: document.documentElement.dataset.theme === "light" ? "light" : document.documentElement.dataset.theme === "dark" ? "dark" : "auto" }); ok(); } catch (e) { no(e); } };
+    s.onerror = () => { tsYuk = null; no(new Error("yüklenemedi")); };
+    document.head.appendChild(s);
+  });
+  return tsYuk;
+}
+async function dogrulama(){
+  await turnstileHazirla();
+  for (let i = 0; i < 40; i++){ const t = window.turnstile.getResponse(tsId); if (t) return t; await new Promise(r => setTimeout(r, 250)); }
+  return "";
+}
+
+const cihaz = () => { const u = navigator.userAgent; return /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? "iPad" : /Android/.test(u) ? "Android" : /Mac/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows" : /Linux/.test(u) ? "Linux" : "Diğer"; };
+const tarayici = () => { const u = navigator.userAgent; return /Edg/.test(u) ? "Edge" : /SamsungBrowser/.test(u) ? "Samsung Internet" : /OPR|Opera/.test(u) ? "Opera" : /Firefox|FxiOS/.test(u) ? "Firefox" : /CriOS|Chrome/.test(u) ? "Chrome" : /Safari/.test(u) ? "Safari" : "Diğer"; };
+const tema = () => (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark" ? "Koyu" : "Açık";
+const kurulu = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+
+function hata(m, el){ err.textContent = m; if (el){ el.classList.add("bf-bad"); el.focus(); } }
+form.addEventListener("submit", async e => {
+  e.preventDefault(); err.textContent = "";
+  if (!tur.value) return hata("Lütfen bildirim türünü seçin.", tur);
+  if (!konu.value) return hata("Lütfen bir konu seçin.", konu);
+  if (bas.value.trim().length < 3) return hata("Lütfen bir başlık yazın.", bas);
+  if (met.value.trim().length < 10) return hata("Açıklama en az 10 karakter olmalı.", met);
+  send.disabled = true; send.textContent = "Gönderiliyor…";
+  try {
+    let token = "";
+    try { token = await dogrulama(); } catch (x) {}
+    if (!token) throw new Error("Güvenlik doğrulaması tamamlanamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.");
+    const fd = new FormData();
+    for (const k of ["tur", "konu", "baslik", "metin", "web"]) fd.append(k, form.elements[k].value);
+    if ($("bfWhoT").checked) for (const k of ["ad", "donem", "numara", "ulasim"]) fd.append(k, form.elements[k].value);
+    const guest = document.body.classList.contains("guest");
+    fd.append("baglam", JSON.stringify({ sayfa: onceki, program: guest ? "Giriş yapılmamış" : ($("brandSmall").dataset.prog || ""), cihaz: cihaz() + (kurulu() ? " (ana ekrana eklenmiş)" : ""), tarayici: tarayici(), ekran: `${screen.width}×${screen.height}`, tema: tema() }));
+    gorseller.forEach((g, i) => fd.append("gorsel", g.blob, `gorsel-${i + 1}.jpg`));
+    fd.append("cf-turnstile-response", token);
+    const r = await fetch("/api/bildir", { method: "POST", body: fd });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok){ if (d.dogrulama && window.turnstile) window.turnstile.reset(tsId); throw new Error(d.hata || "Bildirim gönderilemedi. Lütfen biraz sonra tekrar deneyin."); }
+    form.hidden = true; $("bfOk").hidden = false;
+    $("bfOkT").textContent = { hata: "Teşekkürler. Hata incelenip en kısa sürede düzeltilecek.", oneri: "Teşekkürler. Öneriniz değerlendirilecek.", diger: "Teşekkürler. Mesajınız iletildi." }[tur.value];
+    $("bfRef").textContent = "Kayıt no: " + d.no;
+    scrollTo(0, 0);
+  } catch (x) {
+    err.textContent = x.message || "Bildirim gönderilemedi.";
+  } finally {
+    send.disabled = false; send.textContent = "Gönder";
+  }
+});
+$("bfAgain").addEventListener("click", () => {
+  form.reset(); gorseller.forEach(g => URL.revokeObjectURL(g.url)); gorseller = []; ciz();
+  konu.disabled = true; konu.innerHTML = `<option value="">Önce bildirim türünü seçin</option>`; metinler("");
+  $("bfBasC").textContent = "0/80"; $("bfMetC").textContent = "0/2000"; $("bfWho").hidden = true;
+  if (window.turnstile && tsId !== null) window.turnstile.reset(tsId);
+  $("bfOk").hidden = true; form.hidden = false; scrollTo(0, 0);
+});
+if (document.body.dataset.route === "bildir") turnstileHazirla();
 })();
 </script>
 <script src="yemek.js?v=20261209-live-refresh-1" defer></script>
