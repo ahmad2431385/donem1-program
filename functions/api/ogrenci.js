@@ -1,4 +1,4 @@
-// GET /api/ogrenci?h=<karma> → o öğrencinin dönem kayıtları ({"2": [...etiketler]}) ya da 404
+// GET /api/ogrenci?h=<karma> → o öğrencinin dönem kayıtları ({"2": [...etiketler]}; İngilizce Tıp "i2") ya da 404
 import { json, yabanci, kasa, KARMA, eski } from "../../sunucu/ortak.js";
 
 export async function onRequestGet({ request, env }) {

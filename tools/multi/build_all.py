@@ -1,7 +1,11 @@
-"""Dönem 2–6 verisini indirir, derler, kontrol eder; d2.json … d6.json ve ogr.json (giriş dizini) üretir.
+"""Türkçe Tıp Dönem 2–6 ve İngilizce Tıp Dönem 1–6 verisini indirir, derler, kontrol eder;
+d2.json … d6.json, i1.json … i6.json ve ogr.json (giriş dizini) üretir.
 
 Kullanım:
-  python3 tools/multi/build_all.py --d1 out/data.json --prev . --out out [--cache DİZİN] [--only 2,3]
+  python3 tools/multi/build_all.py --d1 out/data.json --prev . --out out [--cache DİZİN] [--only 2,3,i1]
+
+- Dönem anahtarları: 2..6 Türkçe Tıp (dosya d<n>.json, derleyici multi/d<n>.py), "i1".."i6" İngilizce Tıp
+  (dosya i<n>.json, derleyici multi/e<n>.py). Giriş dizininde kayıt anahtarı "2".."6" ve "i1".."i6".
 
 - Her dönem bağımsızdır: biri indirilemez/okunamaz ya da kontrolden geçemezse o dönemin önceki dosyası
   korunur, diğerleri yine yayınlanır; betik sonunda hata koduyla çıkar (GitHub sahibine haber verir).
@@ -43,8 +47,56 @@ SOURCES = {
     6: {"ogrenci": ("xlsx", "1uae87odanKvUOrhywTtqPN11yy4pgy1Y"),
         "rot": ("xlsx", "1sbQDjCbB2zaDzJjpxmj0i340D9TvTfB5")},
 }
+# İngilizce Tıp (fakültenin İngilizce Tıp sayfalarındaki dosyalar). Dönem 3 İngilizce öğrencileri Türkçe Dönem 3
+# öğrenci listesinin A grubundadır; uygulamaları (hasta başı, öğretim üyesi, mikrobiyoloji-patoloji) Türkçe A grubu
+# dosyalarındadır: o dosyalar aynı kimlikle okunur (bir kez indirilir).
+SOURCES_EN = {
+    "i1": {"ogrenci": ("xlsx", "1l1KksiUa2KEmzBkzdHjk5PtqExiz2eqa"),
+           "ders": ("xlsx", "1RM4ejON-FnsDMZHBNGYwoNrtig9PTFBL"),
+           "uyg": ("xlsx", "17rceoa2F3sG6YERhr_-uEGO-PR_3MA1S"),     # Medical Skills / uygulama tablosu
+           "pdo": ("xlsx", "1QuOwaOkygoXl9VC4gksjFRBQr6KW2yM5")},
+    "i2": {"ogrenci": ("xlsx", "1xLEHEnFMoVBK2MaAOAimI779PMneJMSv"),
+           "ders": ("sheet", "124piafnwwDABuaDRt_tiOHCQR72HwiYqw_lPxfn3GVU"),
+           "uyg": ("sheet", "1SjEJVjfrmDqrCp2HWnsiz_eIlHO7xC5oELQWRqrKbzk"),
+           "pdo": ("xlsx", "1iRwPw1T4BAre98WH4vog8FJrAGHZmj6e")},
+    "i3": {"ogrenci": SOURCES[3]["ogrenci"],
+           "ders": ("sheet", "172RQKAcj93egGt8wpz81iSztYqakCrLC89WAdrz2fSo"),
+           "ders_A": SOURCES[3]["ders_A"],
+           "hastabasi_A": SOURCES[3]["hastabasi_A"],
+           "ogruye_A": SOURCES[3]["ogruye_A"],
+           "mikpat_liste": ("xlsx", "1xaX862zas4HaaeRFyC751jT73cSKQvrz"),
+           "mikpat_prog": SOURCES[3]["mikpat_prog"]},
+    "i4": {"ogrenci": ("xlsx", "1ICAY4dJVFJvJ9DgDN7JkjiigcNj47B2p"),
+           "ders": ("xlsx", "13p6n6nn7o99vNMH3bR17jfGF6M_bziV1")},
+    "i5": {"ogrenci": ("xlsx", "1UpDlpyRFWpXKQ3LrikIQJEow6Aw3J39j"),
+           "ders": ("xlsx", "1QqJv1ulKTcocCBEIQfBUdd4US2Vgmqn4")},
+    "i6": {"ogrenci": ("xlsx", "1yKpyHJtgXvn4aFlMRrR82QDT9SPReIrV"),
+           "rot": ("xlsx", "1bMuBo3T_oDyntux9ot4ktzAlhZGECI6P")},
+}
 AMFI = ("sheet", "1uCfBw8_mRI47Am2SrijTiOYP71jl1ZWatu26sXrJLJw")
 OPTIONAL = {(2, "dikey"), (2, "pdo")}   # açılamazsa dönem yine derlenir, yalnız bu ek bilgi eksik kalır
+TUM = {**SOURCES, **SOURCES_EN}
+
+
+def sira(k):
+    """Türkçe dönemler önce, sonra İngilizce: 2, 3, …, 6, i1, …, i6"""
+    return (isinstance(k, str), int(str(k)[-1]))
+
+
+def onek(k):
+    """kaynak ve dosya adlarının öneki: 3 -> d3, "i3" -> i3"""
+    return f"d{k}" if isinstance(k, int) else k
+
+
+def ad(k):
+    """okunur ad: 3 -> Dönem 3, "i3" -> İngilizce Tıp Dönem 3"""
+    return f"Dönem {k}" if isinstance(k, int) else f"İngilizce Tıp Dönem {k[1]}"
+
+
+def anahtar(x):
+    """--only ve rapor için: "3" -> 3, "i3"/"İ3" -> "i3" """
+    x = str(x).strip()
+    return int(x) if x.isdigit() else "i" + x[-1]
 
 
 def drive_file(fid, path):
@@ -64,9 +116,11 @@ class Src:
 
     def get(self, donem, key, spec):
         kind, fid = spec
-        name = f"d{donem}_{key}" if donem else key
+        name = f"{onek(donem)}_{key}" if donem else key
         if (name, kind) in self.mem:
             return self.mem[(name, kind)]
+        if (fid, kind) in self.mem:   # aynı dosya başka bir dönemin kaynağı olarak zaten okundu (İngilizce Dönem 3)
+            return self.mem[(fid, kind)]
         if kind == "sheet":
             p = self.cache and os.path.join(self.cache, name + ".json")
             val = json.load(open(p, encoding="utf-8")) if p and os.path.exists(p) else common.gsheet_download(fid)
@@ -76,7 +130,7 @@ class Src:
             if not (p and os.path.exists(p)):
                 p = drive_file(fid, os.path.join(self.tmp, name + ext))
             val = common.xlsx_grids(p) if kind == "xlsx" else common.docx_tables(p)
-        self.mem[(name, kind)] = val
+        self.mem[(name, kind)] = self.mem[(fid, kind)] = val
         return val
 
 
@@ -113,44 +167,46 @@ def main():
     prev_ogr_p = os.path.join(a.prev, "ogr.json")
     prev_ogr = json.load(open(prev_ogr_p, encoding="utf-8")) if os.path.exists(prev_ogr_p) else {"sk": {}}
     src = Src(a.cache, tmp)
-    only = {int(x) for x in a.only.split(",") if x.strip()}
+    only = {anahtar(x) for x in a.only.split(",") if x.strip()}
     # kaynaklar önce paralel indirilir; hata olursa aşağıdaki asıl döngü aynı kaynağı yeniden dener ve hatayı orada bildirir
     from concurrent.futures import ThreadPoolExecutor
-    jobs = [(0, "amfi", AMFI)] + [(d, k, sp) for d in sorted(SOURCES) if not only or d in only for k, sp in SOURCES[d].items()]
+    jobs = [(0, "amfi", AMFI)] + [(d, k, sp) for d in sorted(TUM, key=sira) if not only or d in only for k, sp in TUM[d].items()]
     def _pre(j):
         try:
             src.get(*j)
         except Exception:  # noqa: BLE001
-            src.mem.pop((f"d{j[0]}_{j[1]}" if j[0] else j[1], j[2][0]), None)
+            src.mem.pop((f"{onek(j[0])}_{j[1]}" if j[0] else j[1], j[2][0]), None)
     with ThreadPoolExecutor(max_workers=6) as ex:
         list(ex.map(_pre, jobs))
     import importlib
     report, failed, students, rapor = {}, [], {}, []
     eski_pdo = {}   # dönem -> True: PDÖ etiketleri önceki giriş dizininden taşınır
-    for donem in sorted(SOURCES):
+    for donem in sorted(TUM, key=sira):
         if only and donem not in only:
             continue
-        prev_p = os.path.join(a.prev, f"d{donem}.json")
+        en = isinstance(donem, str)
+        prev_p = os.path.join(a.prev, f"{onek(donem)}.json")
         prev = json.load(open(prev_p, encoding="utf-8")) if os.path.exists(prev_p) else None
         rp = {"donem": donem, "ok": False, "indirilemeyen": {}, "istege_bagli": {}, "kontrol": {}, "hata": None, "son_dosya": None,
               "korundu": bool(prev)}
         rapor.append(rp)
         grids = Izle()
         try:
-            mod = importlib.import_module(f"multi.d{donem}")
+            mod = importlib.import_module(f"multi.e{donem[1]}" if en else f"multi.d{donem}")
             # bütün dosyalar denenir: indirilemeyen/açılamayan her biri ayrı ayrı bildirilir
-            for k, spec in SOURCES[donem].items():
+            for k, spec in TUM[donem].items():
                 try:
                     v = src.get(donem, k, spec)
                 except Exception as ex:  # noqa: BLE001
                     if (donem, k) not in OPTIONAL:
                         rp["indirilemeyen"][k] = str(ex)[:200]
                         continue
-                    print(f"  [D{donem}] uyarı: '{k}' kaynağı açılamadı, onsuz derleniyor: {str(ex)[:120]}")
+                    print(f"  [{ad(donem)}] uyarı: '{k}' kaynağı açılamadı, onsuz derleniyor: {str(ex)[:120]}")
                     rp["istege_bagli"][k] = str(ex)[:200]
                     grids[k] = None
                     continue
-                grids[k] = first(v) if spec[0] == "sheet" else v  # E-Tablo: ilk sayfa; Excel/Word: hepsi
+                # Türkçe: E-Tablo ilk sayfa, Excel/Word hepsi. İngilizce derleyiciler sayfaları adıyla seçer: hepsi
+                grids[k] = first(v) if spec[0] == "sheet" and not en else v
             try:
                 grids["amfi"] = src.get(0, "amfi", AMFI)   # haftalık amfi programı: bütün sayfaları (ilk sayfa haftayı belirler)
                 # Dönem 1'deki kuralla aynı: boş ya da yarım gelen amfi programıyla derlenmez (salonlar "kaldırıldı" görünürdü)
@@ -162,6 +218,8 @@ def main():
                 raise RuntimeError("indirilemeyen ya da açılamayan dosya: " + ", ".join(rp["indirilemeyen"]))
             grids.son = None
             data, st, stats, need, warn = mod.build(grids)
+            if en and (data.get("donem") != int(donem[1]) or data.get("en") is not True):
+                raise RuntimeError("derleyici yanlış dönem bilgisi yazdı")
             if donem == 2 and (data.pop("_pdo_hata", None) or grids.get("pdo") is None) and "pdoGroups" not in data:
                 # PDÖ listesi indirilemedi ya da okunamadı: önceki yayındaki PDÖ grupları ve öğrencilerin PDÖ etiketleri korunur
                 hata = rp["istege_bagli"].get("pdo") or next((w for w in warn if w.startswith("PDÖ listesi kullanılamadı")), "okunamadı")
@@ -179,12 +237,12 @@ def main():
                 raise RuntimeError("kontrol başarısız: " + "; ".join(bad))
             nch = common.finish(data, prev, now)
             data["schedule"] = d1.get("schedule")
-            json.dump(data, open(os.path.join(a.out, f"d{donem}.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+            json.dump(data, open(os.path.join(a.out, f"{onek(donem)}.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
             students[donem] = st
             report[donem] = {"ok": True, **stats, "new_changes": nch, "warnings": len(warn)}
             rp["ok"] = True
             for w in warn[:40]:
-                print(f"  [D{donem}] uyarı: {w}")
+                print(f"  [{ad(donem)}] uyarı: {w}")
         except Exception as e:  # noqa: BLE001
             traceback.print_exc()
             if not rp["indirilemeyen"] and not rp["kontrol"]:   # derleme sırasında hata: en son okunan dosya
@@ -193,7 +251,7 @@ def main():
             failed.append(donem)
             report[donem] = {"ok": False, "error": str(e)[:300]}
             if prev:  # önceki yayın korunur
-                json.dump(prev, open(os.path.join(a.out, f"d{donem}.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+                json.dump(prev, open(os.path.join(a.out, f"{onek(donem)}.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     # giriş dizini: karma -> {dönem: kayıt}
     sk = {}
     for h, rec in (d1.get("sk") or {}).items():
@@ -201,7 +259,7 @@ def main():
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from hashpool import hash_many
     HM = hash_many({no for st in students.values() for no in st}, salt, kdf["iter"])   # paralel; aynı sonuç
-    for donem in sorted(SOURCES):
+    for donem in sorted(TUM, key=sira):
         if donem in students:
             an = d2mod.anatomi_static() if donem == 2 else None
             for no, tags in students[donem].items():
@@ -216,13 +274,13 @@ def main():
                 if str(donem) in recs:
                     sk.setdefault(h, {})[str(donem)] = recs[str(donem)]
     ogr = {"v": 1, "kdf": kdf, "sk": sk, "built": now.strftime("%Y-%m-%d %H:%M"),
-           "donemler": sorted({int(k) for r in sk.values() for k in r})}
+           "donemler": sorted({k for r in sk.values() for k in r}, key=lambda k: (k[0] == "i", int(k[-1])))}
     json.dump(ogr, open(os.path.join(a.out, "ogr.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(json.dumps({"donemler": report, "ogr": len(sk)}, ensure_ascii=False))
     if a.rapor:
         json.dump({"donemler": rapor}, open(a.rapor, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if failed:
-        print("HATA: şu dönemler güncellenemedi, önceki hâlleri korundu: " + ", ".join(map(str, failed)))
+        print("HATA: şu dönemler güncellenemedi, önceki hâlleri korundu: " + ", ".join(map(ad, failed)))
         sys.exit(2)
 
 

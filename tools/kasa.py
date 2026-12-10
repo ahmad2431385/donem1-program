@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Program verilerini yayınlanacak sitede (_site) herkese açık olmaktan çıkarır.
 
-- data.json ve d2..d6.json, her yayında yeniden üretilen rastgele (tahmin edilemez) bir klasöre taşınır;
+- data.json, d2..d6.json (Türkçe Tıp) ve i1..i6.json (İngilizce Tıp), her yayında yeniden üretilen rastgele (tahmin edilemez) bir klasöre taşınır;
   o klasörün adı yalnız sunucu fonksiyonlarına (functions/_veri.js) yazılır, sayfaya hiç gitmez.
 - Giriş dizini (ogr.json) tek parça yayınlanmaz: her öğrencinin kaydı o klasörde ayrı küçük bir dosyadır
   (k/<karma>.json). Böylece bütün öğrenci listesi kimseye toplu olarak gitmez.
@@ -50,13 +50,14 @@ def main():
     durum["donem"] = {"1": {"sig": d1["sig"], "lastCheck": d1.get("lastCheck")}}
     json.dump(d1, open(os.path.join(kasa, "data.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     os.remove(os.path.join(site, "data.json"))
-    for n in (2, 3, 4, 5, 6):
-        p = os.path.join(site, f"d{n}.json")
+    # Türkçe Tıp d2..d6.json (anahtar "2".."6"), İngilizce Tıp i1..i6.json (anahtar "i1".."i6")
+    for anahtar, ad in [(str(n), f"d{n}.json") for n in (2, 3, 4, 5, 6)] + [(f"i{n}", f"i{n}.json") for n in range(1, 7)]:
+        p = os.path.join(site, ad)
         if os.path.exists(p):
             d = json.load(open(p, encoding="utf-8"))
             d["sig"] = imza(d)
-            durum["donem"][str(n)] = {"sig": d["sig"], "lastCheck": d.get("lastCheck")}
-            json.dump(d, open(os.path.join(kasa, f"d{n}.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+            durum["donem"][anahtar] = {"sig": d["sig"], "lastCheck": d.get("lastCheck")}
+            json.dump(d, open(os.path.join(kasa, ad), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
             os.remove(p)
     json.dump(durum, open(os.path.join(site, "durum.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     if os.path.exists(ogr_p):

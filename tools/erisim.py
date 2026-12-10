@@ -3,7 +3,8 @@
 
 - Site kapalıysa: _site yalnız bir "kapalı" sayfası ve simgelerden oluşur; program verileri hiç yüklenmez.
 - Kapalı dönemler: o dönemlerin veri dosyaları yüklenmez (Dönem 1'de program içeriği boşaltılır);
-  giriş ekranı o dönemin öğrencisine kapalı mesajını gösterir.
+  giriş ekranı o dönemin öğrencisine kapalı mesajını gösterir. Türkçe Tıp dönemleri sayı (4), İngilizce Tıp
+  dönemleri "İ4" biçiminde yazılır; ingilizce_kapali: true bütün İngilizce Tıp dönemlerini kapatır.
 - Engelli numaralar: giriş listesinden çıkarılır; giriş ekranı engel mesajını gösterir. Siteye numara değil,
   yalnız tuzlu karması gider.
 Ayar dosyası bozuksa hata verir ve yayın yapılmaz (sitede önceki hâli kalır).
@@ -90,25 +91,45 @@ def main():
         print("SİTE KAPALI: yalnız kapalı sayfası yayınlanıyor.")
         return
 
-    # 2) kapalı dönemler
-    try:
-        donemler = sorted({int(x) for x in (A.get("kapali_donemler") or [])})
-    except (TypeError, ValueError):
-        hata("'kapali_donemler' yalnız sayılardan oluşmalı, ör. [4, 5]")
-    if any(d < 1 or d > 6 for d in donemler):
-        hata("'kapali_donemler' 1 ile 6 arasında olmalı")
+    # 2) kapalı dönemler. Dönem anahtarları: "1".."6" Türkçe Tıp, "i1".."i6" İngilizce Tıp.
+    #    erisim.json'da Türkçe dönemler sayı (ör. 4), İngilizce dönemler "İ4" biçiminde yazılır.
+    def anahtar(x, alan):
+        if isinstance(x, bool):
+            hata(f"'{alan}' içinde geçersiz dönem: {x}")
+        m = re.fullmatch(r"([iİI]?)\s*-?\s*([1-6])", str(x).strip())
+        if not m:
+            hata(f"'{alan}' içinde geçersiz dönem: '{x}'. Türkçe Tıp için sayı (ör. 4), İngilizce Tıp için \"İ4\" yazılır.")
+        return ("i" if m.group(1) else "") + m.group(2)
+
+    def liste(alan):
+        v = A.get(alan) or []
+        if not isinstance(v, list):
+            hata(f"'{alan}' köşeli parantez içinde bir liste olmalı, ör. [4, 5] ya da [\"İ2\"]")
+        return {anahtar(x, alan) for x in v}
+
+    TR_D = {str(n) for n in range(1, 7)}
+    EN_D = {"i" + k for k in TR_D}
+    sira = lambda k: (k[0] == "i", int(k[-1]))
+    etiket = lambda k: f"{k[1]} İngilizce" if k[0] == "i" else k
+
+    donemler = liste("kapali_donemler")
     dk_bas, dk_bit = zaman(A.get("donem_kapali_baslangic"), "donem_kapali_baslangic"), zaman(A.get("donem_kapali_bitis"), "donem_kapali_bitis")
     if not aralikta(simdi, dk_bas, dk_bit):
-        donemler = []
+        donemler = set()
     # "yalnız şu dönemler açık": listede olmayan bütün dönemler kapanır (tarih aralığından bağımsız)
-    try:
-        sadece_d = sorted({int(x) for x in (A.get("sadece_acik_donemler") or [])})
-    except (TypeError, ValueError):
-        hata("'sadece_acik_donemler' yalnız sayılardan oluşmalı, ör. [4, 5]")
-    if any(d < 1 or d > 6 for d in sadece_d):
-        hata("'sadece_acik_donemler' 1 ile 6 arasında olmalı")
+    sadece_d = liste("sadece_acik_donemler")
     if sadece_d:
-        donemler = sorted(set(donemler) | ({1, 2, 3, 4, 5, 6} - set(sadece_d)))
+        donemler |= (TR_D | EN_D) - sadece_d
+    # İngilizce Tıp bütünüyle kapalı (tarih aralığından bağımsız)
+    if A.get("ingilizce_kapali") is True:
+        donemler |= EN_D
+    elif A.get("ingilizce_kapali") not in (None, False):
+        hata("'ingilizce_kapali' true ya da false olmalı")
+    # programı derlenmemiş (dosyası olmayan) İngilizce dönem açılmaz: öğrenci yarım bir sayfa görmez
+    eksik = {k for k in EN_D - donemler if not os.path.exists(os.path.join(site, k + ".json"))}
+    if eksik:
+        print("Programı olmadığı için kapalı kalan İngilizce dönemler:", ", ".join(etiket(k) for k in sorted(eksik, key=sira)))
+    donemler = sorted(donemler | eksik, key=sira)
     dmesaj = A.get("donem_kapali_mesaj") or "Dönem {donem} için Hemsefer şu an kapalıdır."
 
     ogr_p, d1_p = os.path.join(site, "ogr.json"), os.path.join(site, "data.json")
@@ -118,18 +139,29 @@ def main():
     salt = bytes.fromhex(kdf["salt"])
 
     for d in donemler:
-        if d == 1:   # data.json sayfanın açılışı için gerekli: yalnız program içeriği boşaltılır
+        if d == "1":   # data.json sayfanın açılışı için gerekli: yalnız program içeriği boşaltılır
             for k in ("events", "uyg", "amfi", "weekly", "secmeli", "changes"):
                 if k in d1:
                     d1[k] = []
             d1["pdoGroups"] = {}
             d1["sk"] = {}
         else:
-            p = os.path.join(site, f"d{d}.json")
+            p = os.path.join(site, (d if d[0] == "i" else "d" + d) + ".json")
             if os.path.exists(p):
                 os.remove(p)
     if donemler:
-        print("Kapalı dönemler:", ", ".join(map(str, donemler)))
+        print("Kapalı dönemler:", ", ".join(etiket(k) for k in donemler))
+
+    # Dönem 3 Türkçe öğrenci listesi İngilizce Tıp öğrencilerini de (A grubu) içerir. İngilizce Dönem 3 açıkken
+    # bu öğrenciler yalnız İngilizce programı görür; kapalıyken eskisi gibi Türkçe 3A programını görür.
+    if "i3" not in donemler:
+        devir = 0
+        for recs in (ogr.get("sk") or {}).values():
+            if "i3" in recs and "3" in recs:
+                del recs["3"]
+                devir += 1
+        if devir:
+            print("İngilizce Dönem 3'e geçen öğrenci kaydı:", devir)
 
     # 3) engelli numaralar ve "yalnız şu numaralar açık" (numara ya da hazır 24 haneli karma)
     def karmalar(alan):
@@ -176,7 +208,7 @@ def main():
     if sifirla:
         print("Onayı sıfırlanan numara sayısı:", len(sifirla))
 
-    ogr["erisim"] = {"onaySifirla": sifirla, "kapaliDonemler": {str(d): dmesaj.replace("{donem}", str(d)) for d in donemler},
+    ogr["erisim"] = {"onaySifirla": sifirla, "kapaliDonemler": {d: dmesaj.replace("{donem}", etiket(d)) for d in donemler},
                      "engel": sorted(engel),
                      "engelMesaj": A.get("engelli_mesaj") or "Bu öğrenci numarası için Hemsefer'e erişim kapatılmıştır.",
                      "yalnizIzinli": bool(izinli),
