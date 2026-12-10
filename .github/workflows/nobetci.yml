@@ -1,0 +1,29 @@
+name: Nöbetçi (güncelleme durdu mu?)
+
+# cron-job.org'dan bağımsız yedek denetim: canlı sitedeki son kontrol saati çok eskiyse sorun kaydı açar (e-posta gider).
+# GitHub'ın zamanlayıcısı birkaç dakika gecikebilir; bu yüzden sınırlar geniş tutuldu (tools/nobetci.py).
+on:
+  schedule:
+    - cron: "41 */2 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  issues: write
+
+concurrency:
+  group: nobetci
+  cancel-in-progress: true
+
+jobs:
+  nobetci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: tools/nobetci.py
+          sparse-checkout-cone-mode: false
+      - name: Son kontrol saatine bak
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 tools/nobetci.py

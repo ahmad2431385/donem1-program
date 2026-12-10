@@ -14,6 +14,7 @@ on:
 
 permissions:
   contents: write
+  issues: write   # güncellenemezse sorun kaydı (e-posta)
 
 concurrency:
   group: yemek-menusu
@@ -47,3 +48,30 @@ jobs:
           git add yemek.json
           git commit -m "Yemek menüsü otomatik güncellendi"
           git push origin main
+
+      # Bildirim: menü okunamazsa depoda sorun kaydı açılır (GitHub e-posta atar); yeniden okununca kapanır.
+      # (Kod değişikliğiyle tetiklenen denemelerde bildirim yapılmaz.)
+      - name: Bildirim
+        if: always() && github.event_name != 'push'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SONUC: ${{ job.status }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          R = os.environ["GITHUB_REPOSITORY"]; T = os.environ["GITHUB_TOKEN"]; sahip = os.environ.get("GITHUB_REPOSITORY_OWNER", "")
+          def gh(m, p, b=None):
+              q = urllib.request.Request(f"https://api.github.com/repos/{R}{p}", method=m, data=json.dumps(b).encode() if b is not None else None,
+                                         headers={"Authorization": f"Bearer {T}", "Accept": "application/vnd.github+json", "Content-Type": "application/json"})
+              with urllib.request.urlopen(q, timeout=30) as r:
+                  t = r.read(); return json.loads(t) if t else None
+          IS = "<!-- hemsefer-yemek -->"; url = f"https://github.com/{R}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+          acik = [i for i in gh("GET", "/issues?state=open&per_page=100") or [] if "pull_request" not in i and IS in (i.get("body") or "")]
+          if os.environ["SONUC"] != "success" and not acik:
+              gh("POST", "/issues", {"title": "Hemsefer: yemek menüsü güncellenemedi", "body": f"@{sahip} SKS'nin yemek menüsü okunamadı; Yemek Takvimi "
+                 f"önceki hâliyle kalıyor. SKS sayfasının düzeni değişmiş olabilir.\n\nGünlük: {url}\n\n{IS}"})
+          elif os.environ["SONUC"] == "success":
+              for i in acik:
+                  gh("POST", f"/issues/{i['number']}/comments", {"body": f"@{sahip} ✅ Giderildi: yemek menüsü yeniden okundu. {url}"})
+                  gh("PATCH", f"/issues/{i['number']}", {"state": "closed", "state_reason": "completed"})
+          PY

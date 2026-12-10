@@ -342,6 +342,15 @@ def topla(out, steps, mod, devam, kurallar):
     except ValueError:
         pass
 
+    # kod kapısı ve yayın sonrası canlı doğrulama
+    if tam and (steps.get("kodtest") or {}).get("outputs", {}).get("code") not in (None, "", "0"):
+        ekle(0, None, "Kod testleri geçmedi (birim testleri ya da betik sözdizimi); site bu güncellemede yayınlanmadı.",
+             "Veriler depoya kaydedildi ama site önceki hâliyle açılıyor. Son kod değişikliği gözden geçirilmeli.",
+             ad="Kod testi (tools/kod_testi.sh)", url="")
+    for x in (jsonoku(os.path.join(out, "canli_dogrula.json")) or {}).get("sorun") or []:
+        ekle(0, None, f"Yayından sonra canlı sitede doğrulanamadı: {x[:200]}.",
+             "Cloudflare'e yükleme bitti ama canlı site yeni veriyi sunmuyor olabilir.", ad="Canlı doğrulama (hemsefer.com)", url="https://hemsefer.com/")
+
     # siteye yansıma: depoya kayıt ve yayın
     if (steps.get("kaydet") or {}).get("outcome") == "failure":
         ekle(0, None, "Derlenen veriler depoya kaydedilemedi.", "Bu güncellemedeki hiçbir değişiklik siteye yansımadı.", ad="Depoya kayıt", url="")

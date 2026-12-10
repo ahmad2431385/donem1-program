@@ -36,6 +36,7 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: write   # 05:00'teki tam güncelleme yemek menüsü iş akışını da başlatır
 
 concurrency:
   group: program-verisi
@@ -223,15 +224,44 @@ jobs:
 
       # Kaydedilen veriyle site aynı işin içinde yayınlanır (ayrı iş açılmaz; GitHub her işi dakikaya yuvarladığı için
       # bu, dakika tasarrufu sağlar). Bazı dönemler güncellenemese bile kaydedilen veri yine yayınlanır.
+      # Kod kapısı: birim testleri ve betiklerin sözdizimi (tools/kod_testi.sh). Geçmezse bu güncellemede yayın yapılmaz
+      # (site önceki hâliyle kalır) ve "Bildirim" adımı e-postayla haber verir. Veri depoya yine kaydedilmiştir.
+      - name: Kod testi
+        id: kodtest
+        if: steps.kaynak.outputs.devam == '1' && !cancelled()
+        run: |
+          set +e
+          pip install -q pytest
+          tools/kod_testi.sh
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+
       - name: Siteyi yayınla (Cloudflare Pages)
         id: yayin
-        if: steps.kaynak.outputs.devam == '1' && !cancelled()
+        if: steps.kaynak.outputs.devam == '1' && !cancelled() && steps.kodtest.outputs.code == '0'
         run: tools/yayinla.sh
+
+      # Yayın sonrası: canlı site yeni veriyi sunuyor mu (durum.json özeti, her dönemden bir öğrencinin verisi)?
+      - name: Canlı doğrulama
+        id: canli
+        if: steps.yayin.outcome == 'success'
+        run: python3 tools/canli_dogrula.py --site _site --out out/canli_dogrula.json
 
       # Bildirim: hangi dönemin hangi dosyası hatasız indirilip işlenemedi ya da siteye yansımadı (tools/rapor.py).
       # Sorun olursa depoda bir kayıt açılır ve depo sahibi anılır: GitHub e-posta atar. Aynı sorun her saat e-posta
       # atmaz: sorun başlayınca, değişince, sürerse günde bir kez ve giderilince haber verilir. Bildirim gönderilemezse
       # iş "başarısız" biter (GitHub'ın kendi e-postası yedek olarak gelir).
+      # Yemek menüsü (Yemek Takvimi): GitHub'ın kendi zamanlayıcısı saatlerce gecikebildiği için sabah 05:00'teki tam
+      # güncelleme yemek iş akışını hemen başlatır (iş akışındaki zamanlayıcı yedek olarak kalır).
+      - name: Yemek menüsünü başlat (05:00)
+        if: steps.saat.outputs.mod == 'tam' && !cancelled()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          [ "$(TZ=Europe/Istanbul date +%-H)" = 5 ] || { echo "Yalnız 05:00'te."; exit 0; }
+          curl -fsS -X POST -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/yemek-guncelle.yml/dispatches" -d '{"ref":"main"}' \
+            && echo "Yemek menüsü iş akışı başlatıldı." || echo "uyarı: yemek menüsü iş akışı başlatılamadı"
+
       - name: Bildirim
         if: always() && steps.saat.outputs.mod != 'yok'
         env:
