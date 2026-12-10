@@ -265,7 +265,8 @@ async def main_async() -> None:
 
     async with async_playwright() as p:
         browser = await p.chromium.launch(headless=True)
-        page = await browser.new_page(locale="tr-TR", timezone_id="Europe/Istanbul")
+        # vekil yanıtları tarayıcıda yalıtılmış (sandbox) açılsın diye güvenlik ilkesi taşır; güncelleyici bu ilkeyi atlar
+        page = await browser.new_page(locale="tr-TR", timezone_id="Europe/Istanbul", bypass_csp=True)
 
         async def proxy_sks(route):
             original = route.request

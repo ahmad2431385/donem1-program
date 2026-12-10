@@ -323,6 +323,13 @@ def pdo():
 SEC_NOTE = None
 
 
+def en_title_basit(t):
+    """İngilizce ders adı: kelime başları büyük (Türkçe ı/İ dönüşümü yapılmaz), bağlaçlar küçük."""
+    w = re.sub(r"\s+", " ", str(t).strip()).lower().split(" ")
+    kucuk = {"of", "in", "the", "and", "for", "to", "on", "a", "an", "with", "at", "by"}
+    return " ".join(x if (i and x in kucuk) else x[:1].upper() + x[1:] for i, x in enumerate(w))
+
+
 def secmeli():
     """Elective amfi list. secmeli.xlsx (faculty table) preferred; secmeli.json accepted as a fallback."""
     fx = f"{DATA}/secmeli.xlsx"
@@ -339,13 +346,14 @@ def secmeli():
         c_dn = {n: next((i for i, h in enumerate(hl) if re.sub(r"\s+", "", h).startswith(f"dönem{n}")), None) for n in (2, 3)}
         global SEC_NOTE
         SEC_NOTE = " ".join(clean(r[0]) for r in rows[:hdr_i] if r and r[0]).strip()
-        out, slot = [], (None, None)
+        out, slot, en = [], (None, None), False
         for r in rows[hdr_i + 1:]:
             name = clean(r[0])
             if not name:
                 continue
             if low(name).startswith("ingilizce tıp") or low(name).startswith("i̇ngilizce tıp") or "İNGİLİZCE TIP" == name.upper().strip():
-                break  # the English-medicine section follows
+                en, slot = True, (None, None)   # İngilizce Tıp bölümü: dersleri "en" işaretiyle okunur (yalnız İngilizce Tıp dönemlerine)
+                continue
             if r[c_t]:
                 slot = time_range(r[c_t])
             ex = {}
@@ -355,10 +363,10 @@ def secmeli():
             fix = lambda t: (t.replace("Mındfulness/bilinçli", "Mindfulness / Bilinçli").replace("Araştırmanınetik", "Araştırmanın Etik")
                              .replace("Yüsek", "Yüksek").replace("Dna'dan", "DNA'dan").replace(" Ad ", " AD ").replace("Ftr ", "FTR ")
                              .replace("-fasiyal", " – Fasiyal").replace(" : ", ": "))
-            out.append({"ad": fix(tr_title(name)), "hoca": tr_title(clean(r[1])), "s": slot[0], "e": slot[1],
+            out.append({"ad": en_title_basit(name) if en else fix(tr_title(name)), "hoca": tr_title(clean(r[1])), "s": slot[0], "e": slot[1],
                         "yer": fix(tr_title(clean(r[c_y]))), "bilgi": clean(r[c_info]).capitalize() if r[c_info] else "",
                         "d1": low(clean(r[c_d1])) == "var", "ex": ex,
-                        **{f"d{n}": low(clean(r[c])) == "var" for n, c in c_dn.items() if c is not None}})
+                        **{f"d{n}": low(clean(r[c])) == "var" for n, c in c_dn.items() if c is not None}, **({"en": True} if en else {})})
         out.sort(key=lambda x: (x["s"] or "", x["ad"]))
         for x in out:
             slug = re.sub(r"[^a-z0-9]+", "-", low(x["ad"]).translate(str.maketrans("çğıöşüâî", "cgiosuai"))).strip("-")[:40]
@@ -485,10 +493,13 @@ def main():
         prev_sk = prev.get("sk", {})
     sec = secmeli()
     sec_note = SEC_NOTE
+    sec_en = None
+    if sec is not None:   # İngilizce Tıp bölümündeki dersler ayrı tutulur: Türkçe Tıp listesi değişmez
+        sec, sec_en = [x for x in sec if not x.get("en")], [x for x in sec if x.get("en")]
     if sec is None and prev:
-        sec, sec_note = prev.get("secmeli"), prev.get("secNot")
+        sec, sec_note, sec_en = prev.get("secmeli"), prev.get("secNot"), prev.get("secmeliEn")
     data = {"amfiWeek": week, "students": st, "events": ev, "weekly": weekly, "uyg": uy,
-            "amfi": am, "pdoGroups": pg, "pdo": pm, "secmeli": sec or [], "secNot": sec_note or ""}
+            "amfi": am, "pdoGroups": pg, "pdo": pm, "secmeli": sec or [], "secmeliEn": sec_en or [], "secNot": sec_note or ""}
     content_hash = hashlib.sha256(json.dumps({k: v for k, v in data.items() if k not in ("students", "pdo")}, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
     changes = list(prev.get("changes", [])) if prev else []
     today = now.strftime("%Y-%m-%d")

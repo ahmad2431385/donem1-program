@@ -1,4 +1,11 @@
+// Güvenlik: bu vekil yalnız yemek menüsü güncelleyicisi (tools/yemek_guncelle.py) için vardır. SKS sayfası hemsefer.com
+// adresinden sunulduğu için yanıtlara "sandbox" güvenlik ilkesi eklenir: tarayıcıda açılırsa sayfa ayrı (kökensiz) bir
+// ortamda çalışır, betikleri hemsefer.com'da saklanan bilgilere (öğrenci numarası, notlar) erişemez. Güncelleyici bu ilkeyi
+// atlayarak çalışır (bypass_csp). Yalnız okuma (GET/HEAD) geçirilir: form gönderimi vekilden geçmez.
 export async function onRequest({ request }) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("Yalnız okuma istekleri", { status: 405, headers: { "Allow": "GET, HEAD, OPTIONS" } });
+  }
   const incoming = new URL(request.url);
   const path = incoming.searchParams.get("path") || "/tr/yemek-listesi";
 
@@ -23,9 +30,6 @@ export async function onRequest({ request }) {
   headers.set("Origin", "https://sks.istanbul.edu.tr");
 
   const init = { method: request.method, headers, redirect: "follow" };
-  if (request.method !== "GET" && request.method !== "HEAD") {
-    init.body = await request.arrayBuffer();
-  }
 
   const upstream = await fetch(target.toString(), init);
   let body = await upstream.text();
@@ -40,8 +44,12 @@ export async function onRequest({ request }) {
   const responseHeaders = new Headers({
     "Content-Type": contentType,
     "Cache-Control": "no-store, max-age=0",
+    "Content-Security-Policy": "sandbox allow-scripts allow-forms allow-popups",
+    "X-Content-Type-Options": "nosniff",
+    "X-Robots-Tag": "noindex, nofollow",
+    "Referrer-Policy": "no-referrer",
     "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, POST, HEAD, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Accept, X-Requested-With",
     "X-Hemsefer-Upstream-Status": String(upstream.status),
     "X-Hemsefer-Upstream-URL": upstream.url
@@ -54,7 +62,7 @@ export async function onRequestOptions() {
     status: 204,
     headers: {
       "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, POST, HEAD, OPTIONS",
+      "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, Accept, X-Requested-With"
     }
   });

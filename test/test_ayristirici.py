@@ -135,7 +135,7 @@ def test_pdo2_notu_turkce_ve_ingilizce():
     from multi.eng import pdo2_notu
     for tr, grup, dil in ((True, "e3", "Numaran Dönem 2 PDÖ"), (False, "İ8", "Numaran İngilizce Tıp Dönem 2 PDÖ")):
         data, st = {}, {"0101000001": ["B", "B3"]}
-        pdo2_notu(data, st, {"0101000001": [(grup, [("2026-12-09", "08:30", "10:20")])]}, tr=tr)
+        pdo2_notu(data, st, {"0101000001": [(grup, [("2026-12-09", "08:30", "10:20")])]}, tr=tr, bugun="2026-12-01")
         assert st["0101000001"][-1] == f"teyit:pdo2:{grup}"
         assert data["teyit"][0]["g"] == [f"teyit:pdo2:{grup}"]
         assert data["teyit"][0]["t"].startswith(dil) and "9 Aralık 2026 08:30–10:20" in data["teyit"][0]["t"]
@@ -143,3 +143,13 @@ def test_pdo2_notu_turkce_ve_ingilizce():
         st["0101000002"] = ["C"]
         pdo2_notu(data, st, {"0101000002": [(grup, [])]}, tr=tr)
         assert len(data["teyit"]) == 1 and st["0101000002"] == ["C", f"teyit:pdo2:{grup}"]
+
+
+def test_pdo2_notu_gecmis_oturum():
+    """Oturumların hepsi geçmişte kaldıysa not ve etiket yok; biri bugün ya da ileride ise var."""
+    from multi.eng import pdo2_notu
+    data, st = {}, {"0101000003": ["B"]}
+    pdo2_notu(data, st, {"0101000003": [("b3", [("2026-12-03", "08:30", "10:20"), ("2026-12-04", "08:30", "10:20")])]}, tr=True, bugun="2026-12-10")
+    assert not data.get("teyit") and st["0101000003"] == ["B"]
+    pdo2_notu(data, st, {"0101000003": [("b3", [("2026-12-03", "08:30", "10:20"), ("2026-12-10", "08:30", "10:20")])]}, tr=True, bugun="2026-12-10")
+    assert len(data["teyit"]) == 1 and st["0101000003"] == ["B", "teyit:pdo2:b3"]

@@ -249,6 +249,10 @@ def main():
             if donem in (2, 3):  # seçmeli ders amfi listesi Dönem 1–3 için ortak; her dersin dönem kontenjanı ayrı
                 data["secmeli"] = [x for x in (d1.get("secmeli") or []) if x.get(f"d{donem}")]
                 data["secNot"] = d1.get("secNot") or ""
+            if donem in ("i1", "i2", "i3"):  # İngilizce Tıp Dönem 1–3: Türkçe Tıp'la aynı seçmeli listesi (o dönemin kontenjanı olanlar)
+                n = int(donem[1])                 # + fakültenin listesindeki İngilizce Tıp bölümünün dersleri
+                data["secmeli"] = [x for x in (d1.get("secmeli") or []) + (d1.get("secmeliEn") or []) if x.get(f"d{n}")]
+                data["secNot"] = d1.get("secNot") or ""
             bad = [f"{k}={stats.get(k)} (en az {v})" for k, v in need.items() if (stats.get(k) or 0) < v]
             if bad:
                 rp["kontrol"] = {k: [stats.get(k) or 0, v] for k, v in need.items() if (stats.get(k) or 0) < v}

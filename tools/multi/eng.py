@@ -128,14 +128,19 @@ def ekle_not(x, t, key="not"):
 _AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 
 
-def pdo2_notu(data, st, hedef, tr=False):
+def pdo2_notu(data, st, hedef, tr=False, bugun=None):
     """Dönem 2 PDÖ listesinde olup Dönem 2 öğrenci listesinde olmayan öğrenci (hedef: {numara:
     [(PDÖ grubu, [(gün, başlama, bitiş)])]}) bu dönemin öğrencisiyse: etiket 'teyit:pdo2:<grup>' ve hesabın altında
     grubu ile oturum tarihlerini yazan teyit notu. Dönem 2 PDÖ oturumları bu dönemin programında gösterilmez.
-    tr=True: Türkçe Dönem 2 listeleri (öğrenci Türkçe Dönem 3–6'da); değilse İngilizce Tıp Dönem 2."""
+    tr=True: Türkçe Dönem 2 listeleri (öğrenci Türkçe Dönem 3–6'da); değilse İngilizce Tıp Dönem 2.
+    Oturumlarının hepsi geçmişte kalan grup için not gösterilmez (bugun: 'YYYY-AA-GG', verilmezse bugün; derleme her saat
+    yapıldığı için not, son oturum günü bitince kalkar). Oturumu bilinmeyen grubun notu gösterilir."""
+    bugun = bugun or __import__("datetime").datetime.now(__import__("datetime").timezone(__import__("datetime").timedelta(hours=3))).date().isoformat()
     var = {(x.get("g") or [""])[0] for x in data.get("teyit") or []}
     for no, gruplar in hedef.items():
         for g, ses in gruplar:
+            if ses and all(d < bugun for d, _, _ in ses):
+                continue
             tag = f"teyit:pdo2:{g}"
             if tag not in st[no]:
                 st[no] = st[no] + [tag]
