@@ -135,6 +135,17 @@ jobs:
           python3 tools/multi/build_all.py --d1 out/data.json --prev . --out out --cache out/cache --rapor out/rapor_multi.json
           echo "code=$?" >> "$GITHUB_OUTPUT"
 
+      # Sınav·Not: Dönem 1–3'ün index.html'de elle yazılı sınav tarihleri (SD_TR, SD_EN) yeni derlenen programın sınav
+      # günleriyle uyuşuyor mu? Uyuşmazsa yayın durmaz (Program sekmesi doğru); "Bildirim" adımı e-postayla haber verir.
+      # Tarayıcı gerekmez, bir saniye sürer.
+      - name: Sınav·Not tarih denetimi
+        if: steps.kaynak.outputs.devam == '1'
+        id: sinavnot
+        run: |
+          set +e
+          node test/sinav_tablosu.mjs --site . --veri out --json out/sinav_tablosu.json
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+
       # Sınav kuralları ve ders kredisi dosyaları (Türkçe ve İngilizce Tıp, Dönem 1–5): açılıyor mu, değişti mi? (Sınav·Not sayfası için)
       # 14 günde bir; açılamayan dosya olursa tarih yazılmaz, bir sonraki tam güncellemede yeniden denenir.
       - name: Sınav kuralları ve krediler (14 günde bir)

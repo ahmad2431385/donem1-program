@@ -369,6 +369,11 @@ def build(src):
             data["pdoGroups"] = gruplar
             pdo_bagla(ev, am, gruplar)
             n_pdo = len(eslesen)
+            # PDÖ listesinde olup Dönem 2 öğrenci listesinde olmayan numaralar (ör. Dönem 2 PDÖ'sünü tekrar alan üst dönem
+            # öğrencisi): build_all, öğrencinin kayıtlı olduğu Türkçe dönemde teyit notu gösterir (İngilizce Tıp'taki gibi).
+            # Geçici alandır; build_all hemen siler, numara hiçbir dosyaya yazılmaz.
+            data["_pdo_disi"] = {no: [(g, [(x["d"], x["s"], x["e"]) for x in gruplar[g]["ses"]]) for g in gs if g in gruplar]
+                                 for no, gs in ogr.items() if no not in st}
             if len(ogr) > len(eslesen):
                 warn.append(f"PDÖ listesindeki {len(ogr) - len(eslesen)} numara Dönem 2 öğrenci listesinde yok")
         except Exception as ex:  # noqa: BLE001

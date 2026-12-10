@@ -2248,7 +2248,8 @@ function otherExam(t, n){
 // Sınavlar tek kuraldan okunur: ana ekrandaki "Yaklaşan sınav" kartı, Program'daki "Yaklaşan sınavlar" kutusu ve Sınav·Not.
 // Başka dönemin sınavı ("DÖNEM 2 SINAV") öğrencinin sınavı değildir; başlıkta saat yazıyorsa sınavın saati odur
 // ("GÖZ HASTALIKLARI SÖZLÜ SINAV 13:00" satırı tabloda 08:00'den başlasa da).
-function isSinav(t, n){ const U = String(t || "").toLocaleUpperCase("tr"); return /SINAV|SÖZLÜ/.test(U) && !/^SERBEST/.test(U) && !otherExam(U, n); }
+// "SÖZLÜ" tek başına Dönem 4–5'te sözlü sınavdır ("GÖZ HASTALIKLARI SÖZLÜ 13:00"); "Sözlü iletişim" gibi ders konuları sayılmaz.
+function isSinav(t, n){ const U = String(t || "").toLocaleUpperCase("tr"); return /SINAV|SÖZLÜ(?!\s*(İLETİŞİM|ANLATIM))/.test(U) && !/^SERBEST/.test(U) && !otherExam(U, n); }
 // İngilizce Tıp programında sınav satırları "EXAMINATION" diye yazılır; ders adında da "examination" geçebildiği için
 // (ör. "Physical Examination") başlıktan değil derleyicinin işaretinden okunur: k "exam" kuramsal, us uygulama sınavı
 const sinavMi = (e, n) => e && (e.k === "exam" || e.us) ? !otherExam(e.t, n) : isSinav(e && e.t, n);
@@ -2302,7 +2303,10 @@ const ROOM_PREFIX = {
     ROM:["ROMATOLOJI"], HEM:["HEMATOLOJI"], END:["ENDOKRINOLOJI"], NEF:["NEFROLOJI"],
     GER:["GERIATRI"], GEH:["GASTROENTEROLOJI"], FARMA:["FARMAKOLOJI"], KARD:["KARDIYOLOJI"],
     KVEDC:["KALP DAMAR CERRAHISI"], TGEN:["TIBBI GENETIK"], CSVEH:["COCUK SAGLIGI"],
-    KHVED:["KADIN HASTALIKLARI DOGUM"]
+    KHVED:["KADIN HASTALIKLARI DOGUM"], CER:["GENEL CERRAHI"], RAD:["RADYOLOJI"], TONK:["ONKOLOJI"],
+    ALL:["ALERJI"], CCER:["COCUK CERRAHISI"],
+    // İngilizce Tıp Dönem 4 kısaltmaları
+    CARD:["KARDIYOLOJI"], PHARMA:["FARMAKOLOJI"]
   },
   5:{
     GH:["GOGUS HASTALIKLARI","GOGUS KALP DAMAR CERRAHISI"], GC:["GOGUS CERRAHISI","GOGUS KALP DAMAR CERRAHISI"], D:["DERMATOLOJI"], KBB:["KULAK BURUN BOGAZ"],
@@ -2310,7 +2314,11 @@ const ROOM_PREFIX = {
     AVR:["ANESTEZI","GOGUS KALP DAMAR CERRAHISI"], FTR:["FIZIK TEDAVI REHABILITASYON"], ORT:["ORTOPEDI"],
     AH:["AILE HEKIMLIGI"], PSK:["PSIKIYATRI"], CP:["COCUK PSIKIYATRI"],
     UROLOJI:["UROLOJI"], PVRC:["PLASTIK REKONSTRUKTIF CERRAHI"],
-    NRS:["NOROSIRURJI"], HS:["HALK SAGLIGI"], AT:["ADLI TIP"], N:["NOROLOJI"]
+    NRS:["NOROSIRURJI"], HS:["HALK SAGLIGI"], AT:["ADLI TIP"], N:["NOROLOJI"],
+    U:["UROLOJI"], SHVHT:["SUALTI HEKIMLIGI"],
+    // İngilizce Tıp Dönem 5 kısaltmaları
+    CD:["GOGUS HASTALIKLARI"], CS:["GOGUS CERRAHISI"], PSY:["PSIKIYATRI"], FTVR:["FIZIK TEDAVI REHABILITASYON"],
+    PRVRC:["PLASTIK REKONSTRUKTIF CERRAHI"], OPH:["GOZ HASTALIKLARI"], OTO:["KULAK BURUN BOGAZ"], UAHM:["SUALTI HEKIMLIGI"]
   }
 };
 function roomAliasWords(title, period){
@@ -2325,7 +2333,8 @@ const ROOM_DEPT_LABEL = {
     ROM:"Romatoloji", HEM:"Hematoloji", END:"Endokrinoloji", NEF:"Nefroloji",
     GER:"Geriatri", GEH:"Gastroenteroloji", FARMA:"Farmakoloji", KARD:"Kardiyoloji",
     KVEDC:"Kalp Damar Cerrahisi", TGEN:"Tıbbi Genetik", CSVEH:"Çocuk Sağlığı ve Hastalıkları",
-    KHVED:"Kadın Hastalıkları ve Doğum"
+    KHVED:"Kadın Hastalıkları ve Doğum", CER:"Genel Cerrahi", RAD:"Radyoloji", TONK:"Tıbbi Onkoloji",
+    ALL:"Alerji", CCER:"Çocuk Cerrahisi", CARD:"Kardiyoloji", PHARMA:"Farmakoloji"
   },
   5:{
     GH:"Göğüs Hastalıkları", GC:"Göğüs Cerrahisi", D:"Dermatoloji", KBB:"Kulak Burun Boğaz",
@@ -2333,12 +2342,15 @@ const ROOM_DEPT_LABEL = {
     AVR:"Anestezi", FTR:"Fiziksel Tıp ve Rehabilitasyon", ORT:"Ortopedi",
     AH:"Aile Hekimliği", PSK:"Psikiyatri", CP:"Çocuk ve Ergen Ruh Sağlığı",
     UROLOJI:"Üroloji", PVRC:"Plastik Rekonstrüktif Cerrahi",
-    NRS:"Beyin ve Sinir Cerrahisi", HS:"Halk Sağlığı", AT:"Adli Tıp", N:"Nöroloji"
+    NRS:"Beyin ve Sinir Cerrahisi", HS:"Halk Sağlığı", AT:"Adli Tıp", N:"Nöroloji",
+    U:"Üroloji", SHVHT:"Sualtı Hekimliği ve Hiperbarik Tıp", CD:"Göğüs Hastalıkları", CS:"Göğüs Cerrahisi",
+    PSY:"Psikiyatri", FTVR:"Fiziksel Tıp ve Rehabilitasyon", PRVRC:"Plastik Rekonstrüktif Cerrahi", OPH:"Göz Hastalıkları",
+    OTO:"Kulak Burun Boğaz", UAHM:"Sualtı Hekimliği ve Hiperbarik Tıp"
   }
 };
 function roomDepartment(title, period){
   const raw=String(title||"").trim().toLocaleUpperCase("tr");
-  const m=raw.match(/^([A-ZÇĞİÖŞÜ]{1,6}(?:[.&][A-ZÇĞİÖŞÜ]{1,6})?)(?=\\s*[-.]|\\s+\\d)/);
+  const m=raw.match(/^([A-ZÇĞİÖŞÜ]{1,6}(?:[.&][A-ZÇĞİÖŞÜ]{1,6})?)(?=\s*[-.]|\s+\d)/);
   if(!m) return "";
   const key=roomFold(m[1]).replace(/[^A-Z0-9]/g,"");
   return ROOM_DEPT_LABEL[period]?.[key] || "";
@@ -2349,8 +2361,11 @@ function roomScore(a, context, period){
   const D=amW([context.department,inferred].filter(Boolean).join(" "));
   const R=amW(context.rotation), X=roomAliasWords(context.title,period);
   const count=W=>[...W].filter(w=>A.has(w)).length;
+  // Amfi satırı öğrencinin kendi alt grubunu açıkça yazıyorsa (ör. "D - 1" -> 3:D1, "B 2 GRUBU" -> B2) bu da zayıf bir kanıttır:
+  // tek başına yetmez, en az bir ortak kelimeyle birlikte eşiği geçer.
+  const altGrup=(period===4||period===5) && amfiGroupTags(a,period).some(t=>/\d/.test(t) && studentHasRoomTag(t)) ? 1 : 0;
   // Rotasyon adı D4/D5'te çoğu zaman amfi satırındaki ana kliniği belirtir.
-  return count(T)*3 + count(D)*6 + count(R)*4 + count(X)*4;
+  return count(T)*3 + count(D)*6 + count(R)*4 + count(X)*4 + altGrup;
 }
 function roomsText(rooms){
   rooms = [...new Set(rooms.filter(Boolean))];
@@ -2442,8 +2457,12 @@ function pickRoom(ok, context, s, e, period){
 function roomFor(date,s,e,strict,title,department,rotation,group,timeEstimated){
   const context={title,department,rotation,group,timeEstimated}, period=Number((me&&me.d)||D?.donem||1), P=/PD[ÖO]/i;
   if(timeEstimated) return null;
+  // Dönem 4–5: amfi satırı bir grubun UYGULAMA oturumuysa (ör. "KARDİYOLOJİ -A1 GRUBU -UYGULAMA -09.00-12.30"),
+  // o saatlere düşen kuramsal dersin salonu sayılmaz; ders başlığı da uygulama ise sayılır.
+  const U=/UYGULAMA|PRACTI[CS]E/i, uygulamaDersi=strict || U.test(title||"");
   const candidates=(AM[date]||[]).filter(a=>!a.g&&!a.sub && ownAmfiAllowed(a,strict,context,period)
-    && roomOverlap(a,s,e).minutes>0 && (title==null || P.test(a.t)===P.test(title)));
+    && roomOverlap(a,s,e).minutes>0 && (title==null || P.test(a.t)===P.test(title))
+    && (!(period===4||period===5) || uygulamaDersi || !U.test(a.t)));
   return pickRoom(candidates,context,s,e,period);
 }
 function niceYer(y){
