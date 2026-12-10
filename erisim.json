@@ -6,7 +6,7 @@
   "site_kapali_bitis": "",
   "site_kapali_mesaj": "Hemsefer şu an kapalıdır. Lütfen daha sonra tekrar deneyin.",
 
-  "ingilizce_kapali": true,
+  "ingilizce_kapali": false,
 
   "kapali_donemler": [],
   "donem_kapali_baslangic": "",
