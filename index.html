@@ -111,16 +111,6 @@ button{cursor:pointer}
 .err{color:var(--exam);font-size:14px;min-height:1.2em}
 #loginErr:empty{display:none}
 
-/* now/next */
-.now{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.now .card{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left}
-.now button.card{cursor:pointer}
-.now .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
-.now .ttl{font-weight:600;overflow-wrap:anywhere}
-.now .meta{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
-.now .big{font-family:var(--mono);font-size:13px;color:var(--accent)}
-@media (max-width:440px){.now{grid-template-columns:1fr}}
-
 /* controls */
 .seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px}
 .seg button{border:none;background:none;padding:6px 14px;border-radius:7px;font-weight:600;color:var(--muted)}
@@ -210,7 +200,6 @@ button.ev:hover .more,button.wi:hover .more{background:var(--c);color:var(--surf
 .wi .nm{font-weight:600;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .wi .pl{color:var(--muted);font-size:11.5px;overflow-wrap:anywhere}
 .wi .wnote{margin-top:3px;font-size:11px;line-height:1.35;background:var(--warn-bg);color:var(--warn-ink);border-radius:5px;padding:2px 6px;overflow-wrap:anywhere}
-.now .note{margin-top:4px}
 .wi.free{background:transparent;border-style:dashed}
 .wnone{font-size:12.5px;color:var(--muted);padding:6px 2px}
 @media (max-width:860px){.wgrid{grid-template-columns:1fr}.wcol h3{position:sticky;top:0;background:var(--bg);z-index:1}}
@@ -359,19 +348,6 @@ details.fold > summary:hover{background:color-mix(in srgb, currentColor 5%, tran
 @media (prefers-reduced-motion:no-preference){.ev,.wi{transition:border-color .15s, box-shadow .2s}}
 
 /* weather */
-.wx-today{display:flex;flex-direction:column;gap:10px;background:linear-gradient(135deg,var(--amfi-soft),var(--surface) 70%)}
-.wx-top{display:flex;align-items:center;gap:12px}
-.wx-emo{font-size:40px;line-height:1;flex:none}
-.wx-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
-.wx-main .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
-.wx-main b{font-size:16px}
-.wx-main span{font-size:13px;color:var(--muted)}
-.wx-temp{flex:none;text-align:right;font-family:var(--display);font-size:26px;line-height:1;font-weight:600}
-.wx-temp small{display:block;font-family:var(--body);font-size:12px;color:var(--muted);font-weight:500;margin-top:4px}
-.wx-tips{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
-.wx-tips li{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
-.wx-tips li .i{flex:none;font-size:16px;line-height:1.3}
-.wx-tips li.rain{border-color:color-mix(in srgb, var(--amfi) 40%, var(--line))}
 .wx-card{display:flex;flex-direction:column;gap:12px}
 .wx-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .wx-head h2{font-size:17px;display:flex;align-items:center;gap:6px}
@@ -1132,30 +1108,32 @@ body[data-route="ana"] #homeView{display:flex}
 .hm-hello p{margin:3px 0 0;color:var(--muted);font-size:14px}
 .hm-card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(10,30,25,.04)}
 .hm-lab{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-.hm-now{--c:var(--accent);padding:16px 16px 14px 20px;position:relative;overflow:hidden;border-color:color-mix(in srgb,var(--c) 40%,var(--line))}
+.hm-now{--c:var(--accent);padding:12px 12px 10px 18px;position:relative;overflow:hidden;border-color:color-mix(in srgb,var(--c) 40%,var(--line))}
 .hm-now::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--c)}
-.hm-now > .hm-lab{color:var(--c)}
+.hm-now > .hm-lab,.hm-top .hm-lab{color:var(--c)}
 .hm-pulse{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent);animation:hmP 2s ease-in-out infinite}
 @keyframes hmP{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--c) 8%,transparent)}}
 @media (prefers-reduced-motion:reduce){.hm-pulse{animation:none}}
-.hm-now h3{font-size:20px;line-height:1.25;margin:8px 0 6px;letter-spacing:-.01em}
-.hm-meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--muted);font-size:13.5px}
+.hm-now h3{font-size:17px;line-height:1.25;margin:4px 0 4px;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* kısa kart: bilgiler solda, harita/ayrıntı ikonları sağda */
+.hm-top{display:flex;align-items:flex-start;gap:10px}
+.hm-top .in{flex:1;min-width:0}
+.hm-ics{display:flex;flex-direction:column;gap:6px;flex:none}
+.hm-ic{display:flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--accent);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hm-ic svg{width:19px;height:19px}
+.hm-ic:hover{border-color:var(--accent)}
+.hm-ic.pri{background:var(--accent-soft);border-color:transparent}
+.hm-meta{display:flex;flex-wrap:wrap;gap:2px 12px;color:var(--muted);font-size:13px}
 .hm-meta b{color:var(--ink);font-weight:600}
 .hm-meta .t{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 .hm-meta .yer{display:inline-flex;align-items:center;gap:4px}.hm-meta .yer svg{color:var(--c)}
-.hm-prog{display:flex;align-items:center;gap:10px;margin:12px 0 2px}
+.hm-prog{display:flex;align-items:center;gap:10px;margin:8px 0 0}
 .hm-bar{flex:1;height:6px;border-radius:99px;background:color-mix(in srgb,var(--c) 16%,transparent);overflow:hidden}
 .hm-bar i{display:block;height:100%;border-radius:99px;background:var(--c)}
 .hm-prog span{font-size:12.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.hm-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.hm-btn{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;padding:9px 13px;border-radius:12px;font:600 13.5px/1.2 var(--body);border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.hm-btn:hover{border-color:var(--accent)}
-.hm-btn svg{color:var(--accent)}
-.hm-btn.pri{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
-.hm-btn.pri:hover{border-color:var(--accent)}
-.hm-next{display:flex;gap:12px;align-items:flex-start;width:100%;margin-top:14px;padding:12px 0 0;border:0;border-top:1px dashed var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.hm-next{display:flex;gap:12px;align-items:flex-start;width:100%;margin-top:10px;padding:9px 0 0;border:0;border-top:1px dashed var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .hm-next .in{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
-.hm-next b{font-size:15px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hm-next b{font-size:14.5px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .hm-next .when{font-size:13.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;padding:3px 9px;border-radius:9px;background:var(--bg)}
 .hm-next .when small{display:block;font-family:var(--body);font-weight:500;color:var(--muted);font-size:11.5px}
 .hm-chg{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:16px;background:var(--chg-bg);border:1px solid var(--chg-line);color:var(--chg-ink);font:inherit;text-align:left;cursor:pointer}
@@ -1467,7 +1445,6 @@ body[data-route="hava"] #who{display:none !important}
 body[data-route="hava"] .wrap.wide{max-width:680px}
 #hvMain{display:flex;flex-direction:column;gap:12px}
 #hvMain[hidden]{display:none}
-#wxToday{cursor:pointer}
 .hv-loc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:8px;padding:10px 12px}
 .hv-f{display:flex;flex-direction:column;gap:3px;min-width:0}
 .hv-f > span{font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding-left:2px}
@@ -1477,22 +1454,6 @@ body[data-route="hava"] .wrap.wide{max-width:680px}
 .hv-ref{flex:none;width:42px;height:42px;padding:0;display:grid;place-items:center;border-radius:10px}
 .hv-ref.spin svg{animation:hvspin .8s linear infinite}
 @keyframes hvspin{to{transform:rotate(360deg)}}
-.hv-hero{border-radius:16px;padding:18px 18px 14px;color:#fff;background:linear-gradient(150deg,#1f5fae,#2f86c9 55%,#58a9d8);display:flex;flex-direction:column;gap:14px;box-shadow:var(--shadow)}
-.hv-hero.night{background:linear-gradient(150deg,#141c33,#22315a 60%,#35487a)}
-.hv-hero.grey{background:linear-gradient(150deg,#46566a,#64788e 60%,#8497ab)}
-.hv-hero.rain{background:linear-gradient(150deg,#2c3e55,#3f5d7d 60%,#5c7f9f)}
-.hv-ht{display:flex;align-items:center;gap:14px}
-.hv-ht .e{font-size:58px;line-height:1;flex:none}
-.hv-ht .m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.hv-ht .m small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
-.hv-ht .m b{font-size:18px;line-height:1.25}
-.hv-ht .m span{font-size:13.5px;opacity:.9}
-.hv-ht .t{flex:none;text-align:right;font-family:var(--display);font-weight:700;font-size:54px;line-height:.95}
-.hv-ht .t small{display:block;font-family:var(--body);font-size:13px;font-weight:500;opacity:.9;margin-top:6px}
-.hv-st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.hv-st div{background:rgba(255,255,255,.14);border-radius:11px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;gap:1px;min-width:0}
-.hv-st span{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hv-st b{font-size:14.5px;white-space:nowrap}
 .hv-sec{display:flex;flex-direction:column;gap:12px}
 .hv-sh{display:flex;flex-direction:column;gap:1px}
 .hv-sh h2{font-size:16px}
@@ -1542,8 +1503,7 @@ body[data-route="hava"] .wrap.wide{max-width:680px}
 .hv-list .row.sel{background:var(--accent-soft);border-radius:8px;border-top-color:transparent;padding-left:6px;padding-right:6px}
 .hv-list .dn small{white-space:nowrap}
 @media (max-width:420px){
-  .hv-ht .t{font-size:46px}.hv-ht .e{font-size:48px}
-  .hv-st,.hv-g{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hv-g{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hv-hr{grid-template-columns:42px 24px minmax(0,1fr) 38px 40px;font-size:13px}
   .hv-hr .w{display:none}
 }
@@ -1610,15 +1570,6 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
 
   <!-- main -->
   <main id="mainView" class="stack" hidden style="gap:14px">
-    <section class="now" id="nowBox"></section>
-
-    <details class="changes fold" id="chgBox" hidden>
-      <summary><span class="ft"><h2>Programında son değişiklikler</h2><span class="hint">Görmek için dokun</span></span><span class="badge" id="chgCount"></span><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="m3 5 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
-      <div class="fbody" id="chgBody" aria-live="polite"></div>
-    </details>
-
-    <section class="card wx-today" id="wxToday" hidden aria-live="polite"></section>
-
     <section class="card ctl">
       <div class="ctlrow">
         <div class="seg" role="group" aria-label="Görünüm">
@@ -1690,6 +1641,11 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
         </div>
       </details>
     </div>
+
+    <details class="changes fold" id="chgBox" hidden>
+      <summary><span class="ft"><h2>Programında son değişiklikler</h2><span class="hint">Görmek için dokun</span></span><span class="badge" id="chgCount"></span><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="m3 5 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+      <div class="fbody" id="chgBody" aria-live="polite"></div>
+    </details>
   </main>
 
   </div>
@@ -1719,7 +1675,6 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
     </section>
     <div class="card" id="hvMsg" hidden></div>
     <div id="hvMain" hidden>
-      <section class="hv-hero" id="hvHero" aria-live="polite"></section>
       <section class="card hv-sec">
         <div class="hv-sh"><h2>Günlük tahmin</h2><span class="hint">Bir güne dokun, saatlik ayrıntısı aşağıda açılır</span></div>
         <div class="hv-days" id="hvDays" role="tablist" aria-label="Gün seç"></div>
@@ -1875,7 +1830,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
         <h3>Ne işe yarar?</h3>
         <ul class="ig-list">
           <li><b>Ders programı:</b> Yalnız sizin grubunuzu ilgilendiren amfi dersleri, uygulamalar, PDÖ oturumları, seçmeli dersler ve sınavlar; günlük ve haftalık görünümde, yerleri ve hocalarıyla.</li>
-          <li><b>Son değişiklikler:</b> Fakülte programında sizi ilgilendiren bir değişiklik olduğunda programınızın üstünde görünür.</li>
+          <li><b>Son değişiklikler:</b> Fakülte programında sizi ilgilendiren bir değişiklik olduğunda Ana ekranda ve Program sekmesinin en altında görünür.</li>
           <li><b>Sınavlar ve notlar:</b> Her dersin vize, final, uygulama, sözlü ve bütünleme tarihleri; notlarınızı girerek başarı notunuzu, harf notunuzu ve AGNO'nuzu hesaplama.</li>
           <li><b>Yerleşke haritası:</b> Çapa yerleşkesindeki bina ve salonları arayıp bulma.</li>
           <li><b>Hava durumu:</b> Türkiye'nin il ve ilçeleri için saatlik ve haftalık tahmin.</li>
@@ -1913,8 +1868,8 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
         <p>Giriş yaptığınızda ilk açılan sayfadır; gününüzü tek bakışta özetler.</p>
         <ul class="ig-list">
           <li><b>Selamlama ve öğrenci kartı:</b> Saate göre selamlama, bugünün tarihi ve içinde bulunduğunuz dilim; altında öğrenci numaranız, grubunuz ve alt gruplarınız.</li>
-          <li><b>Şu an:</b> O anda süren dersiniz; saati, yeri, hocası ve dersin bitmesine ne kadar kaldığını gösteren çubuk. Ders yoksa sıradaki dersiniz ve ne zaman başlayacağı (ör. “45 dk sonra”, “Yarın”) görünür.</li>
-          <li><b>Haritada göster:</b> Dersin yapılacağı binayı haritada açar. <b>Dersin ayrıntısı:</b> Dersin bütün bilgilerini açar; oradan Google Takvim'e ekleyebilirsiniz.</li>
+          <li><b>Şu an:</b> O anda süren dersiniz; saati, yeri ve dersin bitmesine ne kadar kaldığını gösteren çubuk. Ders yoksa sıradaki dersiniz ve ne zaman başlayacağı (ör. “45 dk sonra”, “Yarın”) görünür.</li>
+          <li><b>Sağdaki ikonlar:</b> Harita ikonu dersin yapılacağı binayı haritada açar. Bilgi (i) ikonu dersin bütün bilgilerini (hocası dahil) açar; oradan Google Takvim'e ekleyebilirsiniz.</li>
           <li><b>Sıradaki / Ardından:</b> Kartın altında bir sonraki ders yazar; dokununca ayrıntısı açılır.</li>
           <li><b>Değişiklik şeridi:</b> Son 48 saatte programınızda değişiklik olduysa mavi bir şerit çıkar; dokununca Program sekmesindeki değişiklik listesi açılır.</li>
           <li><b>Yaklaşan sınav:</b> En yakın sınavınız ve kaç gün kaldığı. Dokununca Sınav·Not sekmesi açılır.</li>
@@ -1924,11 +1879,10 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       </div></details>
       <details class="card ig-acc"><summary>Program sekmesi</summary><div>
         <ul class="ig-list">
-          <li><b>Şu an / Sıradaki:</b> En üstte o anda süren ve sıradaki ders görünür (daha ayrıntılı hâli Ana ekrandadır).</li>
           <li><b>Gün / Hafta:</b> Programınızı günlük ya da haftalık görebilirsiniz. Oklarla gün ya da hafta değiştirir, “Tarihe git” ile istediğiniz güne gider, “Bugün” ile bugüne dönersiniz.</li>
           <li><b>Ders kartları:</b> Saat, ders türü (Amfi, Uygulama, PDÖ, Seçmeli, Sınav), dersin adı, hocası ve yeri yazar; uygulamaların konusu kaynakta yazıyorsa o da görünür (ör. Dönem 3 öğretim üyesi uygulamaları, hasta başı ve mikrobiyoloji-patoloji uygulamaları). Karta dokunursanız ayrıntıları açılır; oradan dersi Google Takvim'e ekleyebilirsiniz.</li>
           <li><b>Etiketler:</b> <i>Değişti</i>: o saatte programda yakın zamanda değişiklik oldu. <i>Telafi</i>: telafi oturumu. <i>Tüm gruplar</i>: bütün gruplara ortak oturum. “Uygulama saati – grubunuzun uygulaması yok”: tabloya göre o saatte size ait uygulama görünmüyor.</li>
-          <li><b>Programında son değişiklikler:</b> Sizi ilgilendiren değişiklikler en fazla 48 saat burada durur. Bugüne ait olanlar, ilgili ders bitince kalkar.</li>
+          <li><b>Programında son değişiklikler:</b> Sayfanın en altındadır. Sizi ilgilendiren değişiklikler en fazla 48 saat burada durur. Bugüne ait olanlar, ilgili ders bitince kalkar.</li>
           <li><b>Güncelleme çubuğu:</b> Programın en son ne zaman kontrol edildiğini gösterir. “Ayrıntı”ya dokunarak güncelleme saatlerini görebilirsiniz.</li>
           <li><b>Seçmeli derslerim:</b> Seçmeli dersinizi buradan seçtiğinizde, dersiniz ve amfisi programınızda görünür.</li>
           <li><b>Bu gün haftalık amfi programında:</b> O günün haftalık amfi programındaki salonları. Ders programıyla çelişen bir şey görürseniz haftalık amfi programı esas alınmalıdır.</li>
@@ -2853,34 +2807,6 @@ function renderStale(){
     box.hidden = false;
   } catch(e){ box.hidden = true; }
 }
-function renderNow(){
-  const now = istNow();
-  if (D6()){
-    const d = now.date, x = stajOf(d), L = myRot(), nx = L.find(s => s.b > d);
-    const c = (lbl, s, extra) => s
-      ? `<button class="card" type="button" data-staj="${L.indexOf(s)}"><span class="lbl">${lbl}</span><span class="ttl">${esc(s.ad)}</span><span class="meta">${esc(aralikY(s.b, s.e))}${s.y ? " · " + esc(s.y) : ""}</span>${extra}</button>`
-      : `<div class="card"><span class="lbl">${lbl}</span><span class="meta">${extra}</span></div>`;
-    $("nowBox").innerHTML = c(x && x.k ? "Şu an" : "Şu anki stajın", x, x ? `<span class="big">${stajHafta(x, d)}. hafta / ${x.h}</span>` : "Bugün rotasyon tablosunda stajın yok.")
-      + c("Sıradaki staj", nx, nx ? `<span class="big">${gunFark(d, nx.b)} gün sonra</span>` : "Rotasyon tablosunda sonraki staj yok.");
-    return;
-  }
-  const today = buildDay(now.date).filter(real);
-  const cur = today.find(x => toMin(x.s)<=now.min && now.min<toMin(x.e));
-  let next = today.find(x => toMin(x.s) > now.min), nextDay = now.date;
-  for (let i=1; i<=21 && !next; i++){
-    const d = addDays(now.date,i);
-    const it = buildDay(d).filter(x => real(x) && x.kind!=="hol");
-    if (it.length){ next = it[0]; nextDay = d; }
-  }
-  NOWITEMS = [cur, next];
-  const card = (i, lbl, x, extra) => x
-    ? `<button class="card" type="button" data-now="${i}"><span class="lbl">${lbl}</span><span class="ttl">${esc(x.title)}</span><span class="meta">${esc(x.s)}–${esc(x.e)}${x.where? " · "+esc(x.where):""}</span>${x.note? `<span class="note">${esc(x.note)}</span>`:""}${extra||""}</button>`
-    : `<div class="card"><span class="lbl">${lbl}</span><span class="meta">${extra}</span></div>`;
-  const nextExtra = next ? (nextDay===now.date ? `<span class="big">${inWords(toMin(next.s)-now.min)} sonra</span>` : `<span class="big">${nextDay===addDays(now.date,1)?"Yarın":fmtDate(nextDay)}</span>`) : "Yakında kayıtlı ders yok.";
-  $("nowBox").innerHTML = card(0,"Şu an", cur, cur? `<span class="big">${inWords(toMin(cur.e)-now.min)} kaldı</span>` : "Şu an derste değilsin.") + card(1,"Sıradaki", next, nextExtra);
-  $("nowBox").querySelectorAll("[data-now]").forEach(b => b.onclick = () => openSheet(NOWITEMS[+b.dataset.now]));
-}
-let NOWITEMS = [];
 /* ---------- ana ekran: şu an, değişiklikler, yaklaşan sınav, hava, bugün ---------- */
 const HM_C = {amfi:"var(--amfi)", uyg:"var(--uyg)", pdo:"var(--pdo)", sec:"var(--sec)", exam:"var(--exam)", hol:"var(--free)", lunch:"var(--line)"};
 const HM_SVG = {
@@ -2919,19 +2845,21 @@ let HMITEMS = [];
 function hmStaj(n){
   const d = n.date, L = myRot(), x = stajOf(d), nx = L.find(s => s.b > d);
   const sonraki = s => s ? `<button type="button" class="hm-next" data-staj="${L.indexOf(s)}"><span class="in"><span class="hm-lab">Sıradaki staj</span><b>${esc(s.ad)}</b><span class="hm-meta"><span>${esc(aralikY(s.b, s.e))}${s.y ? " · " + esc(s.y) : ""}</span></span></span><span class="when">${gunFark(d, s.b)}<small>gün sonra</small></span></button>` : "";
+  const stajIc = s => `<div class="hm-ics"><button type="button" class="hm-ic" data-staj="${L.indexOf(s)}" aria-label="Stajın ayrıntıları" title="Stajın ayrıntıları">${HM_SVG.info}</button></div>`;
   let html = "";
   if (x){
     const pct = Math.max(3, Math.min(100, Math.round((gunFark(x.b, d) + 1) / (gunFark(x.b, x.e) + 1) * 100)));
     html += `<section class="hm-card hm-now" style="--c:${x.k ? "var(--pdo)" : "var(--uyg)"}">
+      <div class="hm-top"><div class="in">
       <span class="hm-lab"><span class="hm-pulse" aria-hidden="true"></span>Şu an · ${esc(stajTag(x).toLocaleLowerCase("tr"))}</span>
       <h3>${esc(x.ad)}</h3><div class="hm-meta"><span class="t">${esc(aralikY(x.b, x.e))}</span>${x.y ? `<span class="yer">${HM_SVG.pin}<b>${esc(x.y)}</b></span>` : ""}</div>
       <div class="hm-prog"><div class="hm-bar" role="progressbar" aria-label="Stajın geçen süresi" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><span>${stajHafta(x, d)}. hafta / ${x.h} · ${gunFark(d, x.e)} gün kaldı</span></div>
-      <div class="hm-acts"><button type="button" class="hm-btn" data-staj="${L.indexOf(x)}">${HM_SVG.info}Stajın ayrıntıları</button></div>
+      </div>${stajIc(x)}</div>
       ${sonraki(nx)}
     </section>`;
   } else if (nx){
-    html += `<section class="hm-card hm-now" style="--c:var(--uyg)"><span class="hm-lab">Sıradaki staj · ${gunFark(d, nx.b)} gün sonra</span><h3>${esc(nx.ad)}</h3><div class="hm-meta"><span class="t">${esc(aralikY(nx.b, nx.e))}</span>${nx.y ? `<span class="yer">${HM_SVG.pin}<b>${esc(nx.y)}</b></span>` : ""}</div>
-      <div class="hm-acts"><button type="button" class="hm-btn" data-staj="${L.indexOf(nx)}">${HM_SVG.info}Stajın ayrıntıları</button></div></section>`;
+    html += `<section class="hm-card hm-now" style="--c:var(--uyg)"><div class="hm-top"><div class="in"><span class="hm-lab">Sıradaki staj · ${gunFark(d, nx.b)} gün sonra</span><h3>${esc(nx.ad)}</h3><div class="hm-meta"><span class="t">${esc(aralikY(nx.b, nx.e))}</span>${nx.y ? `<span class="yer">${HM_SVG.pin}<b>${esc(nx.y)}</b></span>` : ""}</div>
+      </div>${stajIc(nx)}</div></section>`;
   } else html += `<section class="hm-card hm-now"><span class="hm-lab">Şu an</span><h3>Rotasyon tablosunda stajın görünmüyor</h3></section>`;
   const ch = sonDegisiklikler();
   if (ch.length) html += `<button type="button" class="hm-chg" id="hmChg"><span class="ic">${HM_SVG.warn}</span><span><b>Programında ${ch.length} değişiklik var</b><small>ayrıntı için dokunun</small></span><span class="ar">${HM_SVG.ar}</span></button>`;
@@ -2968,8 +2896,9 @@ function _renderHome(){
     if (it.length){ next = it[0]; nextDay = d; }
   }
   const gunAdi = d => d === n.date ? "Bugün" : d === addDays(n.date, 1) ? "Yarın" : fmtDate(d);
-  const acts = x => `<div class="hm-acts">${hmYerVar(x.where) ? `<button type="button" class="hm-btn pri" data-hmmap="${esc(x.where)}">${HM_SVG.map}Haritada göster</button>` : ""}<button type="button" class="hm-btn" data-hmi="${ref(x)}">${HM_SVG.info}Dersin ayrıntısı</button></div>`;
-  const meta = x => `<div class="hm-meta"><span class="t">${esc(x.s || "")}${x.e ? " – " + esc(x.e) : ""}</span>${x.where ? `<span class="yer">${HM_SVG.pin}<b>${esc(x.where)}</b></span>` : ""}</div>${x.hoca ? `<div class="hm-meta" style="margin-top:2px"><span>${esc(x.hoca)}</span></div>` : ""}`;
+  // harita ve ayrıntı sağda ikon; hocalar ayrıntıda görünür
+  const acts = x => `<div class="hm-ics">${hmYerVar(x.where) ? `<button type="button" class="hm-ic pri" data-hmmap="${esc(x.where)}" aria-label="Haritada göster" title="Haritada göster">${HM_SVG.map}</button>` : ""}<button type="button" class="hm-ic" data-hmi="${ref(x)}" aria-label="Dersin ayrıntısı" title="Dersin ayrıntısı">${HM_SVG.info}</button></div>`;
+  const meta = x => `<div class="hm-meta"><span class="t">${esc(x.s || "")}${x.e ? " – " + esc(x.e) : ""}</span>${x.where ? `<span class="yer">${HM_SVG.pin}<b>${esc(x.where)}</b></span>` : ""}</div>`;
   let html = "";
   // şu an / sıradaki
   if (cur){
@@ -2977,19 +2906,21 @@ function _renderHome(){
     const after = today.find(x => x !== cur && x.kind !== "hol" && toMin(x.s) >= e0) || (next && next !== cur ? next : null);
     const aDay = after && today.includes(after) ? n.date : nextDay;
     html += `<section class="hm-card hm-now" style="--c:${HM_C[cur.kind] || "var(--accent)"}">
+      <div class="hm-top"><div class="in">
       <span class="hm-lab"><span class="hm-pulse" aria-hidden="true"></span>Şu an${TAG(cur) ? " · " + esc(TAG(cur).toLocaleLowerCase("tr")) : ""}</span>
       <h3>${esc(cur.title)}</h3>${meta(cur)}
       <div class="hm-prog"><div class="hm-bar" role="progressbar" aria-label="Dersin geçen süresi" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><span>${inWords(e0 - n.min)} kaldı</span></div>
-      ${acts(cur)}
+      </div>${acts(cur)}</div>
       ${after ? `<button type="button" class="hm-next" data-hmi="${ref(after)}"><span class="in"><span class="hm-lab">Sıradaki</span><b>${esc(after.title)}</b>${after.where ? `<span class="hm-meta"><span>${esc(after.where)}</span></span>` : ""}</span><span class="when">${esc(after.s || "")}${aDay !== n.date ? `<small>${esc(gunAdi(aDay))}</small>` : ""}</span></button>` : ""}
     </section>`;
   } else if (next){
     const ne = nextDay === n.date ? `${inWords(toMin(next.s) - n.min)} sonra` : gunAdi(nextDay);
     const after = buildDay(nextDay).filter(real).find(x => x.kind !== "hol" && toMin(x.s) >= toMin(next.e));
     html += `<section class="hm-card hm-now" style="--c:${HM_C[next.kind] || "var(--accent)"}">
+      <div class="hm-top"><div class="in">
       <span class="hm-lab">Sıradaki${TAG(next) ? " · " + esc(TAG(next).toLocaleLowerCase("tr")) : ""} · ${esc(ne)}</span>
       <h3>${esc(next.title)}</h3>${meta(next)}
-      ${acts(next)}
+      </div>${acts(next)}</div>
       ${after ? `<button type="button" class="hm-next" data-hmi="${ref(after)}"><span class="in"><span class="hm-lab">Ardından</span><b>${esc(after.title)}</b>${after.where ? `<span class="hm-meta"><span>${esc(after.where)}</span></span>` : ""}</span><span class="when">${esc(after.s || "")}</span></button>` : ""}
     </section>`;
   } else html += `<section class="hm-card hm-now"><span class="hm-lab">Şu an</span><h3>Yakında kayıtlı dersin yok</h3><div class="hm-meta"><span>Önümüzdeki üç haftada programında ders görünmüyor.</span></div></section>`;
@@ -3316,7 +3247,7 @@ function renderSec(){
   $("secBody").querySelectorAll("select").forEach(sel => sel.onchange = e => {
     const k = secKey(sel.dataset.slot);
     if (e.target.value) store.set(k, e.target.value); else store.del(k);
-    dayCache.clear(); _myCh = null; renderSec(); renderChanges(); renderNow(); renderMain(); renderHome();
+    dayCache.clear(); _myCh = null; renderSec(); renderChanges(); renderMain(); renderHome();
   });
 }
 
@@ -3431,71 +3362,7 @@ function wxInfo(code, day=1){
   return ["🌡️","—"];
 }
 const r0 = x => Math.round(x);
-const wxDay = i => WX.daily.time[i];
-function wxHours(date, from=0, to=24){
-  const H = WX.hourly, out = [];
-  for (let i=0;i<H.time.length;i++){
-    const t = H.time[i]; if (t.slice(0,10)!==date) continue;
-    const h = +t.slice(11,13); if (h<from || h>=to) continue;
-    out.push({h, t:H.temperature_2m[i], f:H.apparent_temperature[i], p:H.precipitation_probability[i]??0, mm:H.precipitation[i]??0, c:H.weather_code[i], d:H.is_day[i], w:H.wind_speed_10m[i]});
-  }
-  return out;
-}
-function rainSpans(hrs, thr=40){
-  const spans = []; let cur = null;
-  for (const x of hrs){
-    if (x.p>=thr){ if (cur && cur.e===x.h) cur.e = x.h+1; else { cur = {s:x.h, e:x.h+1}; spans.push(cur); } }
-  }
-  const z = n => String(n%24).padStart(2,"0")+":00";
-  return spans.map(s => `${z(s.s)}–${z(s.e)}`);
-}
-function wxAdvice(date){
-  const hrs = wxHours(date, 7, 22);
-  if (!hrs.length) return null;
-  const maxP = Math.max(...hrs.map(x=>x.p)), mm = hrs.reduce((a,x)=>a+x.mm,0);
-  const fmin = Math.min(...hrs.map(x=>x.f)), fmax = Math.max(...hrs.map(x=>x.f)), wmax = Math.max(...hrs.map(x=>x.w));
-  const snow = hrs.some(x => (x.c>=71&&x.c<=77)||x.c===85||x.c===86);
-  const spans = rainSpans(hrs);
-  let umb;
-  if (snow) umb = ["❄️", `Kar bekleniyor${spans.length? " ("+spans.join(", ")+")":""}. Kaymayan ayakkabı ve şemsiye iyi olur.`, true];
-  else if (maxP>=60 || mm>=2) umb = ["☂️", `Şemsiye al. Yağmur ihtimali %${maxP}${spans.length? ", özellikle "+spans.join(", "):""}.`, true];
-  else if (maxP>=35 || mm>=0.5) umb = ["🌂", `Küçük bir şemsiyeyi yanına almak iyi olur (yağmur ihtimali en fazla %${maxP}${spans.length? ", "+spans.join(", "):""}).`, true];
-  else umb = ["😎", `Şemsiye gerekmez (yağmur ihtimali en fazla %${maxP}).`, false];
-  const cold = Math.min(fmin, (fmin+fmax)/2);
-  let wear;
-  if (cold<=0) wear = "Kalın mont, bere, atkı ve eldiven";
-  else if (cold<=6) wear = "Kalın mont ve kazak";
-  else if (cold<=12) wear = "Mont ya da kalın ceket, altına kazak";
-  else if (cold<=17) wear = "İnce ceket veya hırka, uzun kollu";
-  else if (cold<=22) wear = "Uzun kollu ya da tişört üstüne ince bir hırka";
-  else wear = "Tişört ve ince, rahat kıyafetler";
-  const extra = [];
-  if (fmax-fmin>=6) extra.push("gün içinde sıcaklık değişiyor, katmanlı giyin");
-  if (wmax>=35) extra.push("rüzgârlı, rüzgâr geçirmeyen bir şey iyi olur");
-  if (maxP>=60 && !snow) extra.push("su geçirmeyen ayakkabı tercih et");
-  return { umb, wear: `${wear}${extra.length? "; "+extra.join(", "):""}.`, fmin:r0(fmin), fmax:r0(fmax) };
-}
-function renderWxToday(){
-  const box = $("wxToday");
-  if (!WX){ box.hidden = true; return; }
-  const n = istNow(), late = n.min >= 20*60;
-  const date = late ? addDays(n.date,1) : n.date;
-  const i = WX.daily.time.indexOf(date);
-  const adv = wxAdvice(date);
-  if (i<0 || !adv){ box.hidden = true; return; }
-  const D0 = WX.daily, C = WX.current;
-  const [emo, txt] = late ? wxInfo(D0.weather_code[i]) : wxInfo(C.weather_code, C.is_day);
-  box.hidden = false;
-  box.innerHTML = `<div class="wx-top"><span class="wx-emo" aria-hidden="true">${emo}</span>
-      <div class="wx-main"><span class="lbl">${late? "Yarın · Fatih":"Bugün · Fatih"}</span><b>${esc(late? wxInfo(D0.weather_code[i])[1] : txt)}</b>
-      <span>${late? `En düşük ${r0(D0.temperature_2m_min[i])}°, en yüksek ${r0(D0.temperature_2m_max[i])}°` : `Şu an hissedilen ${r0(C.apparent_temperature)}° · gün içinde ${r0(D0.temperature_2m_min[i])}°–${r0(D0.temperature_2m_max[i])}°`}</span></div>
-      <div class="wx-temp">${late? r0(D0.temperature_2m_max[i]) : r0(C.temperature_2m)}°<small>%${D0.precipitation_probability_max[i]??0} yağış</small></div></div>
-    <ul class="wx-tips">
-      <li class="${adv.umb[2]?"rain":""}"><span class="i" aria-hidden="true">${adv.umb[0]}</span><span>${esc(adv.umb[1])}</span></li>
-      <li><span class="i" aria-hidden="true">🧥</span><span><b>Ne giymeli:</b> ${esc(adv.wear)}</span></li>
-    </ul>`;
-}
-function renderWx(){ try { renderWxToday(); } catch(e){ $("wxToday").hidden = true; } try { renderHome(); } catch(e){} }
+function renderWx(){ try { renderHome(); } catch(e){} }
 async function loadWx(force=false){
   const now = Date.now();
   if (!force){
@@ -3510,7 +3377,6 @@ async function loadWx(force=false){
   renderWx();
 }
 setInterval(() => loadWx(), 30*60e3);
-$("wxToday").addEventListener("click", () => { location.hash = "#hava"; window.scrollTo(0, 0); });
 
 /* ---------- panels: remembered open state + long-press reordering ---------- */
 const PANEL_IDS = ["amfiBox","linksCard","secCard","homeCard"];   // amfi kartı varsayılan olarak en üstte
@@ -3625,7 +3491,7 @@ async function refreshData(){
         const nodes = b && b.ok ? await b.json().catch(()=>null) : null;
         if (nodes) DESC = nodes;
         D.lastCheck = k.lastCheck;
-        renderSync(); renderStale(); renderWho(); renderChanges(); renderNow(); renderMain(); renderExams(); renderHome();
+        renderSync(); renderStale(); renderWho(); renderChanges(); renderMain(); renderExams(); renderHome();
         if (!document.querySelector("#secBody select:focus")) renderSec();
         return;
       }
@@ -3640,7 +3506,7 @@ async function refreshData(){
     if (nodes) DESC = nodes;
     if (n === "1") D1 = nd;
     setData(nd, n);
-    renderSync(); renderStale(); renderWho(); renderChanges(); renderNow(); renderMain(); renderExams(); renderHome();
+    renderSync(); renderStale(); renderWho(); renderChanges(); renderMain(); renderExams(); renderHome();
     if (!document.querySelector("#secBody select:focus")) renderSec();
   } catch(e){ /* ağ yok: bir sonraki denemede */ }
   finally { _refreshing = false; }
@@ -3661,7 +3527,7 @@ function show(){
     return;
   }
   $("loginView").hidden = true; $("mainView").hidden = false;
-  renderWho(); renderChanges(); renderNow(); renderMain(); renderExams(); renderSec(); renderLinks(); renderHome(); loadWx();
+  renderWho(); renderChanges(); renderMain(); renderExams(); renderSec(); renderLinks(); renderHome(); loadWx();
 }
 /* ---------- asıl programlar: öğrencinin dönemine ait bağlantılar (amfi, AKSİS, yemek listesi herkes için aynı) ---------- */
 const GS = id => `https://docs.google.com/spreadsheets/d/${id}`, GF = id => `https://drive.google.com/file/d/${id}/view`, GD = id => `https://docs.google.com/document/d/${id}`;
@@ -3920,7 +3786,7 @@ $("loginForm").addEventListener("submit", async ev => {
   $("loginErr").textContent = ""; view = istNow().date; toProgram(); show(); (window.KAYIT_Q = window.KAYIT_Q || []).push({olay:"giriş", deneme:hataSay + 1}); hataSay = 0;
 });
 $("foreignChk").checked = foreign;
-$("foreignChk").onchange = e => { foreign = e.target.checked; store.set("yabanci", foreign? "1":"0"); dayCache.clear(); renderNow(); renderMain(); renderHome(); };
+$("foreignChk").onchange = e => { foreign = e.target.checked; store.set("yabanci", foreign? "1":"0"); dayCache.clear(); renderMain(); renderHome(); };
 $("vDay").onclick = () => { mode = "day"; store.set("mode","day"); renderMain(); };
 $("vWeek").onclick = () => { mode = "week"; store.set("mode","week"); renderMain(); };
 $("datePick").addEventListener("change", e => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){ view = e.target.value; renderMain(); } });
@@ -3933,7 +3799,7 @@ setInterval(() => {
   if (!me) return;
   const g = istNow().date;
   if (g !== chgGun){ chgGun = g; _myCh = null; dayCache.clear(); }   // gece yarısı: dünün değişiklikleri düşer
-  renderChanges(); renderNow(); renderHome(); if (mode==="day" && view===g) renderMain();
+  renderChanges(); renderHome(); if (mode==="day" && view===g) renderMain();
 }, 60000);
 
 const saved = store.get("ogrNo");
@@ -4806,7 +4672,6 @@ function info(code, day = 1){
   if (c>=95) return ["⛈️","Gök gürültülü sağanak"];
   return ["🌡️","—"];
 }
-const mood = (code, day) => !day ? "night" : code >= 51 ? "rain" : code >= 3 ? "grey" : "";
 
 let loc = (() => {
   const c = ilOf(LS.get("hava_il") || "İstanbul") || ilOf("İstanbul");
@@ -4877,15 +4742,6 @@ function advice(hrs){
   const ex = []; if (fmax - fmin >= 6) ex.push("katmanlı giyin"); if (wmax >= 35) ex.push("rüzgâr geçirmeyen bir şey al");
   return {umb, wear: wear + (ex.length ? "; " + ex.join(", ") : "") + "."};
 }
-function hero(){
-  const C = W.current, D = W.daily, today = istNow().date, i = Math.max(0, D.time.indexOf(today));
-  const [e, t] = info(C.weather_code, C.is_day), el = $("hvHero");
-  el.className = "hv-hero " + mood(C.weather_code, C.is_day);
-  el.innerHTML = `<div class="hv-ht"><span class="e" aria-hidden="true">${e}</span>
-    <div class="m"><small>${esc(loc[0] === "Merkez" ? loc[3] : loc[0] + ", " + loc[3])} · şu an</small><b>${t}</b><span>Hissedilen ${r0(C.apparent_temperature)}° · en yüksek ${r0(D.temperature_2m_max[i])}°, en düşük ${r0(D.temperature_2m_min[i])}°</span></div>
-    <div class="t">${r0(C.temperature_2m)}°</div></div>
-    <div class="hv-st"><div><span>Yağış</span><b>%${D.precipitation_probability_max[i] ?? 0}</b></div><div><span>Rüzgâr</span><b>${r0(C.wind_speed_10m)} km/sa</b></div><div><span>Nem</span><b>%${C.relative_humidity_2m ?? "–"}</b></div><div><span>Gün batımı</span><b>${(D.sunset[i] || "").slice(11, 16) || "–"}</b></div></div>`;
-}
 function days(){
   const D = W.daily, today = istNow().date;
   $("hvDays").innerHTML = D.time.map((s, i) => {
@@ -4939,7 +4795,7 @@ function renderLists(){
 }
 function render(){
   $("hvMain").hidden = false;
-  hero(); days(); dayDetail(); renderLists();
+  days(); dayDetail(); renderLists();
   $("hvUpd").textContent = `${loc[0]}, ${loc[3]} · güncellendi ${W._at || ""}`;
 }
 function pick(d, scroll){
