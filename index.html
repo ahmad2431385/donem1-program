@@ -111,16 +111,6 @@ button{cursor:pointer}
 .err{color:var(--exam);font-size:14px;min-height:1.2em}
 #loginErr:empty{display:none}
 
-/* now/next */
-.now{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.now .card{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left}
-.now button.card{cursor:pointer}
-.now .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
-.now .ttl{font-weight:600;overflow-wrap:anywhere}
-.now .meta{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
-.now .big{font-family:var(--mono);font-size:13px;color:var(--accent)}
-@media (max-width:440px){.now{grid-template-columns:1fr}}
-
 /* controls */
 .seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px}
 .seg button{border:none;background:none;padding:6px 14px;border-radius:7px;font-weight:600;color:var(--muted)}
@@ -210,7 +200,6 @@ button.ev:hover .more,button.wi:hover .more{background:var(--c);color:var(--surf
 .wi .nm{font-weight:600;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .wi .pl{color:var(--muted);font-size:11.5px;overflow-wrap:anywhere}
 .wi .wnote{margin-top:3px;font-size:11px;line-height:1.35;background:var(--warn-bg);color:var(--warn-ink);border-radius:5px;padding:2px 6px;overflow-wrap:anywhere}
-.now .note{margin-top:4px}
 .wi.free{background:transparent;border-style:dashed}
 .wnone{font-size:12.5px;color:var(--muted);padding:6px 2px}
 @media (max-width:860px){.wgrid{grid-template-columns:1fr}.wcol h3{position:sticky;top:0;background:var(--bg);z-index:1}}
@@ -1610,13 +1599,6 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
 
   <!-- main -->
   <main id="mainView" class="stack" hidden style="gap:14px">
-    <section class="now" id="nowBox"></section>
-
-    <details class="changes fold" id="chgBox" hidden>
-      <summary><span class="ft"><h2>Programında son değişiklikler</h2><span class="hint">Görmek için dokun</span></span><span class="badge" id="chgCount"></span><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="m3 5 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
-      <div class="fbody" id="chgBody" aria-live="polite"></div>
-    </details>
-
     <section class="card wx-today" id="wxToday" hidden aria-live="polite"></section>
 
     <section class="card ctl">
@@ -1690,6 +1672,11 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
         </div>
       </details>
     </div>
+
+    <details class="changes fold" id="chgBox" hidden>
+      <summary><span class="ft"><h2>Programında son değişiklikler</h2><span class="hint">Görmek için dokun</span></span><span class="badge" id="chgCount"></span><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="m3 5 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+      <div class="fbody" id="chgBody" aria-live="polite"></div>
+    </details>
   </main>
 
   </div>
@@ -1874,7 +1861,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
         <h3>Ne işe yarar?</h3>
         <ul class="ig-list">
           <li><b>Ders programı:</b> Yalnız sizin grubunuzu ilgilendiren amfi dersleri, uygulamalar, PDÖ oturumları, seçmeli dersler ve sınavlar; günlük ve haftalık görünümde, yerleri ve hocalarıyla.</li>
-          <li><b>Son değişiklikler:</b> Fakülte programında sizi ilgilendiren bir değişiklik olduğunda programınızın üstünde görünür.</li>
+          <li><b>Son değişiklikler:</b> Fakülte programında sizi ilgilendiren bir değişiklik olduğunda Ana ekranda ve Program sekmesinin en altında görünür.</li>
           <li><b>Sınavlar ve notlar:</b> Her dersin vize, final, uygulama, sözlü ve bütünleme tarihleri; notlarınızı girerek başarı notunuzu, harf notunuzu ve AGNO'nuzu hesaplama.</li>
           <li><b>Yerleşke haritası:</b> Çapa yerleşkesindeki bina ve salonları arayıp bulma.</li>
           <li><b>Hava durumu:</b> Türkiye'nin il ve ilçeleri için saatlik ve haftalık tahmin.</li>
@@ -1923,11 +1910,10 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       </div></details>
       <details class="card ig-acc"><summary>Program sekmesi</summary><div>
         <ul class="ig-list">
-          <li><b>Şu an / Sıradaki:</b> En üstte o anda süren ve sıradaki ders görünür (daha ayrıntılı hâli Ana ekrandadır).</li>
           <li><b>Gün / Hafta:</b> Programınızı günlük ya da haftalık görebilirsiniz. Oklarla gün ya da hafta değiştirir, “Tarihe git” ile istediğiniz güne gider, “Bugün” ile bugüne dönersiniz.</li>
           <li><b>Ders kartları:</b> Saat, ders türü (Amfi, Uygulama, PDÖ, Seçmeli, Sınav), dersin adı, hocası ve yeri yazar; uygulamaların konusu kaynakta yazıyorsa o da görünür (ör. Dönem 3 öğretim üyesi uygulamaları, hasta başı ve mikrobiyoloji-patoloji uygulamaları). Karta dokunursanız ayrıntıları açılır; oradan dersi Google Takvim'e ekleyebilirsiniz.</li>
           <li><b>Etiketler:</b> <i>Değişti</i>: o saatte programda yakın zamanda değişiklik oldu. <i>Telafi</i>: telafi oturumu. <i>Tüm gruplar</i>: bütün gruplara ortak oturum. “Uygulama saati – grubunuzun uygulaması yok”: tabloya göre o saatte size ait uygulama görünmüyor.</li>
-          <li><b>Programında son değişiklikler:</b> Sizi ilgilendiren değişiklikler en fazla 48 saat burada durur. Bugüne ait olanlar, ilgili ders bitince kalkar.</li>
+          <li><b>Programında son değişiklikler:</b> Sayfanın en altındadır. Sizi ilgilendiren değişiklikler en fazla 48 saat burada durur. Bugüne ait olanlar, ilgili ders bitince kalkar.</li>
           <li><b>Güncelleme çubuğu:</b> Programın en son ne zaman kontrol edildiğini gösterir. “Ayrıntı”ya dokunarak güncelleme saatlerini görebilirsiniz.</li>
           <li><b>Seçmeli derslerim:</b> Seçmeli dersinizi buradan seçtiğinizde, dersiniz ve amfisi programınızda görünür.</li>
           <li><b>Bu gün haftalık amfi programında:</b> O günün haftalık amfi programındaki salonları. Ders programıyla çelişen bir şey görürseniz haftalık amfi programı esas alınmalıdır.</li>
@@ -2832,34 +2818,6 @@ function renderStale(){
     box.hidden = false;
   } catch(e){ box.hidden = true; }
 }
-function renderNow(){
-  const now = istNow();
-  if (D6()){
-    const d = now.date, x = stajOf(d), L = myRot(), nx = L.find(s => s.b > d);
-    const c = (lbl, s, extra) => s
-      ? `<button class="card" type="button" data-staj="${L.indexOf(s)}"><span class="lbl">${lbl}</span><span class="ttl">${esc(s.ad)}</span><span class="meta">${esc(aralikY(s.b, s.e))}${s.y ? " · " + esc(s.y) : ""}</span>${extra}</button>`
-      : `<div class="card"><span class="lbl">${lbl}</span><span class="meta">${extra}</span></div>`;
-    $("nowBox").innerHTML = c(x && x.k ? "Şu an" : "Şu anki stajın", x, x ? `<span class="big">${stajHafta(x, d)}. hafta / ${x.h}</span>` : "Bugün rotasyon tablosunda stajın yok.")
-      + c("Sıradaki staj", nx, nx ? `<span class="big">${gunFark(d, nx.b)} gün sonra</span>` : "Rotasyon tablosunda sonraki staj yok.");
-    return;
-  }
-  const today = buildDay(now.date).filter(real);
-  const cur = today.find(x => toMin(x.s)<=now.min && now.min<toMin(x.e));
-  let next = today.find(x => toMin(x.s) > now.min), nextDay = now.date;
-  for (let i=1; i<=21 && !next; i++){
-    const d = addDays(now.date,i);
-    const it = buildDay(d).filter(x => real(x) && x.kind!=="hol");
-    if (it.length){ next = it[0]; nextDay = d; }
-  }
-  NOWITEMS = [cur, next];
-  const card = (i, lbl, x, extra) => x
-    ? `<button class="card" type="button" data-now="${i}"><span class="lbl">${lbl}</span><span class="ttl">${esc(x.title)}</span><span class="meta">${esc(x.s)}–${esc(x.e)}${x.where? " · "+esc(x.where):""}</span>${x.note? `<span class="note">${esc(x.note)}</span>`:""}${extra||""}</button>`
-    : `<div class="card"><span class="lbl">${lbl}</span><span class="meta">${extra}</span></div>`;
-  const nextExtra = next ? (nextDay===now.date ? `<span class="big">${inWords(toMin(next.s)-now.min)} sonra</span>` : `<span class="big">${nextDay===addDays(now.date,1)?"Yarın":fmtDate(nextDay)}</span>`) : "Yakında kayıtlı ders yok.";
-  $("nowBox").innerHTML = card(0,"Şu an", cur, cur? `<span class="big">${inWords(toMin(cur.e)-now.min)} kaldı</span>` : "Şu an derste değilsin.") + card(1,"Sıradaki", next, nextExtra);
-  $("nowBox").querySelectorAll("[data-now]").forEach(b => b.onclick = () => openSheet(NOWITEMS[+b.dataset.now]));
-}
-let NOWITEMS = [];
 /* ---------- ana ekran: şu an, değişiklikler, yaklaşan sınav, hava, bugün ---------- */
 const HM_C = {amfi:"var(--amfi)", uyg:"var(--uyg)", pdo:"var(--pdo)", sec:"var(--sec)", exam:"var(--exam)", hol:"var(--free)", lunch:"var(--line)"};
 const HM_SVG = {
@@ -3272,7 +3230,7 @@ function renderSec(){
   $("secBody").querySelectorAll("select").forEach(sel => sel.onchange = e => {
     const k = secKey(sel.dataset.slot);
     if (e.target.value) store.set(k, e.target.value); else store.del(k);
-    dayCache.clear(); _myCh = null; renderSec(); renderChanges(); renderNow(); renderMain(); renderHome();
+    dayCache.clear(); _myCh = null; renderSec(); renderChanges(); renderMain(); renderHome();
   });
 }
 
@@ -3579,7 +3537,7 @@ async function refreshData(){
         const nodes = b && b.ok ? await b.json().catch(()=>null) : null;
         if (nodes) DESC = nodes;
         D.lastCheck = k.lastCheck;
-        renderSync(); renderStale(); renderWho(); renderChanges(); renderNow(); renderMain(); renderExams(); renderHome();
+        renderSync(); renderStale(); renderWho(); renderChanges(); renderMain(); renderExams(); renderHome();
         if (!document.querySelector("#secBody select:focus")) renderSec();
         return;
       }
@@ -3594,7 +3552,7 @@ async function refreshData(){
     if (nodes) DESC = nodes;
     if (n === 1) D1 = nd;
     setData(nd, n);
-    renderSync(); renderStale(); renderWho(); renderChanges(); renderNow(); renderMain(); renderExams(); renderHome();
+    renderSync(); renderStale(); renderWho(); renderChanges(); renderMain(); renderExams(); renderHome();
     if (!document.querySelector("#secBody select:focus")) renderSec();
   } catch(e){ /* ağ yok: bir sonraki denemede */ }
   finally { _refreshing = false; }
@@ -3615,7 +3573,7 @@ function show(){
     return;
   }
   $("loginView").hidden = true; $("mainView").hidden = false;
-  renderWho(); renderChanges(); renderNow(); renderMain(); renderExams(); renderSec(); renderLinks(); renderHome(); loadWx();
+  renderWho(); renderChanges(); renderMain(); renderExams(); renderSec(); renderLinks(); renderHome(); loadWx();
 }
 /* ---------- asıl programlar: öğrencinin dönemine ait bağlantılar (amfi, AKSİS, yemek listesi herkes için aynı) ---------- */
 const GS = id => `https://docs.google.com/spreadsheets/d/${id}`, GF = id => `https://drive.google.com/file/d/${id}/view`, GD = id => `https://docs.google.com/document/d/${id}`;
@@ -3831,7 +3789,7 @@ $("loginForm").addEventListener("submit", async ev => {
   $("loginErr").textContent = ""; view = istNow().date; toProgram(); show(); (window.KAYIT_Q = window.KAYIT_Q || []).push({olay:"giriş", deneme:hataSay + 1}); hataSay = 0;
 });
 $("foreignChk").checked = foreign;
-$("foreignChk").onchange = e => { foreign = e.target.checked; store.set("yabanci", foreign? "1":"0"); dayCache.clear(); renderNow(); renderMain(); renderHome(); };
+$("foreignChk").onchange = e => { foreign = e.target.checked; store.set("yabanci", foreign? "1":"0"); dayCache.clear(); renderMain(); renderHome(); };
 $("vDay").onclick = () => { mode = "day"; store.set("mode","day"); renderMain(); };
 $("vWeek").onclick = () => { mode = "week"; store.set("mode","week"); renderMain(); };
 $("datePick").addEventListener("change", e => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){ view = e.target.value; renderMain(); } });
@@ -3844,7 +3802,7 @@ setInterval(() => {
   if (!me) return;
   const g = istNow().date;
   if (g !== chgGun){ chgGun = g; _myCh = null; dayCache.clear(); }   // gece yarısı: dünün değişiklikleri düşer
-  renderChanges(); renderNow(); renderHome(); if (mode==="day" && view===g) renderMain();
+  renderChanges(); renderHome(); if (mode==="day" && view===g) renderMain();
 }, 60000);
 
 const saved = store.get("ogrNo");
