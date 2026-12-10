@@ -264,7 +264,6 @@ details.card[open] summary::after{content:"–"}
 .exams{display:flex;flex-direction:column;gap:0;margin-top:8px}
 .exams .ex{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:13px;line-height:1.35;padding:6px 0;border-top:1px solid var(--line)}
 .exams .ex:first-child{border-top:none;padding-top:0}
-.exams .ex-none{margin:0;font-size:13px;color:var(--muted)}
 .seclist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0}
 .seclist li{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 0;border-top:1px solid var(--line)}
 .seclist li:first-child{border-top:none}
@@ -272,11 +271,6 @@ details.card[open] summary::after{content:"–"}
 .secnote{margin:6px 0 10px}
 .secnote > summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--accent)}
 .secnote p{margin:6px 0 0}
-.ex-grp{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:8px;font-size:13px;font-weight:600}
-.ex-grp select{font:inherit;font-weight:600;padding:5px 8px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
-.ex-grp small{flex-basis:100%;font-weight:400;color:var(--muted);font-size:12px}
-.nt-dsel button.mine{position:relative}
-.nt-dsel button.mine::after{content:"";position:absolute;left:50%;bottom:2px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--accent)}
 .exams .ex:last-child{padding-bottom:0}
 .exams .ei{min-width:0;display:flex;flex-direction:column;gap:0}
 .exams .ei b{font-weight:600;overflow-wrap:anywhere}
@@ -1193,12 +1187,6 @@ body[data-route="notlar"] #who{display:none !important}
 .nt-pill.mid{background:var(--pdo-soft);color:var(--pdo)}
 .nt-pill.bad{background:var(--exam-soft);color:var(--exam)}
 .nt-list{display:flex;flex-direction:column;gap:10px}
-.nt-dsel{display:flex;width:100%}
-.nt-dsel button{flex:1 1 0;padding:8px 4px;min-width:0;white-space:nowrap;font-variant-numeric:tabular-nums}
-.nt-dw{display:flex;align-items:center;gap:10px}
-.nt-dw > span{font-size:13px;font-weight:700;color:var(--muted)}
-.nt-dw .nt-dsel{flex:1;min-width:0}
-.nt-dsel button{font-size:15px}
 .nt-gh{font-size:12.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:8px 4px -2px}
 .nt-gh:first-child{margin-top:0}
 .nt-c{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
@@ -1737,15 +1725,11 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       </div>
     </details>
       <details class="card fold examw" id="examBox" hidden>
-        <summary><span class="ft"><h2 id="examH"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Yaklaşan sınavlar<span id="examHN"></span></h2><span class="hint" id="examHint">Sınav tarihlerini görmek için dokun</span></span><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="m3 5 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+        <summary><span class="ft"><h2 id="examH"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Yaklaşan sınavlar</h2><span class="hint" id="examHint">Sınav tarihlerini görmek için dokun</span></span><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="m3 5 4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
         <div class="fbody">
-          <div class="ex-grp" id="exGrpW" hidden><label for="exGrp">Grup</label><select id="exGrp"></select><small id="exGrpNote"></small></div>
           <div class="exams" id="examList"></div>
         </div>
       </details>
-    <div class="nt-dw"><span>Dönem</span><div class="seg nt-dsel" id="ntDsel" role="group" aria-label="Dönem seç">
-      <button type="button" data-d="1">1</button><button type="button" data-d="2">2</button><button type="button" data-d="3">3</button><button type="button" data-d="4">4</button><button type="button" data-d="5">5</button>
-    </div></div>
     <p class="muted small" id="ntEnNot" hidden style="margin:0">İngilizce Tıp Dönem 1 sınav kuralları fakültenin sayfasında 2025–2026 tarihli; oranlar 2026–2027 Türkçe kurallarıyla aynı olduğundan bunlar kullanıldı. Güncel kurallar yayımlanınca teyit et.</p>
     <section class="card nt-sum" id="ntSum" aria-live="polite"></section>
 
@@ -1771,19 +1755,19 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
     </details>
 
     <details class="card fold nt-info">
-      <summary><span class="ft"><h2>Nasıl hesaplanıyor?</h2><span class="hint">Harf notları, baraj, bütünleme, AGNO</span></span><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
+      <summary><span class="ft"><h2>Nasıl hesaplanıyor?</h2><span class="hint">Harf notları, <span data-nd="1,2,3">baraj, </span>bütünleme, AGNO</span></span><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></summary>
       <div class="fbody">
-        <div id="ntInfoD"><p><b>Dönem 1–3 · Dilim başarı notu</b> = dilim sonu sınavı (vize) %40 + dönem sınavı %60. Dönem sınavı da kuramsal sınav (final) %50 ve uygulama %50'den oluşur; yani vize × %40 + uygulama × %30 + final × %30. Uygulama sınavlarını ayrı ayrı girersen ortalamaları alınır.</p><p><b>Dönem 3'te</b> uygulama notu = Tıbbi Mikrobiyoloji ve Tıbbi Patoloji %40 + Klinik bilimler sözlüsü %60 (Semiyolojide yalnızca sözlü); simüle hasta uygulamasından yeterli olmak baraj. Kaynak: Dönem 1, 2 ve 3 ölçme-değerlendirme kuralları.</p></div>
-        <div id="ntInfoK" hidden><p><b>Dönem 4–5 · Klinik dersler.</b> Başarı notu yalnızca dersin bitirme sınavından oluşur: anabilim dalına göre ya kuramsal %100 ya da kuramsal + sözlü (çoğunda %50 + %50; Göz, Dermatoloji, Halk Sağlığı %60 + %40). Her dersin oranı fakültenin sınav kurallarındaki tablolardan hazır yazıldı; sende farklıysa kartından değiştir. 49,5 olan başarı notu 50 sayılır.</p><p><b>Bütünleme.</b> Bitirme notu 50'nin altındaysa bütünlemeye zorunlu, 50–59 arasındaysa isteğe bağlı (sınavdan en geç 3 gün önce dilekçeyle) girersin, 60 ve üstündeysen giremezsin. Bütünleme bitirme sınavı gibi yapılır: sözlüsü olan derste kuramsal ve sözlünün ikisine de girersin. 4. dönemde bütünleme sonucu bitirmedekinden düşükse bitirme notun geçerli kalır; 5. dönemde en son girdiğin sınavın notu geçerlidir. 5. dönemde FF, DC, DD aldığın derslerde başka bir grubun bitirme sınavına erken bütünleme olarak girebilirsin. 6. döneme geçerken en fazla 3 FF dersin kaldıysa ya da AGNO yetmiyorsa üç ders sınavı hakkın olur.</p></div>
+        <div id="ntInfoD"><p><b>Dönem <span class="ntDn">1</span> · Dilim başarı notu</b> = dilim sonu sınavı (vize) %40 + dönem sınavı %60. Dönem sınavı da kuramsal sınav (final) %50 ve uygulama %50'den oluşur; yani vize × %40 + uygulama × %30 + final × %30. Uygulama sınavlarını ayrı ayrı girersen ortalamaları alınır.</p><p data-nd="3"><b>Dönem 3'te</b> uygulama notu = Tıbbi Mikrobiyoloji ve Tıbbi Patoloji %40 + Klinik bilimler sözlüsü %60 (Semiyolojide yalnızca sözlü); simüle hasta uygulamasından yeterli olmak baraj.</p><p>Kaynak: Dönem <span class="ntDn">1</span> ölçme-değerlendirme kuralları.</p></div>
+        <div id="ntInfoK" hidden><p><b>Dönem <span class="ntDn">4</span> · Klinik dersler.</b> Başarı notu yalnızca dersin bitirme sınavından oluşur: anabilim dalına göre ya kuramsal %100 ya da kuramsal + sözlü (çoğunda %50 + %50<span data-nd="5">; Göz, Dermatoloji, Halk Sağlığı %60 + %40</span>). Her dersin oranı fakültenin sınav kurallarındaki tablolardan hazır yazıldı; sende farklıysa kartından değiştir. 49,5 olan başarı notu 50 sayılır.</p><p><b>Bütünleme.</b> Bitirme notu 50'nin altındaysa bütünlemeye zorunlu, 50–59 arasındaysa isteğe bağlı (sınavdan en geç 3 gün önce dilekçeyle) girersin, 60 ve üstündeysen giremezsin. Bütünleme bitirme sınavı gibi yapılır: sözlüsü olan derste kuramsal ve sözlünün ikisine de girersin. <span data-nd="4">4. dönemde bütünleme sonucu bitirmedekinden düşükse bitirme notun geçerli kalır.</span><span data-nd="5">5. dönemde en son girdiğin sınavın notu geçerlidir. 5. dönemde FF, DC, DD aldığın derslerde başka bir grubun bitirme sınavına erken bütünleme olarak girebilirsin. 6. döneme geçerken en fazla 3 FF dersin kaldıysa ya da AGNO yetmiyorsa üç ders sınavı hakkın olur.</span></p></div>
         <div id="ntInfoS" hidden><p><b>Dönem 6 · Stajlar.</b> Her stajın notunu staj sorumlusu verir; burada yalnızca notu girersin. Stajlarda %80 devam zorunludur ve mazeret kabul edilmez. Başarısız ya da devamsız staj, sonraki gruplarla tekrarlanır.</p></div>
         <ul>
           <li><b>60 (CC) ve üstü:</b> başarılı.</li>
           <li><b>50–59 (DD, DC):</b> koşullu başarılı. İstersen bütünlemeye girip notunu yükseltebilirsin.</li>
           <li><b>50'nin altı (FF):</b> bütünlemeye girersin.</li>
-          <li><b>Dönem sınavı notu</b> (kuramsal ve uygulamanın ortalaması) 50'nin altındaysa başarı notun ne olursa olsun bütünlemeye girersin; 50'nin altında kalan kuramsal ya da uygulama bütünlemesine girmek zorunludur.</li>
-          <li><b>Bütünleme</b> kuramsal ve uygulama için ayrı yapılır, ilgili notun yerine geçer. Bütünleme sonucu bitirmedekinden düşükse bitirme sonucundaki başarı notu geçerli olur. Başarı notu 60 ve üstüyse bütünlemeye girilemez.</li>
+          <li data-nd="1,2,3"><b>Dönem sınavı notu</b> (kuramsal ve uygulamanın ortalaması) 50'nin altındaysa başarı notun ne olursa olsun bütünlemeye girersin; 50'nin altında kalan kuramsal ya da uygulama bütünlemesine girmek zorunludur.</li>
+          <li data-nd="1,2,3"><b>Bütünleme</b> kuramsal ve uygulama için ayrı yapılır, ilgili notun yerine geçer. Bütünleme sonucu bitirmedekinden düşükse bitirme sonucundaki başarı notu geçerli olur. Başarı notu 60 ve üstüyse bütünlemeye girilemez.</li>
           <li><b>Devam:</b> teorik derslerin %70'ine, uygulamaların %80'ine devam zorunlu. Sağlanmazsa not FD olur.</li>
-          <li><b>Baraj:</b> barajlı anabilim dallarının sorularının en az yarısını doğru yapmalısın. Eksik kalan her sorunun puanı vize notundan düşülür.</li>
+          <li data-nd="1,2,3"><b>Baraj:</b> barajlı anabilim dallarının sorularının en az yarısını doğru yapmalısın. Eksik kalan her sorunun puanı vize notundan düşülür.</li>
           <li><b>AGNO</b> = Σ(AKTS × katsayı) ÷ Σ AKTS. 2,00'nin altı sınamalı öğrenci sayılır.</li>
         </ul>
         <table class="nt-tbl">
@@ -1892,7 +1876,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       </div></details>
       <details class="card ig-acc"><summary>Sınav·Not sekmesi</summary><div>
         <ul class="ig-list">
-          <li><b>Dönem seçimi:</b> Üstteki düğmelerden dönem seçersiniz; kendi döneminiz işaretlidir.</li>
+          <li><b>Dönem:</b> Sayfa yalnız kendi döneminizin sınavlarını, sınav kurallarını ve not hesaplamasını gösterir.</li>
           <li><b>Yaklaşan sınavlar:</b> Programınızdaki en yakın sınavlar ve kaç gün kaldığı.</li>
           <li><b>Sınav tarihleri:</b> Her dersin kartını açtığınızda vize, final, uygulama, sözlü ve bütünleme tarihleri görünür. Dönem 4 ve 5'te tarihler grubunuza göre hesaplanır; henüz programa girmemiş tarihler için bu açıkça yazılır.</li>
           <li><b>Not girme:</b> Notlarınızı girdikçe başarı notunuz, harf notunuz ve geçmek için finalde (ya da sözlüde) kaç almanız gerektiği hesaplanır. Bütünleme ve devamsızlık durumları da hesaba katılır.</li>
@@ -3252,75 +3236,21 @@ function renderSec(){
 }
 
 /* ---------- exams ---------- */
-/* yaklaşan sınavlar: not sayfasında seçili dönemin sınavları.
-   Kendi dönemin: kendi grubun. Başka dönem: o dönemin dosyası yüklenir, seçtiğin grubun ve bütün sınıfın sınavları. */
-const EXD = {};
-let exN = +window.NT_DONEM || 0;
-const myD = () => me ? me.d : 1;
-const tagL = t => groupLetter(t);
-function groupsOf(data){
-  const s = new Set();
-  for (const x of data.events.concat(data.uyg || [])){
-    const g = x.g;
-    if (Array.isArray(g)) g.forEach(t => { const L = tagL(t); if (/^[A-H]$/.test(L)) s.add(L); });
-    else if (typeof g === "string" && /^[A-H]$/.test(g.trim().toUpperCase())) s.add(g.trim().toUpperCase());
-  }
-  return [...s].sort();
-}
-const inGrp = (g, L) => g == null || (Array.isArray(g) ? g.includes("*") || (!!L && g.some(t => tagL(t) === L)) : (L ? matches(g, {g:L, a:null}) : /^\*$|TÜM/.test(String(g).toLocaleUpperCase("tr"))));
-function roomIn(data,L,date,s,e,context){
-  if(context && context.timeEstimated) return null;
-  const period=Number(data.donem)||0, P=/PD[ÖO]/i;
-  const candidates=(data.amfi||[]).filter(a=>{
-    if(a.d!==date || a.g || a.sub) return false;
-    if(!a.lg) return period<4;
-    const tags=[].concat(a.lg).map(normGroupTag).filter(t=>t&&t!=="-");
-    // Başka dönemin sınavında yalnız ana grup seçilebilir; alt grup salonunu o grubun tamamına gösterme.
-    if(period===4||period===5) return !!L && tags.some(t=>t===L && roomTagFitsEvent(t,contextGroups(context)));
-    return !!L && tags.some(t=>groupLetter(t)===L && roomTagFitsEvent(t,contextGroups(context)));
-  }).filter(a=>roomOverlap(a,s,e).minutes>0
-    && (context.title==null || P.test(a.t)===P.test(context.title)));
-  return pickRoom(candidates,context,s,e,period);
-}
-async function renderExams(){
+/* yaklaşan sınavlar: Sınav·Not sayfasında yalnız öğrencinin kendi döneminin (programdaki dönemin) sınavları, kendi grubuna göre */
+function renderExams(){
   if (!D) return;
-  if (me && me.d === 6){ $("examBox").hidden = true; return; }   // Dönem 6'da sınav yok (başka dönemin sınavı da gösterilmez)
-  const n = exN || myD(), own = n === myD();
-  let data = D, L = "";
-  if (!own){
-    data = n === 1 ? D1 : EXD[n];
-    if (!data){
-      if (API){ $("examBox").hidden = true; return; }   // sunucu yalnız öğrencinin kendi dönemini verir
-      try { const r = await fetch(DFILE(n) + "?t=" + Date.now(), {cache:"no-store"}); if (r.ok) EXD[n] = await r.json(); } catch(e){}
-      if ((exN || myD()) !== n) return;
-      if (!EXD[n]){ $("examBox").hidden = true; return; }
-      return renderExams();
-    }
-    L = store.get("exGrp_" + n) || "";
-  }
+  if (me && me.d === 6){ $("examBox").hidden = true; return; }   // Dönem 6'da sınav yok
+  const data = D, n = me ? me.d : 1;
   const now = istNow().date;
-  const test = own ? (g => !g || !me || hit(g)) : (g => inGrp(g, L));
-  const top = yaklasanSinavlar(data, test, n).slice(0,4);
+  const top = yaklasanSinavlar(data, g => !g || !me || hit(g), n).slice(0,4);
   const when = e => e.d2 ? "Kesin gün henüz programda yok" : e.s ? `${esc(e.s)}${e.e? "–"+esc(e.e):""}` : "Saat henüz duyurulmadı";
   const where = e => {
-    const ctx={title:e.t,department:e.ad,rotation:e.dl,group:e.g,timeEstimated:/Saat kaynak programda yazılmamış/i.test(e.not || "")};
-    const r = own ? roomFor(e.d, e.rs, e.re, false, e.t, e.ad, e.dl, e.g, ctx.timeEstimated) : roomIn(data, L, e.d, e.rs, e.re, ctx); if (r) return esc(r);
+    const r = roomFor(e.d, e.rs, e.re, false, e.t, e.ad, e.dl, e.g, /Saat kaynak programda yazılmamış/i.test(e.not || "")); if (r) return esc(r);
     const y = niceYer(e.y);
     return esc(!y || y === "Amfi programına bak" ? "Sınav yeri amfi programına daha işlenmemiş" : y);
   };
-  $("examHN").textContent = own ? "" : ` · Dönem ${n}`;
-  $("exGrpW").hidden = own;
-  if (!own){
-    const gs = groupsOf(data);
-    $("exGrp").innerHTML = `<option value="">Grup seç</option>` + gs.map(g => `<option value="${g}"${g === L ? " selected" : ""}>Grup ${g}</option>`).join("");
-    $("exGrpNote").textContent = `Dönem ${n} senin dönemin değil: sınavları seçtiğin grup için gösteriyorum.`;
-  }
-  $("examBox").hidden = !top.length && own;
-  if (!top.length){
-    $("examList").innerHTML = own ? "" : `<p class="ex-none">${L ? `Grup ${esc(L)} için yaklaşan sınav yok.` : "Bütün sınıfın ortak yaklaşan sınavı yok. Grubunu seçersen o grubun sınavlarını gösteririm."}</p>`;
-    $("examHint").textContent = own ? "" : L ? "Yaklaşan sınav yok" : "Grubunu seç";
-    return;
-  }
+  $("examBox").hidden = !top.length;
+  if (!top.length){ $("examList").innerHTML = ""; $("examHint").textContent = ""; return; }
   const daysTo = d => Math.round((new Date(d+"T12:00:00Z") - new Date(now+"T12:00:00Z"))/864e5);
   { const n = top[0], dn = daysTo(n.d);
     // İngilizce Tıp: başlık İngilizce, ders adları Türkçe olabilir; her parça kendi diline göre (yalnız tümü büyük harfse) düzeltilir
@@ -3331,8 +3261,6 @@ async function renderExams(){
     return `<div class="ex"><div class="ei"><b>${esc(e.t)}</b><span>${esc(sinavGunu(e, true))} · ${when(e)}</span><span>${where(e)}</span></div><span class="d">${days===0?"bugün":days+" gün"}</span></div>`;
   }).join("");
 }
-window.addEventListener("nt-donem", e => { exN = +e.detail || 0; renderExams(); });
-$("exGrp").addEventListener("change", e => { store.set("exGrp_" + (exN || myD()), e.target.value); renderExams(); });
 
 /* ---------- weather (Fatih, Open-Meteo) ---------- */
 const WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=41.0186&longitude=28.9497"
@@ -4578,23 +4506,17 @@ $("ntClear").addEventListener("click", () => {
   const w = {...S.w}; ALL.y[S.n] = fresh(S.n); ALL.y[S.n].w = w; useDonem(S.n); save(); renderList();
 });
 
+// Sayfa yalnız giriş yapan öğrencinin programdaki döneminin sınavlarını, kurallarını ve not hesaplamasını gösterir; başka döneme geçilmez
 let MINE = +window.PROG_DONEM || 0;
 function renderDsel(){
-  $("ntDsel").querySelectorAll("button").forEach(b => {
-    const d = +b.dataset.d; b.setAttribute("aria-pressed", String(d === S.n)); b.classList.toggle("mine", d === MINE);
-    b.title = d === MINE ? "Senin dönemin" : ""; b.setAttribute("aria-label", `Dönem ${d}` + (d === MINE ? " (senin dönemin)" : ""));
-  });
-  $("ntDsel").previousElementSibling.textContent = EN ? "İngilizce Tıp · Dönem" : "Dönem";
   $("ntEnNot").hidden = !(EN && S.n === 1);
-  window.NT_DONEM = S.n; window.dispatchEvent(new CustomEvent("nt-donem", {detail:S.n}));
   $("ntInfoD").hidden = TYP[S.n] !== "dilim"; $("ntInfoK").hidden = TYP[S.n] !== "klinik"; $("ntInfoS").hidden = TYP[S.n] !== "staj";
+  // "Nasıl hesaplanıyor?": yalnız öğrencinin dönemine ait kural cümleleri (data-nd: o kuralın geçtiği dönemler)
+  document.querySelectorAll("#notView [data-nd]").forEach(x => { x.hidden = !x.dataset.nd.split(",").includes(String(S.n)); });
+  document.querySelectorAll("#notView .ntDn").forEach(x => { x.textContent = S.n; });
   // Dönem 6'da sınav yok: yaklaşan sınavlar ve sınav oranları gizlenir
   document.body.classList.toggle("nt-staj", TYP[S.n] === "staj");
 }
-$("ntDsel").addEventListener("click", e => {
-  const b = e.target.closest("button[data-d]"); if (!b || +b.dataset.d === S.n) return;
-  OPEN.clear(); MORE.clear(); useDonem(+b.dataset.d); save(); renderDsel(); wInputs(); renderList();
-});
 renderDsel(); wInputs(); renderList();
 // Dönem 6: sınav ve not girişi yok; sayfada yalnız öğrencinin stajları (rotasyon tablosundan) gösterilir
 function renderD6(){
@@ -4607,26 +4529,22 @@ function renderD6(){
     + `<p class="muted small" style="margin:0">Dönem 6'da sınav ve not girişi yok. Stajların, başlangıç ve bitiş tarihleriyle rotasyon tablosundan:</p>`
     + (P ? P.html : `<p class="muted small">Stajların yükleniyor…</p>`);
 }
-// giriş yapan öğrencinin dönemi: ilk girişte (ya da dönem değişince) not sayfası o dönemde açılır; sonra seçtiğin dönem korunur
+// giriş yapan öğrencinin dönemi: not sayfası her zaman o dönemde açılır (Dönem 1–5; Dönem 6'da yalnız stajlar)
 function onProg(n){
   MINE = +n || 0;
   // İngilizce Tıp öğrencisi girince (ya da çıkınca) ders listeleri ve kayıtlı notlar o programınkilerle değişir
-  if (setProg(!!window.PROG_EN && MINE > 0)){ OPEN.clear(); MORE.clear(); ALL = loadAll(); useDonem(ALL.d); wInputs(); }
+  const yeni = setProg(!!window.PROG_EN && MINE > 0);
+  if (yeni) ALL = loadAll();
   renderD6();
-  if (MINE === 6) return;
-  let seen = null; try { seen = localStorage.getItem("nt_progSeen"); } catch(e){}
-  const sk = (EN ? "i" : "") + MINE;
-  if (MINE && sk !== seen){
-    try { localStorage.setItem("nt_progSeen", sk); } catch(e){}
-    if (MINE !== S.n){ OPEN.clear(); MORE.clear(); useDonem(MINE); save(); renderDsel(); wInputs(); renderList(); return; }
-  }
-  renderDsel();
+  const d = MINE >= 1 && MINE <= 5 ? MINE : yeni ? ALL.d : S.n;
+  if (yeni || d !== S.n){ OPEN.clear(); MORE.clear(); useDonem(d); save(); }
+  renderDsel(); wInputs();
 }
 window.addEventListener("prog-donem", e => { onProg(e.detail); if (S.n < 6) renderList(); });
 // program yüklenince (grup sınavları hazır) kartlardaki sınav tarihleri yenilenir
 window.addEventListener("prog-ready", () => { renderD6(); if (S.n < 6) renderList(); });
 if (MINE) onProg(MINE);
-window.ntRefresh = () => { ALL = loadAll(); useDonem(ALL.d); renderDsel(); wInputs(); renderList(); };
+window.ntRefresh = () => { ALL = loadAll(); useDonem(MINE >= 1 && MINE <= 5 ? MINE : ALL.d); renderDsel(); wInputs(); renderList(); };
 })();
 </script>
 <script>
