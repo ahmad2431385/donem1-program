@@ -62,7 +62,7 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);-webkit-font-smoothing:antialiased}
 .wrap{max-width:680px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:14px}
-.wrap.wide{max-width:1120px}
+body[data-route="program"] .wrap.wide{max-width:1120px}
 h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:-.01em}
 h1{font-size:26px;line-height:1.15}
 h2{font-size:18px;line-height:1.25}
@@ -1294,7 +1294,6 @@ body.guest .top{grid-template-columns:1fr}
 .infoline .il-b{padding:0 10px 10px;display:flex;flex-direction:column;gap:8px}
 .infoline .sync{border:none;padding:2px 2px 0;background:none}
 #progView{display:flex;flex-direction:column;gap:12px}
-body[data-route="notlar"] .wrap.wide{max-width:680px}
 .nt-c{border-left:4px solid var(--c,var(--line));border-radius:12px}
 .nt-c[data-st="ok"]{--c:var(--accent)}
 .nt-c[data-st="mid"]{--c:var(--pdo)}
@@ -1409,7 +1408,6 @@ body.tmh-big{overflow:hidden}
 @media (min-width:700px){.tmh-pill{bottom:20px}}
 body.guest .tmh-pill{display:none}
 body[data-route="hava"] #who{display:none !important}
-body[data-route="hava"] .wrap.wide{max-width:680px}
 #hvMain{display:flex;flex-direction:column;gap:12px}
 #hvMain[hidden]{display:none}
 .hv-loc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:8px;padding:10px 12px}
