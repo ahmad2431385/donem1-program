@@ -36,7 +36,7 @@ D1 = {"ders": ("Ders programı", "1FcXgJIn7L9oFJKFCGLrSeefXHocrToAe", "xlsx"),
       "uyg": ("Uygulama tablosu", "1fdYXS38zxnWCoWYsFDca3bPHa0PXzKJV", "xlsx"),
       "ogrenci": ("Öğrenci listesi", "1oT06DD-PRquePt2iPr-DhSwjMWX5hb_l", "xlsx"),
       "pdo": ("PDÖ programı (Yaşamın Moleküler Temelleri)", "1i7xq3uRfMV_bgHqYH7MH3KKuIxLug3ki", "xlsx"),
-      "secmeli": ("Seçmeli ders amfi listesi", "16zVYCUzAEBcb897bYcXpxYXmK9AD_BXX", "xlsx")}
+      "secmeli": ("Seçmeli ders amfi listesi", "1QeZqtxNLkRj1pViCGyP6_rWbFp61PulE", "xlsx")}
 ADLAR = {
     (0, "amfi"): "Haftalık amfi programı",
     (2, "ogrenci"): "Öğrenci listesi", (2, "ders"): "Ders programı", (2, "uyg"): "Uygulama tablosu",

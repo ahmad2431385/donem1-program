@@ -43,7 +43,7 @@ else
 fi
 
 # İsteğe bağlı: seçmeli ders amfi programı. İndirilemezse önceki liste korunur.
-if get "https://drive.google.com/uc?export=download&id=16zVYCUzAEBcb897bYcXpxYXmK9AD_BXX" "$D/secmeli.xlsx" && is_xlsx "$D/secmeli.xlsx"; then
+if get "https://drive.google.com/uc?export=download&id=1QeZqtxNLkRj1pViCGyP6_rWbFp61PulE" "$D/secmeli.xlsx" && is_xlsx "$D/secmeli.xlsx"; then
   echo "indirildi: $D/secmeli.xlsx"
 else
   rm -f "$D/secmeli.xlsx"; echo "uyarı: secmeli.xlsx indirilemedi, önceki liste korunacak"
