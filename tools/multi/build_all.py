@@ -23,6 +23,7 @@ import urllib.request
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from multi import common  # noqa: E402
 from multi import d2 as d2mod  # noqa: E402
+from multi.eng import pdo2_notu  # noqa: E402
 
 SOURCES = {
     2: {"ogrenci": ("sheet", "1JKQHtNaOixMEVFfWKdo1vh2MKISbMaXMWQjDMl_gAAM"),
@@ -179,7 +180,11 @@ def main():
     import importlib
     report, failed, students, rapor = {}, [], {}, []
     eski_pdo = {}   # dönem -> True: PDÖ etiketleri önceki giriş dizininden taşınır
-    for donem in sorted(TUM, key=sira):
+    # İngilizce Dönem 2 PDÖ listesinde olup Dönem 2 İngilizce listesinde olmayanlar ({numara: [(grup, oturumlar)]});
+    # None: Dönem 2 bu sefer derlenemedi (o zaman önceki yayındaki notlar ve etiketler korunur: pdo2_eski)
+    pdo2, pdo2_eski = None, set()
+    # İngilizce Dönem 2 önce derlenir: notu başka İngilizce dönemlere düşer (sıra başka hiçbir şeyi etkilemez)
+    for donem in sorted(TUM, key=lambda d: (d != "i2", sira(d))):
         if only and donem not in only:
             continue
         en = isinstance(donem, str)
@@ -216,8 +221,20 @@ def main():
                 raise RuntimeError("indirilemeyen ya da açılamayan dosya: " + ", ".join(rp["indirilemeyen"]))
             grids.son = None
             data, st, stats, need, warn = mod.build(grids)
+            pdo_disi = data.pop("_pdo_disi", None)   # numara içerir: dosyaya yazılmadan hemen alınır
             if en and (data.get("donem") != int(donem[1]) or data.get("en") is not True):
                 raise RuntimeError("derleyici yanlış dönem bilgisi yazdı")
+            if en and donem != "i2":
+                if pdo2 is not None:
+                    hedef = {no: v for no, v in pdo2.items() if no in st and v}
+                    if hedef:
+                        pdo2_notu(data, st, hedef)
+                        warn.append(f"{len(hedef)} öğrenci İngilizce Dönem 2 PDÖ listesinde de var; teyit notu gösterilecek")
+                elif prev:   # İngilizce Dönem 2 bu sefer derlenemedi: önceki yayındaki notlar (etiketleri aşağıda) korunur
+                    eski = [t for t in prev.get("teyit") or [] if any(str(g).startswith("teyit:pdo2:") for g in t.get("g") or [])]
+                    if eski:
+                        data["teyit"] = (data.get("teyit") or []) + [t for t in eski if t not in (data.get("teyit") or [])]
+                        pdo2_eski.add(donem)
             if donem == 2 and (data.pop("_pdo_hata", None) or grids.get("pdo") is None) and "pdoGroups" not in data:
                 # PDÖ listesi indirilemedi ya da okunamadı: önceki yayındaki PDÖ grupları ve öğrencilerin PDÖ etiketleri korunur
                 hata = rp["istege_bagli"].get("pdo") or next((w for w in warn if w.startswith("PDÖ listesi kullanılamadı")), "okunamadı")
@@ -239,6 +256,8 @@ def main():
             students[donem] = st
             report[donem] = {"ok": True, **stats, "new_changes": nch, "warnings": len(warn)}
             rp["ok"] = True
+            if donem == "i2":
+                pdo2 = pdo_disi   # PDÖ listesi okunamadıysa None: önceki notlar korunur
             for w in warn[:40]:
                 print(f"  [{ad(donem)}] uyarı: {w}")
         except Exception as e:  # noqa: BLE001
@@ -266,6 +285,8 @@ def main():
                     tags = tags + d2mod.anatomi_tags(h, (an or {}).get("ogr"))
                 if eski_pdo.get(donem):   # PDÖ listesi bu sefer okunamadı: önceki PDÖ etiketleri
                     tags = [t for t in tags if not t.startswith("pdo:")] + [t for t in prev_ogr.get("sk", {}).get(h, {}).get(str(donem), []) if t.startswith("pdo:")]
+                if donem in pdo2_eski:    # İngilizce Dönem 2 bu sefer derlenemedi: önceki 'teyit:pdo2:' etiketleri
+                    tags = tags + [t for t in prev_ogr.get("sk", {}).get(h, {}).get(str(donem), []) if t.startswith("teyit:pdo2:") and t not in tags]
                 sk.setdefault(h, {})[str(donem)] = tags
         else:  # bu dönem yeniden derlenemedi: önceki dizindeki kayıtları taşı
             for h, recs in prev_ogr.get("sk", {}).items():
@@ -275,6 +296,7 @@ def main():
            "donemler": sorted({k for r in sk.values() for k in r}, key=lambda k: (k[0] == "i", int(k[-1])))}
     json.dump(ogr, open(os.path.join(a.out, "ogr.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(json.dumps({"donemler": report, "ogr": len(sk)}, ensure_ascii=False))
+    rapor.sort(key=lambda r: sira(r["donem"]))
     if a.rapor:
         json.dump({"donemler": rapor}, open(a.rapor, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if failed:

@@ -144,6 +144,11 @@ def build(src):
                 warn.append(f"{len(yok)} öğrenci PDÖ listesinde yok; PDÖ saatinde teyit notu gösterilecek")
             data["pdoGroups"] = pdo_g
             n_pdo = len(eslesen)
+            # PDÖ listesinde olup Dönem 2 İngilizce öğrenci listesinde olmayan numaralar (ör. Dönem 2 PDÖ'sünü tekrar
+            # alan üst dönem öğrencisi): build_all, öğrencinin kayıtlı olduğu İngilizce dönemde teyit notu gösterir.
+            # Geçici alandır; build_all hemen siler, numara hiçbir dosyaya yazılmaz.
+            data["_pdo_disi"] = {no: [(g, [(x["d"], x["s"], x["e"]) for x in pdo_g[g]["ses"]]) for g in gs if g in pdo_g]
+                                 for no, gs in ogr.items() if no not in st}
             if len(ogr) > len(eslesen):
                 warn.append(f"PDÖ listesindeki {len(ogr) - len(eslesen)} numara Dönem 2 İngilizce öğrenci listesinde yok")
         except Exception as ex:  # noqa: BLE001
