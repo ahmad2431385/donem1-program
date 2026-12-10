@@ -124,10 +124,10 @@ jobs:
           if [ "$code" != 0 ]; then cp data.json out/data.json; echo "HATA: Dönem 1 güncellenemedi, önceki hâli korundu."; fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
 
-      # Dönem 2–6: her dönem bağımsız derlenir. Biri başarısız olursa o dönemin önceki dosyası korunur,
-      # diğerleri yine yayınlanır; hangi dönemin hangi dosyası olduğu out/rapor_multi.json'a yazılır ve bildirilir.
-      # İndirilemeyen bir dosyayı derleyici kendisi yeniden indirmeyi dener.
-      - name: Dönem 2–6 (derle, kontrol et)
+      # Dönem 2–6 ve İngilizce Tıp Dönem 1–6 (i1..i6.json): her dönem bağımsız derlenir. Biri başarısız olursa o dönemin
+      # önceki dosyası korunur, diğerleri yine yayınlanır; hangi dönemin hangi dosyası olduğu out/rapor_multi.json'a yazılır
+      # ve bildirilir. İndirilemeyen bir dosyayı derleyici kendisi yeniden indirmeyi dener.
+      - name: Dönem 2–6 ve İngilizce Tıp (derle, kontrol et)
         if: steps.kaynak.outputs.devam == '1'
         id: multi
         run: |
@@ -135,7 +135,7 @@ jobs:
           python3 tools/multi/build_all.py --d1 out/data.json --prev . --out out --cache out/cache --rapor out/rapor_multi.json
           echo "code=$?" >> "$GITHUB_OUTPUT"
 
-      # Sınav kuralları ve ders kredisi dosyaları (Dönem 1–5): açılıyor mu, değişti mi? (Sınav·Not sayfası için)
+      # Sınav kuralları ve ders kredisi dosyaları (Türkçe ve İngilizce Tıp, Dönem 1–5): açılıyor mu, değişti mi? (Sınav·Not sayfası için)
       # 14 günde bir; açılamayan dosya olursa tarih yazılmaz, bir sonraki tam güncellemede yeniden denenir.
       - name: Sınav kuralları ve krediler (14 günde bir)
         if: steps.kaynak.outputs.devam == '1' && steps.kaynak.outputs.kurallar == '1'
@@ -153,15 +153,16 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          shopt -s nullglob   # henüz oluşmamış dosya (ör. ilk kez derlenen İngilizce Tıp dönemi) kalıbı boşa düşsün, git add bozulmasın
           for i in 1 2 3; do
             git fetch -q origin main
             git reset -q --hard origin/main
             cp out/data.json data.json
-            cp out/ogr.json out/d[2-6].json . 2>/dev/null || true
+            cp out/ogr.json out/d[2-6].json out/i[1-6].json . 2>/dev/null || true
             [ -f out/watch.json ] && cp out/watch.json tools/watch.json
             [ -f out/watch_son.txt ] && cp out/watch_son.txt tools/watch_son.txt
             echo "${{ steps.kaynak.outputs.imza }}" > tools/kaynak_imza.txt
-            git add data.json ogr.json d[2-6].json tools/watch.json tools/watch_son.txt tools/kaynak_imza.txt 2>/dev/null || git add data.json tools/kaynak_imza.txt
+            git add data.json ogr.json d[2-6].json i[1-6].json tools/watch.json tools/watch_son.txt tools/kaynak_imza.txt 2>/dev/null || git add data.json tools/kaynak_imza.txt
             git commit -q -m "Program verisi güncellendi (otomatik kontrol)" || { echo "Değişiklik yok"; exit 0; }
             git push -q origin HEAD:main && break
             [ "$i" = 3 ] && exit 1

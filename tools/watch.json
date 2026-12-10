@@ -48,5 +48,55 @@
   "ad": "Dönem 5 sınav kuralları",
   "hash": "16db70f522392c59e440",
   "size": 44956
+ },
+ "i1_kredi": {
+  "ad": "İngilizce Tıp Dönem 1 ders kredileri",
+  "hash": "f756ef541371219a2584",
+  "size": 14477
+ },
+ "i1_kural": {
+  "ad": "İngilizce Tıp Dönem 1 sınav kuralları",
+  "hash": "e0d592191e44326949a8",
+  "size": 657100
+ },
+ "i2_kredi": {
+  "ad": "İngilizce Tıp Dönem 2 ders kredileri",
+  "hash": "103898e991732aeb6d72",
+  "size": 10915
+ },
+ "i2_kural": {
+  "ad": "İngilizce Tıp Dönem 2 sınav kuralları",
+  "hash": "d424d77871dbf97e724d",
+  "size": 165617
+ },
+ "i3_kredi": {
+  "ad": "İngilizce Tıp Dönem 3 ders kredileri",
+  "hash": "a683eefe2472aac54561",
+  "size": 14103
+ },
+ "i3_kural": {
+  "ad": "İngilizce Tıp Dönem 3 sınav kuralları",
+  "hash": "c6b58f79cded1bf6c156",
+  "size": 283812
+ },
+ "i4_kredi": {
+  "ad": "İngilizce Tıp Dönem 4 ders kredileri",
+  "hash": "546f7af96b04bca387c7",
+  "size": 9960
+ },
+ "i4_kural": {
+  "ad": "İngilizce Tıp Dönem 4 sınav kuralları",
+  "hash": "cb42edcddc4e7e5be77b",
+  "size": 38696
+ },
+ "i5_kredi": {
+  "ad": "İngilizce Tıp Dönem 5 ders kredileri",
+  "hash": "9d21a5c3814c4f9c1eb4",
+  "size": 56992
+ },
+ "i5_kural": {
+  "ad": "İngilizce Tıp Dönem 5 sınav kuralları",
+  "hash": "5a47078c7b7044ae6214",
+  "size": 45762
  }
 }

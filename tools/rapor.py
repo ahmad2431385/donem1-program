@@ -25,7 +25,7 @@ import sys
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from multi.build_all import SOURCES, AMFI, OPTIONAL  # noqa: E402
+from multi.build_all import TUM, AMFI, OPTIONAL, ad as donem_adi  # noqa: E402
 
 TZ = dt.timezone(dt.timedelta(hours=3))
 ISARET = "<!-- hemsefer-guncelleme -->"
@@ -49,6 +49,14 @@ ADLAR = {
     (4, "ogrenci"): "Öğrenci listesi", (4, "ders"): "Rotasyon tablosu ve ders programları",
     (5, "ogrenci"): "Öğrenci listesi", (5, "ders"): "Ders programı",
     (6, "ogrenci"): "Öğrenci listesi", (6, "rot"): "Rotasyon tablosu",
+    # İngilizce Tıp (İngilizce Dönem 3'ün Türkçe Dönem 3'ten gelen dosyaları dosya() içinde adlandırılır)
+    ("i1", "ogrenci"): "Öğrenci listesi", ("i1", "ders"): "Ders programı", ("i1", "uyg"): "Uygulama tablosu (Medical skills)",
+    ("i1", "pdo"): "PDÖ programı",
+    ("i2", "ogrenci"): "Öğrenci listesi", ("i2", "ders"): "Ders programı", ("i2", "uyg"): "Uygulama tablosu", ("i2", "pdo"): "PDÖ programı",
+    ("i3", "ders"): "Ders programı", ("i3", "mikpat_liste_en"): "Mikrobiyoloji-patoloji öğrenci listesi (İngilizce)",
+    ("i4", "ogrenci"): "Öğrenci listesi", ("i4", "ders"): "Rotasyon tablosu ve ders programları",
+    ("i5", "ogrenci"): "Öğrenci listesi", ("i5", "ders"): "Ders programı",
+    ("i6", "ogrenci"): "Öğrenci listesi", ("i6", "rot"): "Rotasyon tablosu",
 }
 # kontrolde eksik çıkan sayı hangi dosyadan gelir
 SAYI_DOSYA = {
@@ -59,15 +67,37 @@ SAYI_DOSYA = {
     4: {"students": ["ogrenci"], "events": ["ders"], "groups": ["ders"]},
     5: {"students": ["ogrenci"], "events": ["ders"], "groups": ["ders"]},
     6: {"students": ["ogrenci"], "groups": ["rot"], "weeks": ["rot"], "kullanilan": ["ogrenci", "rot"]},
+    "i1": {"students": ["ogrenci"], "events": ["ders"], "tablo": ["uyg"], "groups": ["ogrenci"]},
+    "i2": {"students": ["ogrenci"], "events": ["ders"], "uyg": ["uyg"], "groups": ["ogrenci"]},
+    "i3": {"students": ["ogrenci"], "events": ["ders"], "hastabasi": ["hastabasi_A", "hastabasi_B"], "ogruye": ["ogruye_A", "ogruye_B"],
+           "mikpat": ["mikpat_prog"]},
+    "i4": {"students": ["ogrenci"], "events": ["ders"], "groups": ["ders"]},
+    "i5": {"students": ["ogrenci"], "events": ["ders"], "groups": ["ders"]},
+    "i6": {"students": ["ogrenci"], "groups": ["rot"], "weeks": ["rot"], "kullanilan": ["ogrenci", "rot"]},
 }
 SAYI_AD = {"students": "öğrenci", "sk": "öğrenci kaydı", "events": "ders satırı", "uyg": "uygulama", "secmeli": "seçmeli ders",
            "ogruye": "öğretim üyesi uygulaması", "mikpat": "mikro-pato listesindeki öğrenci", "hastabasi": "hasta başı oturumu",
-           "groups": "grup", "weeks": "hafta", "kullanilan": "öğrenci listesinde kullanılan grup"}
+           "groups": "grup", "weeks": "hafta", "kullanilan": "öğrenci listesinde kullanılan grup", "tablo": "uygulama tablosu satırı"}
 # Dönem 1 derleyicisinde (tools/build.py) hangi işlev hangi dosyayı okur
 D1_ISLEV = {"students": "ogrenci", "ders": "ders", "uygulama": "uyg", "amfi": "amfi", "pdo": "pdo", "secmeli": "secmeli"}
 
 
 IN = {1: "'in", 2: "'nin", 3: "'ün", 4: "'ün", 5: "'in", 6: "'nın"}   # Dönem 2'nin, 3'ün …
+
+
+def dad(n):
+    """okunur dönem adı: 3 -> Dönem 3, "i3" -> İngilizce Tıp Dönem 3"""
+    return donem_adi(n)
+
+
+def dek(n):
+    """ek: Dönem 3'ün, İngilizce Tıp Dönem 3'ün"""
+    return IN[int(str(n)[-1])]
+
+
+def dsira(d):
+    """sıralama: Türkçe dönemler, İngilizce dönemler, en sonda bütün dönemler (0)"""
+    return (d == 0, isinstance(d, str), int(str(d)[-1]) if d else 0)
 
 
 def hata_tr(e):
@@ -100,8 +130,9 @@ def dosya(donem, key):
     if donem == 1:
         ad, fid, kind = D1[key]
         return ad, link(kind, fid)
-    spec = SOURCES.get(donem, {}).get(key)
-    return ADLAR.get((donem, key), key), (link(*spec) if spec else "")
+    spec = TUM.get(donem, {}).get(key)
+    a = ADLAR.get((donem, key)) or (ADLAR[(3, key)] + " (Türkçe Dönem 3 dosyası)" if donem == "i3" and (3, key) in ADLAR else key)
+    return a, (link(*spec) if spec else "")
 
 
 def oku(p):
@@ -131,7 +162,7 @@ def topla(out, steps, mod, devam, kurallar):
     tam = devam == "1"
     # beklenmedik adım hataları (adım hiç çalışamadı ya da çöktü)
     ADIM = {"cekme": "Depo indirilemedi", "python": "Python kurulamadı", "bagimlilik": "Bağımlılıklar kurulamadı",
-            "kaynak": "Kaynakları indirme adımı çöktü", "d1": "Dönem 1 adımı çöktü", "multi": "Dönem 2–6 adımı çöktü",
+            "kaynak": "Kaynakları indirme adımı çöktü", "d1": "Dönem 1 adımı çöktü", "multi": "Dönem 2–6 ve İngilizce Tıp adımı çöktü",
             "watch": "Sınav kuralları adımı çöktü", "araclar": None, "kur": None}
     for sid, ad in ADIM.items():
         if ad and (steps.get(sid) or {}).get("outcome") == "failure":
@@ -186,17 +217,17 @@ def topla(out, steps, mod, devam, kurallar):
             else:
                 ekle(1, None, f"Dönem 1 derlenemedi ({hata}).", d1_etki, ad="Dönem 1 (bütün dosyaları)", url="")
 
-    # Dönem 2–6 (tools/multi/build_all.py --rapor)
+    # Dönem 2–6 ve İngilizce Tıp Dönem 1–6 (tools/multi/build_all.py --rapor)
     mr = jsonoku(os.path.join(out, "rapor_multi.json"))
     mcode = (steps.get("multi") or {}).get("outputs", {}).get("code", "0")
     amfi_donem = []
     if mr is None and mcode not in ("0", ""):
-        ekle(0, None, "Dönem 2–6 derleyicisi rapor yazamadan durdu.", "Dönem 2–6 güncellenmedi; önceki hâlleri sitede kalıyor.",
-             ad="Dönem 2–6", url="")
+        ekle(0, None, "Dönem 2–6 ve İngilizce Tıp derleyicisi rapor yazamadan durdu.",
+             "Dönem 2–6 ve İngilizce Tıp güncellenmedi; önceki hâlleri sitede kalıyor.", ad="Dönem 2–6, İngilizce Tıp", url="")
     for r in (mr or {}).get("donemler", []):
         n = r["donem"]
-        etki = f"Dönem {n} güncellenmedi; sitedeki Dönem {n} programı önceki hâliyle kalıyor (bu dönemin hiçbir dosyasındaki değişiklik yansımıyor)." \
-            if r.get("korundu") else f"Dönem {n} sitede yok (önceki hâli de bulunamadı)."
+        etki = f"{dad(n)} güncellenmedi; sitedeki {dad(n)} programı önceki hâliyle kalıyor (bu dönemin hiçbir dosyasındaki değişiklik yansımıyor)." \
+            if r.get("korundu") else f"{dad(n)} sitede yok (önceki hâli de bulunamadı)."
         for k, e in (r.get("indirilemeyen") or {}).items():
             if k == "amfi":
                 amfi_donem.append(n)
@@ -204,9 +235,12 @@ def topla(out, steps, mod, devam, kurallar):
             ekle(n, k, f"İndirilemedi ya da açılamadı ({hata_tr(e)[:160]}).", etki)
         for k, e in (r.get("istege_bagli") or {}).items():
             ekle(n, k, f"İndirilemedi ya da açılamadı ({hata_tr(e)[:160]}).",
-                 (f"Dönem {n}{IN[n]} geri kalanı güncellendi; PDÖ grupları ve oturumları (eğitici, salon) önceki hâliyle kullanılıyor."
+                 (f"{dad(n)}{dek(n)} geri kalanı güncellendi; PDÖ grupları ve oturumları (eğitici, salon) önceki hâliyle kullanılıyor."
                   if k == "pdo" else
-                  f"Dönem {n}{IN[n]} geri kalanı güncellendi; bu dosyadaki bilgiler (konu, öğretim üyesi, yer) önceki hâliyle kullanılıyor.")
+                  f"{dad(n)}{dek(n)} geri kalanı güncellendi; Türkçe listede patoloji/mikrobiyoloji grubu olmayan öğrencilere "
+                  "grubunu teyit etmesi için not gösteriliyor."
+                  if k == "mikpat_liste_en" else
+                  f"{dad(n)}{dek(n)} geri kalanı güncellendi; bu dosyadaki bilgiler (konu, öğretim üyesi, yer) önceki hâliyle kullanılıyor.")
                  if (n, k) in OPTIONAL else etki)
         for sayi, (bulunan, gereken) in (r.get("kontrol") or {}).items():
             for k in SAYI_DOSYA.get(n, {}).get(sayi, []) or [None]:
@@ -214,7 +248,7 @@ def topla(out, steps, mod, devam, kurallar):
                 if k:
                     ekle(n, k, msg, etki)
                 else:
-                    ekle(n, None, msg, etki, ad=f"Dönem {n}", url="")
+                    ekle(n, None, msg, etki, ad=dad(n), url="")
         if r.get("hata"):
             k = r.get("son_dosya")
             if k == "amfi":
@@ -222,9 +256,9 @@ def topla(out, steps, mod, devam, kurallar):
             elif k:
                 ekle(n, k, f"Okunurken hata çıktı ({hata_tr(r['hata'])[:180]}). Dosyanın düzeni değişmiş olabilir.", etki)
             else:
-                ekle(n, None, f"Derlenemedi ({hata_tr(r['hata'])[:180]}).", etki, ad=f"Dönem {n} (bütün dosyaları)", url="")
+                ekle(n, None, f"Derlenemedi ({hata_tr(r['hata'])[:180]}).", etki, ad=f"{dad(n)} (bütün dosyaları)", url="")
     if amfi_sorun or amfi_donem:
-        etkiler = (["Dönem 1"] if amfi_sorun and fcode != "0" else []) + [f"Dönem {n}" for n in sorted(set(amfi_donem))]
+        etkiler = (["Dönem 1"] if amfi_sorun and fcode != "0" else []) + [dad(n) for n in sorted(set(amfi_donem), key=dsira)]
         ekle(0, "amfi", amfi_sorun or "İndirilemedi ya da okunamadı.",
              (", ".join(etkiler) + " güncellenmedi; " + ("önceki hâlleri" if len(etkiler) > 1 else "önceki hâli") + " sitede kalıyor.")
              if etkiler else "Amfi salonları güncellenmedi.")
@@ -233,7 +267,8 @@ def topla(out, steps, mod, devam, kurallar):
     if kurallar == "1":
         w = jsonoku(os.path.join(out, "watch_rapor.json")) or {}
         for x in w.get("acilamayan", []):
-            n = int(re.match(r"Dönem (\d)", x["ad"]).group(1)) if re.match(r"Dönem (\d)", x["ad"]) else 0
+            m = re.match(r"(İngilizce Tıp )?Dönem (\d)", x["ad"])
+            n = (f"i{m.group(2)}" if m.group(1) else int(m.group(2))) if m else 0
             ekle(n, None, f"Açılamadı ({hata_tr(x['hata'])[:160]}).",
                  "Program etkilenmez; dosya açılana kadar her tam güncellemede yeniden denenir. "
                  "Değişip değişmediği (Sınav·Not kuralları/kredileri) bu sürede anlaşılamıyor.",
@@ -261,8 +296,8 @@ def metin(S, zaman, run_url, sahip):
     for x in S:
         grup.setdefault(x["donem"], []).append(x)
     L = [f"@{sahip} Otomatik güncellemede sorun var ({zaman}, İstanbul saati).", ""]
-    for n in sorted(grup, key=lambda d: (d == 0, d)):
-        L.append(f"### {'Dönem ' + str(n) if n else 'Bütün dönemler / genel'}")
+    for n in sorted(grup, key=dsira):
+        L.append(f"### {dad(n) if n else 'Bütün dönemler / genel'}")
         for x in grup[n]:
             ad = f"[{x['dosya']}]({x['link']})" if x["link"] else x["dosya"]
             L.append(f"- **{ad}**: {x['sorun']}  ")
@@ -275,11 +310,11 @@ def metin(S, zaman, run_url, sahip):
 
 
 def baslik(S):
-    dons = sorted({x["donem"] for x in S if x["donem"]})
+    dons = sorted({x["donem"] for x in S if x["donem"]}, key=dsira)
     if len(S) == 1:
         x = S[0]
-        return f"{BASLIK}: {'Dönem ' + str(x['donem']) + ' · ' if x['donem'] else ''}{x['dosya']}"
-    return f"{BASLIK}: " + (", ".join(f"Dönem {d}" for d in dons) if dons else "genel") + f" ({len(S)} sorun)"
+        return f"{BASLIK}: {dad(x['donem']) + ' · ' if x['donem'] else ''}{x['dosya']}"
+    return f"{BASLIK}: " + (", ".join(dad(d) for d in dons) if dons else "genel") + f" ({len(S)} sorun)"
 
 
 class GH:
@@ -337,7 +372,7 @@ def main():
         print(f"değişen kural/kredi dosyası bildirildi: {iss['html_url']}")
     tam = os.environ.get("DEVAM") == "1"
     for x in S:
-        print(f"::error title=Dönem {x['donem'] or '–'} · {x['dosya']}::{x['sorun']} {x['etki']}")
+        print(f"::error title={dad(x['donem']) if x['donem'] else 'Genel'} · {x['dosya']}::{x['sorun']} {x['etki']}")
     if a.yazdir:
         print(metin(S, zaman, run_url, sahip) if S else "Sorun yok.")
         return 0

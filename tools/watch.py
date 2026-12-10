@@ -1,4 +1,4 @@
-"""Sınav kuralları ve ders kredisi dosyalarını izler (Dönem 1–5).
+"""Sınav kuralları ve ders kredisi dosyalarını izler (Türkçe ve İngilizce Tıp, Dönem 1–5).
 
 Bu dosyalar programı değil, Sınav·Not sayfasındaki hesaplama kurallarını ve kredileri besler; o yüzden
 otomatik işlenmez, elle gözden geçirilir. Betik her çalıştığında hepsini indirir:
@@ -31,6 +31,18 @@ FILES = [
     ("d4_kural", "Dönem 4 sınav kuralları", "file", "1EmID9yoRtcAJpEChD18f2PJGM3PsCBLm"),
     ("d5_kredi", "Dönem 5 ders kredileri", "file", "1ZfZT8w3y85B0yjDQB5MSEq8TRqYZUWaF"),
     ("d5_kural", "Dönem 5 sınav kuralları", "file", "1JhKaAzVJyXUbykbQU5bzvANwFN1AdCYo"),
+    # İngilizce Tıp (fakültenin İngilizce sayfalarındaki dosyalar; Dönem 1 kuralları 2025–2026 tarihli)
+    ("i1_kredi", "İngilizce Tıp Dönem 1 ders kredileri", "file", "1pbeNjNCFbeEq38BvKlHww4LwOtLpkZy-"),
+    ("i1_kural", "İngilizce Tıp Dönem 1 sınav kuralları", "file", "1kvqb4G1z_qKoudk_XGKzQoCeYPF2RJBw"),
+    ("i2_kredi", "İngilizce Tıp Dönem 2 ders kredileri", "file", "1giTg_T8DBeTQMqEqJ_f15tMinhk8A8J8"),
+    ("i2_kural", "İngilizce Tıp Dönem 2 sınav kuralları", "url", "https://cdn.istanbul.edu.tr/FileHandler2.ashx?f=term-ii-exam-rules-2026-2027.pdf"),
+    ("i3_kredi", "İngilizce Tıp Dönem 3 ders kredileri", "file", "1rRVNFDYFgfHmfJKO7rD-J4V2b8DfsZ9s"),
+    ("i3_kural", "İngilizce Tıp Dönem 3 sınav kuralları", "url",
+     "https://cdn.istanbul.edu.tr/FileHandler2.ashx?f=term-iii-measurement-and-evaluation-rules-2026-2027_639274033528849230.pdf"),
+    ("i4_kredi", "İngilizce Tıp Dönem 4 ders kredileri", "file", "1_NE59f8_6q53-Fu1nbhLJIZVeAg_IYXd"),
+    ("i4_kural", "İngilizce Tıp Dönem 4 sınav kuralları", "url", "https://cdn.istanbul.edu.tr/FileHandler2.ashx?f=class-4-exam-rules.docx"),
+    ("i5_kredi", "İngilizce Tıp Dönem 5 ders kredileri", "file", "1gL17DT1f2GRBAHkF3ezFzacw9JfdxNZk"),
+    ("i5_kural", "İngilizce Tıp Dönem 5 sınav kuralları", "url", "https://cdn.istanbul.edu.tr/FileHandler2.ashx?f=class-5-exam-rules.docx"),
 ]
 
 
