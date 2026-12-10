@@ -34,7 +34,7 @@ let html = readFileSync(join(SITE, "index.html"), "utf8");
 if (!html.includes(ISARET)) throw new Error("index.html: işaret satırı bulunamadı (prog-ready)");
 html = html.replace(ISARET, `window.__T = {buildDay: d => buildDay(d), login: (n, k) => login(n, k), me: () => me, D: () => D,
   istNow: () => istNow(), yaklasan: () => yaklasanSinavlar(D, g => !g || hit(g), me.d), teyit: () => teyitler(),
-  dayClear: () => dayCache.clear(), home: () => { try { _renderHome(); return document.getElementById("home") ? document.getElementById("home").innerText : ""; } catch (e) { return "HATA: " + e.message; } }};
+  dayClear: () => dayCache.clear(), home: () => { try { _renderHome(); const v = document.getElementById("homeView"); return v ? v.textContent.replace(/\\s+/g, " ").trim() : ""; } catch (e) { return "HATA: " + e.message; } }};
 ${ISARET}`);
 // Sınav·Not modülü: ders listesi ve her dersin sınav satırları (öğrencinin gördüğü "Sınav tarihleri" kutusu)
 const ISARET2 = "window.ntRefresh = () => {";

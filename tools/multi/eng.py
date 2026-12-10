@@ -128,10 +128,11 @@ def ekle_not(x, t, key="not"):
 _AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 
 
-def pdo2_notu(data, st, hedef):
-    """İngilizce Dönem 2 PDÖ listesinde olup Dönem 2 İngilizce öğrenci listesinde olmayan öğrenci (hedef: {numara:
+def pdo2_notu(data, st, hedef, tr=False):
+    """Dönem 2 PDÖ listesinde olup Dönem 2 öğrenci listesinde olmayan öğrenci (hedef: {numara:
     [(PDÖ grubu, [(gün, başlama, bitiş)])]}) bu dönemin öğrencisiyse: etiket 'teyit:pdo2:<grup>' ve hesabın altında
-    grubu ile oturum tarihlerini yazan teyit notu. Dönem 2 PDÖ oturumları bu dönemin programında gösterilmez."""
+    grubu ile oturum tarihlerini yazan teyit notu. Dönem 2 PDÖ oturumları bu dönemin programında gösterilmez.
+    tr=True: Türkçe Dönem 2 listeleri (öğrenci Türkçe Dönem 3–6'da); değilse İngilizce Tıp Dönem 2."""
     var = {(x.get("g") or [""])[0] for x in data.get("teyit") or []}
     for no, gruplar in hedef.items():
         for g, ses in gruplar:
@@ -143,8 +144,8 @@ def pdo2_notu(data, st, hedef):
             var.add(tag)
             ot = ", ".join(f"{int(d[8:])} {_AYLAR[int(d[5:7]) - 1]} {d[:4]}" + (f" {s}–{e}" if s and e else "") for d, s, e in sorted(ses))
             data.setdefault("teyit", []).append({"g": [tag], "t": (
-                f"Numaran İngilizce Tıp Dönem 2 PDÖ grup listesinde de var (PDÖ grubu {g}"
-                + (f"; oturumlar: {ot}" if ot else "") + "), ama Dönem 2 İngilizce öğrenci listesinde yok. "
+                f"Numaran {'' if tr else 'İngilizce Tıp '}Dönem 2 PDÖ grup listesinde de var (PDÖ grubu {g}"
+                + (f"; oturumlar: {ot}" if ot else "") + f"), ama Dönem 2 {'' if tr else 'İngilizce '}öğrenci listesinde yok. "
                 "Bu PDÖ oturumları buradaki programında gösterilmiyor. Katılman gerekip gerekmediğini dönem "
                 "koordinatörlüğünden teyit et.")})
 

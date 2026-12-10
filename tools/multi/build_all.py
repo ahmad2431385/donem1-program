@@ -183,6 +183,7 @@ def main():
     # İngilizce Dönem 2 PDÖ listesinde olup Dönem 2 İngilizce listesinde olmayanlar ({numara: [(grup, oturumlar)]});
     # None: Dönem 2 bu sefer derlenemedi (o zaman önceki yayındaki notlar ve etiketler korunur: pdo2_eski)
     pdo2, pdo2_eski = None, set()
+    pdo2_tr = None   # aynısı Türkçe Dönem 2 için (not Türkçe Dönem 3–6'ya düşer; Dönem 2 onlardan önce derlenir)
     # İngilizce Dönem 2 önce derlenir: notu başka İngilizce dönemlere düşer (sıra başka hiçbir şeyi etkilemez)
     for donem in sorted(TUM, key=lambda d: (d != "i2", sira(d))):
         if only and donem not in only:
@@ -224,12 +225,13 @@ def main():
             pdo_disi = data.pop("_pdo_disi", None)   # numara içerir: dosyaya yazılmadan hemen alınır
             if en and (data.get("donem") != int(donem[1]) or data.get("en") is not True):
                 raise RuntimeError("derleyici yanlış dönem bilgisi yazdı")
-            if en and donem != "i2":
-                if pdo2 is not None:
-                    hedef = {no: v for no, v in pdo2.items() if no in st and v}
+            if (en and donem != "i2") or (not en and donem in (3, 4, 5, 6)):
+                kaynak = pdo2 if en else pdo2_tr
+                if kaynak is not None:
+                    hedef = {no: v for no, v in kaynak.items() if no in st and v}
                     if hedef:
-                        pdo2_notu(data, st, hedef)
-                        warn.append(f"{len(hedef)} öğrenci İngilizce Dönem 2 PDÖ listesinde de var; teyit notu gösterilecek")
+                        pdo2_notu(data, st, hedef, tr=not en)
+                        warn.append(f"{len(hedef)} öğrenci {'İngilizce ' if en else ''}Dönem 2 PDÖ listesinde de var; teyit notu gösterilecek")
                 elif prev:   # İngilizce Dönem 2 bu sefer derlenemedi: önceki yayındaki notlar (etiketleri aşağıda) korunur
                     eski = [t for t in prev.get("teyit") or [] if any(str(g).startswith("teyit:pdo2:") for g in t.get("g") or [])]
                     if eski:
@@ -258,6 +260,8 @@ def main():
             rp["ok"] = True
             if donem == "i2":
                 pdo2 = pdo_disi   # PDÖ listesi okunamadıysa None: önceki notlar korunur
+            if donem == 2:
+                pdo2_tr = pdo_disi
             for w in warn[:40]:
                 print(f"  [{ad(donem)}] uyarı: {w}")
         except Exception as e:  # noqa: BLE001

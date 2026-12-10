@@ -274,6 +274,23 @@ def topla(out, steps, mod, devam, kurallar):
                  "Değişip değişmediği (Sınav·Not kuralları/kredileri) bu sürede anlaşılamıyor.",
                  ad=x["ad"], url=link(x["tur"], x["ref"]))
 
+    # Sınav·Not: Dönem 1–3'ün elle yazılmış sınav tarihleri (index.html, SD_TR/SD_EN) derlenen programla uyuşuyor mu?
+    # (test/sinav_tablosu.mjs). Program sekmesi kendiliğinden güncellenir ama bu tablo elle güncellenmelidir.
+    st = jsonoku(os.path.join(out, "sinav_tablosu.json"))
+    if st is None and (steps.get("sinavnot") or {}).get("outputs", {}).get("code") == "2":
+        ekle(0, None, "Sınav·Not tarih tablosu denetlenemedi (betik index.html'deki tabloyu okuyamadı).",
+             "Program etkilenmez; Sınav·Not tarihlerinin programla uyuşup uyuşmadığı bu sefer anlaşılamadı.",
+             ad="Sınav·Not sınav tarihleri (index.html)", url="")
+    for u in (st or {}).get("uyusmazlik", []):
+        m = re.match(r"(İngilizce Tıp )?Dönem (\d)", u.get("program", ""))
+        n = (f"i{m.group(2)}" if m.group(1) else int(m.group(2))) if m else 0
+        g = u.get("gun", "")
+        # sorunun anahtarı ilk 40 harften çıkar: tarih başta (her uyuşmazlık ayrı sorun sayılsın)
+        ekle(n, None, f"{g} Sınav·Not tablosu ile program farklı: {u.get('tur', '')} ({'; '.join(u.get('yer') or [])[:140]}).",
+             "Program sekmesi doğru; Sınav·Not sayfasındaki sınav tarihi eski kalmış olabilir. index.html'deki "
+             + ("SD_EN" if m and m.group(1) else "SD_TR") + " tablosu güncellenmeli.",
+             ad="Sınav·Not sınav tarihleri (index.html)", url="")
+
     # siteye yansıma: depoya kayıt ve yayın
     if (steps.get("kaydet") or {}).get("outcome") == "failure":
         ekle(0, None, "Derlenen veriler depoya kaydedilemedi.", "Bu güncellemedeki hiçbir değişiklik siteye yansımadı.", ad="Depoya kayıt", url="")
