@@ -28,9 +28,9 @@ FILES = [
     ("d3_kredi", "Dönem 3 ders kredileri", "file", "1TX3iGDpmdUgJ-2BKuc8h-EkjynL9FYJo"),
     ("d3_kural", "Dönem 3 sınav kuralları", "url", "https://cdn.istanbul.edu.tr/FileHandler2.ashx?f=donem-3-olcme-ve-degerlendirme-kurallari-2026-2027.pdf"),
     ("d4_kredi", "Dönem 4 ders kredileri", "file", "1HLd9a646kWohk7R6c4MA07ugNHssqzP6"),
-    ("d4_kural", "Dönem 4 sınav kuralları", "file", "1EmID9yoRtcAJpEChD18f2PJGM3PsCBLm"),
-    ("d5_kredi", "Dönem 5 ders kredileri", "file", "1ZfZT8w3y85B0yjDQB5MSEq8TRqYZUWaF"),
-    ("d5_kural", "Dönem 5 sınav kuralları", "file", "1JhKaAzVJyXUbykbQU5bzvANwFN1AdCYo"),
+    ("d4_kural", "Dönem 4 sınav kuralları", "url", "https://cdn.istanbul.edu.tr/FileHandler2.ashx?f=donem-4-sinav-kurallari-(8).docx"),
+    ("d5_kredi", "Dönem 5 ders kredileri", "url", "https://cdn.istanbul.edu.tr/FileHandler2.ashx?f=dersler-ve-krediler.xlsx"),
+    ("d5_kural", "Dönem 5 sınav kuralları", "url", "https://cdn.istanbul.edu.tr/FileHandler2.ashx?f=donem-5-sinav-kurallari.docx"),
     # İngilizce Tıp (fakültenin İngilizce sayfalarındaki dosyalar; Dönem 1 kuralları 2025–2026 tarihli)
     ("i1_kredi", "İngilizce Tıp Dönem 1 ders kredileri", "file", "1pbeNjNCFbeEq38BvKlHww4LwOtLpkZy-"),
     ("i1_kural", "İngilizce Tıp Dönem 1 sınav kuralları", "file", "1kvqb4G1z_qKoudk_XGKzQoCeYPF2RJBw"),
