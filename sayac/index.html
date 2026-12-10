@@ -14,6 +14,16 @@ if (KILIT && !/^(?:www\.)?hemsefer\.com$/.test(location.hostname)){ document.doc
 /* Sayaç, programın "Sayaç" sekmesinde açılır (programın sayac/ klasörü). Bu sayfa doğrudan açılırsa programa yönlendirilir. */
 (function(){ if (/[?&]gomulu=1/.test(location.search)) document.documentElement.classList.add("gomulu");
   else if (window.top === window){ var h = location.hash; location.replace("../" + (h.indexOf("#sayac") === 0 ? h : "#sayac")); } })();
+/* Hemsefer'in içinde açılınca sayfa Hemsefer'in açık/koyu temasını izler (bazı tarayıcılar çerçevenin içine sistemin koyu temasını iletmez). */
+(function(){ if (window.top === window) return;
+  try {
+    var pd = parent.document.documentElement, mq = parent.matchMedia("(prefers-color-scheme: dark)");
+    var set = function(){ document.documentElement.dataset.theme = pd.dataset.theme || (mq.matches ? "dark" : "light"); };
+    set();
+    if (mq.addEventListener) mq.addEventListener("change", set); else if (mq.addListener) mq.addListener(set);
+    new MutationObserver(set).observe(pd, {attributes:true, attributeFilter:["data-theme"]});
+  } catch(e){}
+})();
 </script>
 <meta name="theme-color" content="#0b6b55">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -403,7 +413,8 @@ body[data-route="gorunum"] .tm-grip{display:flex;align-items:center;justify-cont
 .tm-grip i{display:block;width:44px;height:5px;border-radius:3px;background:color-mix(in srgb,currentColor 35%,transparent)}
 body[data-route="gorunum"] #tmCard .tm-hint, body[data-route="gorunum"] #tmCard .tm-bar, body[data-route="gorunum"] #tmCard #tmStopAlarm{display:none}
 body[data-route="gorunum"] #tmCard .tm-top, body[data-route="gorunum"] #tmCard .tm-ctl{position:absolute;left:50%;margin:0;transform:translateX(-50%) scale(var(--pz,.5));transform-origin:50% 0;pointer-events:none;z-index:1;white-space:nowrap}
-body[data-route="gorunum"] #tmCard .tm-top{top:var(--ptp,60px)}
+body[data-route="gorunum"] #tmCard .tm-top{top:var(--ptp,60px);transform:translateX(-50%) scale(var(--pzt,var(--pz,.5)))}
+body[data-route="gorunum"] #tmCard.pv-nochip .tm-top{visibility:hidden}
 body[data-route="gorunum"] #tmCard .tm-ctl{top:var(--pcl,200px);width:max-content;transform:translateX(-50%) scale(var(--pzc,var(--pz,.5)))}
 body[data-route="gorunum"] .tm-grip{position:absolute;left:0;right:0;bottom:2px}
 .tmsec .fhead{padding:2px 2px 4px}
@@ -489,11 +500,11 @@ body[data-route="gorunum"] #tmCard.pv-bigm .tm-fs .ex{display:none}
 body[data-route="gorunum"] #tmCard.pv-bigm .tm-fs .cx{display:block}
 body.tm-full{overflow:hidden}
 body.tm-full #tmCard{position:fixed;inset:0;z-index:80;border-radius:0;border:0;margin:0;max-width:none;width:auto;justify-content:center;gap:3.2vmin;padding:calc(max(12px,env(safe-area-inset-top)) + 56px) 18px max(14px,env(safe-area-inset-bottom));overflow:auto}
-body.tm-full #tmCard{--rw:var(--fwr,min(86vw,62vh,780px))}
+body.tm-full #tmCard{--rw:min(var(--fwr,min(86vw,62vh,780px)),var(--fcap,100vh))}
 body.tm-full #tmCard .tm-barrow{position:absolute;top:max(12px,env(safe-area-inset-top));left:14px;right:14px;width:auto}
 body.tm-full #tmCard .tm-label{font-size:clamp(12px,2.4vmin,22px)}
 body.tm-full #tmCard .tm-show,body.tm-full #tmCard .dg-show{font-size:clamp(13px,2.4vmin,22px)}
-body.tm-full #tmCard .tm-dig{--ds:var(--fdsx,min(30vw,26vh,210px));max-width:none}
+body.tm-full #tmCard .tm-dig{--ds:min(var(--fdsx,min(30vw,26vh,210px)),var(--fdcap,100vh));max-width:none}
 body.tm-full #tmCard .tm-chip{font-size:clamp(13px,2.2vmin,20px)}
 body.tm-full #tmCard .tm-main{height:clamp(54px,9vmin,84px);min-width:clamp(150px,26vmin,260px);font-size:clamp(16px,2.8vmin,26px)}
 body.tm-full #tmCard .tm-round{width:clamp(44px,8vmin,72px);height:clamp(44px,8vmin,72px)}
@@ -811,10 +822,7 @@ body.tm-photo .npd[data-sk="3"] .np-tx small,body.tm-photo .npd[data-sk="3"] .np
 .npd[data-sk="5"] .np-eq i{background:var(--npi,#fff)}
 .npd{opacity:var(--npo,1)}
 @media (orientation:landscape) and (max-height:520px){
-  body.tm-full.np-on #tmCard{--rw:min(var(--fwr,62vh),calc(100vh - 245px))}
   body.tm-full.np-on #tmCard .tm-hint{display:none}
-  body.tm-full.np-on.np-vol-open #tmCard{--rw:min(var(--fwr,62vh),calc(100vh - 283px))}
-  body.tm-full.np-on #tmCard .tm-dig{--ds:min(var(--fdsx,26vh),calc((100vh - 250px)/1.25))}
 }
 
 .lk-pv{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 0 10px}
@@ -2225,15 +2233,45 @@ function autoPct(kind){
 }
 // draws the outline of the real card / screen around the preview, centred on the clock
 let pvBig = true;   // Görünüm preview shows the enlarged screen unless switched to "Normal ekran"
+// size of the enlarged screen: inside Hemsefer the enlarged screen covers the whole window, not only this frame
+const scrSize = () => { try { if (window.top !== window && top.innerWidth > 0) return [top.innerWidth, top.innerHeight]; } catch(e){} return [innerWidth, innerHeight]; };
+// enlarged screen layout (same numbers as the CSS): padding, chip line, buttons, gaps, and the tallest clock that still fits
+function fullBox(W, VH, up, alt, nps, vol){
+  const vmin = Math.min(W, VH)/100, gap = 3.2*vmin, ctl = Math.min(84, Math.max(54, 9*vmin));
+  const chip = W > VH && VH <= 520 ? 0 : Math.max(28, Math.min(20, Math.max(13, 2.2*vmin))*1.5 + 10);
+  const padTop = 12 + (up ? 66 + (vol ? 118 : 80)*nps : 56), padBot = 14 + (alt ? (vol ? 134 : 96)*nps : 0);
+  return {gap, ctl, chip, padTop, padBot, max:Math.max(60, VH - padTop - padBot - ctl - (chip ? chip + 2*gap : gap) - 6)};
+}
+// real enlarged screen: the clock never grows past the room left by the other parts, so nothing spills off the screen
+function fitFull(){
+  const card = $("tmCard"); if (!card) return;
+  if (!document.body.classList.contains("tm-full")){ card.style.removeProperty("--fcap"); card.style.removeProperty("--fdcap"); return; }
+  const cs = getComputedStyle(card), gap = parseFloat(cs.rowGap) || 0;
+  let used = 0, n = 0;
+  for (const el of card.children){
+    if (el.classList.contains("tm-stage")){ n++; continue; }
+    const st = getComputedStyle(el);
+    if (st.display === "none" || st.position === "absolute" || st.position === "fixed") continue;
+    used += el.offsetHeight; n++;
+  }
+  const max = Math.max(60, card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - used - gap*Math.max(0, n - 1) - 6);
+  card.style.setProperty("--fcap", Math.floor(max) + "px");
+  const dig = $("tmDig"), row = $("tmDigits");
+  let extra = 46, k = 1;
+  if (dig && row && dig.offsetHeight && row.offsetHeight){ const fs = parseFloat(getComputedStyle(row).fontSize) || 1; extra = dig.offsetHeight - row.offsetHeight; k = row.offsetHeight/fs*(row.classList.contains("long") ? .72 : 1); }
+  card.style.setProperty("--fdcap", Math.max(30, Math.floor((max - extra)/k)) + "px");
+}
 // The Görünüm preview is a scaled copy of the real card (Normal ekran) or of the real screen (Büyük ekran):
 // every part gets its real size and real position, multiplied by one scale factor.
 function pvApply(){
   const card = $("tmCard"), lcd = S.view === "lcd", pp = $("tmNpPrev"), showP = pvBig && S.npShow;
   let total = Math.round(pvMin() + pvT*(pvMax() - pvMin()));
   // wide screens: the window is only as tall as the enlarged-screen preview needs
-  if (pvWide() && pvBig) total = Math.min(total, Math.round((card.clientWidth - 16)/innerWidth*innerHeight) + 2);
+  const [SW, SH] = scrSize();
+  if (pvWide() && pvBig) total = Math.min(total, Math.round((card.clientWidth - 16)/SW*SH) + 2);
   const bar = card.querySelector(".tm-barrow"), BARH = bar.offsetHeight || 38;   // natural (unscaled) height of the top bar
-  const cw = card.clientWidth, W = innerWidth, VH = innerHeight, G = 14, CHIP = 28, CTL = 58, TOPPAD = 12;
+  const cw = card.clientWidth, W = pvBig ? SW : innerWidth, VH = pvBig ? SH : innerHeight, CTL = 58, TOPPAD = 12;
+  let G = 14, CHIP = 28, chipK = 1;
   const block = (lcdBlock, d) => lcd ? lcdBlock*1.12 + 34 : d;   // height of the clock part (digits + topic line, or the dial)
   let f, realW, realH, frameW, frameH, stackTop, clockW, B, playerTop = 0, ctlK = 1, CTLB = CTL, barTop, barSide;
   if (!pvBig){
@@ -2246,12 +2284,13 @@ function pvApply(){
     realW = rcw; realH = head + CHIP + G + B + tail; stackTop = head; barTop = 16; barSide = 14;
   } else {
     // the real enlarged screen: top bar pinned at the top, content centred, mini player above or below
-    clockW = lcd ? 3.5*(S.dz ? S.dz*Math.min(W*.92/3.5, VH*.32) : Math.min(W*.30, VH*.26, 210))
-                 : (S.rz ? S.rz*Math.min(W*.92, VH*.72, 900) : Math.min(W*.86, VH*.62, 780));
-    B = block(clockW/3.5, clockW);
     const up = showP && S.npAt === "ust", alt = showP && S.npAt !== "ust", nps = S.npSz || 1;
-    const vmin = Math.min(W, VH)/100; ctlK = Math.min(84, Math.max(54, 9*vmin))/58; CTLB = 58*ctlK;
-    const padTop = up ? TOPPAD + 64 + 80*nps : TOPPAD + 56, padBot = 14 + (alt ? 96*nps : 0);
+    const fb = fullBox(W, VH, up, alt, nps, false);
+    G = fb.gap; CHIP = fb.chip ? fb.chip : -G; ctlK = fb.ctl/58; CTLB = fb.ctl; chipK = fb.chip ? (fb.chip - 10)/1.5/13 : 1;
+    clockW = lcd ? 3.5*Math.min(S.dz ? S.dz*Math.min(W*.92/3.5, VH*.32) : Math.min(W*.30, VH*.26, 210), (fb.max - 34)/1.12)
+                 : Math.min(S.rz ? S.rz*Math.min(W*.92, VH*.72, 900) : Math.min(W*.86, VH*.62, 780), fb.max);
+    B = block(clockW/3.5, clockW);
+    const padTop = fb.padTop, padBot = fb.padBot;
     const stack = CHIP + G + B + G + CTLB;
     f = Math.min((cw - 16)/W, total/VH);
     realW = W; realH = VH; barTop = TOPPAD; barSide = 14;
@@ -2263,7 +2302,8 @@ function pvApply(){
   frameW = realW*f; frameH = realH*f;
   const frameTop = 12 + Math.max(0, (total - frameH)/2), frameLeft = (cw - frameW)/2, top0 = frameTop + stackTop*f;
   card.style.setProperty("--pch", Math.round(12 + total + (pvWide() ? 14 : 40)) + "px");
-  card.style.setProperty("--pz", f.toFixed(4)); card.style.setProperty("--pzc", (f*ctlK).toFixed(4));
+  card.style.setProperty("--pz", f.toFixed(4)); card.style.setProperty("--pzc", (f*ctlK).toFixed(4)); card.style.setProperty("--pzt", (f*chipK).toFixed(4));
+  card.classList.toggle("pv-nochip", CHIP < 0);
   card.style.setProperty("--pbt", Math.round(frameTop + barTop*f) + "px"); card.style.setProperty("--pbl", (frameLeft + barSide*f).toFixed(1) + "px");
   card.style.setProperty("--pbw", Math.round(realW - 2*barSide) + "px");
   card.style.setProperty("--ptp", Math.round(top0) + "px");
@@ -2396,7 +2436,7 @@ function npPlaceDefault(){
     np.style.setProperty("--npy", Math.round(Math.min(bottom + 14, innerHeight - h - 8)) + "px");
   });
 }
-window.addEventListener("resize", () => { if (document.body.classList.contains("tm-full")) npPlaceDefault(); });
+window.addEventListener("resize", () => { if (document.body.classList.contains("tm-full")){ fitFull(); npPlaceDefault(); } });
 function renderNp(){
   const np = $("tmNp"); if (!np) return;
   const full = document.body.classList.contains("tm-full");
@@ -2420,6 +2460,7 @@ function renderNp(){
   if (!custom) npPlaceDefault();
   document.body.classList.toggle("np-on", !np.hidden);
   document.body.classList.toggle("np-vol-open", !np.hidden && !$("tmNpVol").hidden);
+  fitFull();
   document.body.classList.toggle("tm-photo", !!$("tmCard").dataset.bg);
   if (np.hidden) return;
   const am = AMBS.find(a => a.id === S.amb) || AMBS[1], play = S.ambOn && ambWanted();
@@ -2441,7 +2482,7 @@ function npStep(d){
 $("tmNpBack").addEventListener("click", () => npStep(-1));
 $("tmNpNext").addEventListener("click", () => npStep(1));
 $("tmNpPlay").addEventListener("click", () => { ensureAudio(); S.ambOn = !S.ambOn; saveS(); syncAmbient(); renderAudioUI(); });
-$("tmNpVolBtn").addEventListener("click", () => { const p = $("tmNpVol"), open = p.hidden; p.hidden = !open; $("tmNpVolBtn").setAttribute("aria-expanded", String(open)); document.body.classList.toggle("np-vol-open", open); npPlaceDefault(); });
+$("tmNpVolBtn").addEventListener("click", () => { const p = $("tmNpVol"), open = p.hidden; p.hidden = !open; $("tmNpVolBtn").setAttribute("aria-expanded", String(open)); document.body.classList.toggle("np-vol-open", open); fitFull(); npPlaceDefault(); });
 $("tmNpVolIn").addEventListener("input", e => setAmbVol(+e.target.value));
 
 $("tmStopAlarm").addEventListener("click", () => stopAlarm());
