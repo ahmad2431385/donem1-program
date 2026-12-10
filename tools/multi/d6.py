@@ -44,7 +44,7 @@ def staj_adi(raw):
     return tr_title(t) + ek, yer
 
 
-def rotations(sheets, warn):
+def rotations(sheets, warn, beklenen=8):
     grid = None
     for name, g in sheets.items():
         if "ROTASYON" in up(name):
@@ -63,8 +63,8 @@ def rotations(sheets, warn):
                 ab = clean(ab_row[j]) if j < len(ab_row) and ab_row[j] is not None else ""
                 if re.fullmatch(r"[A-H][1-9]-[1-9]", base) and ab in ("A", "B"):
                     cols[j] = base + ab
-            if len(cols) != 8:
-                warn.append(f"satır {i + 1}: {len(cols)} dörtlü grup sütunu okundu (8 bekleniyordu)")
+            if len(cols) != beklenen:
+                warn.append(f"satır {i + 1}: {len(cols)} dörtlü grup sütunu okundu ({beklenen} bekleniyordu)")
             continue
         if cols and re.fullmatch(r"\d+(\.0)?", a):
             w, b, e = int(float(a)), _d(r[1]), _d(r[2])
@@ -87,8 +87,8 @@ def rotations(sheets, warn):
     return rows, weeks, duyuru
 
 
-def staj_list(ws):
-    """haftalık satırlar -> ardışık aynı staj birleştirilmiş liste"""
+def staj_list(ws, adlandir=None, tatil=r"TATİL"):
+    """haftalık satırlar -> ardışık aynı staj birleştirilmiş liste (adlandir/tatil: İngilizce Tıp için, bkz. e6.py)"""
     out = []
     for w, b, e, v in sorted(ws):
         if out and out[-1]["raw"] == v and (b - dt.date.fromisoformat(out[-1]["e"])).days == 1:
@@ -100,12 +100,12 @@ def staj_list(ws):
     for x in out:
         if not x["raw"]:
             continue
-        ad, yer = staj_adi(x["raw"])
+        ad, yer = (adlandir or staj_adi)(x["raw"])
         it = {"ad": ad, "b": x["b"], "e": x["e"], "h": x["h"]}
         if yer:
             it["y"] = yer
         U = up(x["raw"])
-        if "TATİL" in U:
+        if re.search(tatil, U):
             it["k"] = "tatil"
         res.append(it)
     return res

@@ -54,6 +54,43 @@ def clean(s):
     return re.sub(r"\s+", " ", str(s if s is not None else "")).strip()
 
 
+# İngilizce Tıp: ders adları kaynaktaki gibi (İngilizce) kalır; yalnız BÜYÜK HARF yazımı okunur hâle getirilir.
+# up()/tr_title() Türkçe kurallarla çalışır (i -> İ), İngilizce metni bozar ("CLİNİCAL", "Psychıatry").
+EN_KUCUK = {"a", "an", "and", "as", "at", "by", "for", "from", "in", "into", "of", "on", "or", "the", "to", "with", "vs"}
+EN_BUYUK = {"ENT", "ECG", "EKG", "CPR", "PBL", "OSCE", "MCQ", "ICU", "PDÖ", "USG", "MRI", "CT", "COVID", "HIV", "DNA", "RNA",
+            "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"}
+TR_HARF = set("ÇĞİÖŞÜçğıöşü")
+
+
+def en_title(s):
+    """'BECOME A PHYSICIAN, WELCOME TO MEDICINE' -> 'Become a Physician, Welcome to Medicine'.
+    Yalnız BÜYÜK HARFLE yazılmış metin düzeltilir; küçük harf içeren metin kaynaktaki gibi kalır. Türkçe harf içeren
+    kelime (yer adı) Türkçe kuralla yazılır. Rakama bitişik harfler (A1, 2B) ve kısaltmalar (ENT, ECG, II) dokunulmaz."""
+    s = clean(s)
+    harf = [c for c in s if c.isalpha()]
+    if not harf or sum(c.islower() for c in harf) > len(harf) * 0.2:
+        return s
+    ilk = [True]
+
+    def f(m):
+        w = m.group(0)
+        bas, ilk[0] = ilk[0], False
+        sonra = s[m.end():]
+        if len(w) == 1 and w.isupper():
+            if w == "A" and re.match(r"\s+[A-Za-zÇĞİÖŞÜçğıöşü]{2}", sonra):   # tanımlık: "BECOME A PHYSICIAN"
+                return "A" if bas else "a"
+            return w                                                    # grup adı ya da Roma rakamı: "GROUP B", "LAB I"
+        if w in EN_BUYUK:
+            return w
+        if any(c in TR_HARF for c in w):
+            return w[0] + low(w[1:])
+        lw = w.lower()
+        if lw in EN_KUCUK and not bas:
+            return lw
+        return lw[:1].upper() + lw[1:]
+    return re.sub(r"(?<![0-9A-Za-zÇĞİÖŞÜçğıöşü'])[A-Za-zÇĞİÖŞÜçğıöşü']+(?![0-9A-Za-zÇĞİÖŞÜçğıöşü'])", f, s)
+
+
 def acad_year(month):
     """2026–2027 eğitim yılı: Ağustos–Aralık 2026, Ocak–Temmuz 2027 (kaynaklardaki yıl yazım hataları yok sayılır)."""
     return 2026 if month >= 8 else 2027
@@ -351,8 +388,9 @@ def _place(blocks):
     return "Simülasyon Merkezi – " if any(re.search(r"SİMMAN|SİMÜLE\s*HASTA", h) for h in heads) else ""
 
 
-def amfi_rows(src, donem, group_re=r"\b([A-H])\s*-?\s*GRUBU", warn=None):
-    """Haftalık amfi programından bu dönemin (Türkçe) satırları.
+def amfi_rows(src, donem, group_re=r"\b([A-H])\s*-?\s*GRUBU", warn=None, dil="tr"):
+    """Haftalık amfi programından bu dönemin (Türkçe) satırları. dil="en": İngilizce Tıp satırları ('DÖNEM 3-İNGİLİZCE …',
+    'DÖNEM 1 - İ-1 GRUBU …', ortak 'TÜRKÇE+İNGİLİZCE' satırları; Dönem 4–5'te Türkçe Tıp'ta olmayan A grubunun satırları).
     src: {sayfa adı: ızgara} (bütün sayfalar) ya da tek ızgara. Haftayı ilk sayfa belirler; diğer sayfalardan
     (Dahili Bilimler derslikleri, Simülasyon Merkezi …) yalnız bu haftanın günleri alınır, eski haftalar atlanır."""
     sheets = list(src.items()) if isinstance(src, dict) else [("", src)]
@@ -378,9 +416,14 @@ def amfi_rows(src, donem, group_re=r"\b([A-H])\s*-?\s*GRUBU", warn=None):
             s, e = time_range(cell(r, 0))
             for i in range(1, len(r)):
                 cu = up(cell(r, i))
-                if not pat.search(cu) or ("İNGİLİZCE" in cu and "TÜRKÇE" not in cu):
+                if dil == "en":
+                    if not pat.search(cu) or not ("İNGİLİZCE" in cu or re.search(r"(?<![A-ZÇĞİÖŞÜ])İ\s*-?\s*\d\s*GRUBU", cu)
+                                                  or (donem in (4, 5) and "TÜRKÇE" not in cu
+                                                      and re.search(r"(?<![A-ZÇĞİÖŞÜ])A\s*-?\s*(\d(\s*-\s*\d)?)?\s*GRUBU", cu))):
+                        continue
+                elif not pat.search(cu) or ("İNGİLİZCE" in cu and "TÜRKÇE" not in cu):
                     continue
-                if re.search(r"(?<![A-ZÇĞİÖŞÜ])İ\s*-?\s*\d\s*GRUBU", cu):
+                elif re.search(r"(?<![A-ZÇĞİÖŞÜ])İ\s*-?\s*\d\s*GRUBU", cu):
                     continue   # İngilizce programın grubu ('DÖNEM 1 - İ 1 GRUBU', 'İ -3 GRUBU', 'i 2 GRUBU')
                 mg = re.search(group_re, cu)
                 room = cell(hdr, i)

@@ -46,7 +46,8 @@ def _place(p):
     return p
 
 
-def uygulama(grid):
+def uygulama(grid, gruplar=GROUPS, grup_oku=_groups_in, baslik=tr_title):
+    """varsayılanlar Türkçe Dönem 2 (grup A–H); İngilizce Tıp kendi grup okuyucusu ve başlık biçimiyle çağırır"""
     out, warn = [], []
     dilim, sess, in_block = "", None, False
     for i, r in enumerate(grid):
@@ -57,7 +58,7 @@ def uygulama(grid):
             continue
         a = vals[0]
         if len(nonempty) >= 3 and len(set(nonempty)) == 1 and not low(a).startswith("dönem 2 dikey"):
-            dilim = tr_title(re.sub(r"\s*-\s*(\d)$", r" \1", clean(a)))
+            dilim = baslik(re.sub(r"\s*-\s*(\d)$", r" \1", clean(a)))
             in_block = False
             continue
         if low(a).startswith("uygulama adı"):
@@ -93,7 +94,7 @@ def uygulama(grid):
             if v.strip() == "*":
                 star_cols.append((j, d, s, e))
                 continue
-            g = ["*"] if "TÜM" in up(v) else _groups_in(v)
+            g = ["*"] if "TÜM" in up(v) else grup_oku(v)
             if not g:
                 warn.append(f"uyg satır {i+1}: '{name}' sütun {j+1} grup okunamadı: {v[:30]}")
                 continue
@@ -105,12 +106,12 @@ def uygulama(grid):
     taken = {}
     for u in out:
         if u["g"] != ["*rest"]:
-            for g in (GROUPS if u["g"] == ["*"] else u["g"]):
+            for g in (gruplar if u["g"] == ["*"] else u["g"]):
                 taken.setdefault((u["d"], u["s"]), set()).add(g)
     for u in out:
         if u["g"] == ["*rest"]:
-            rest = [g for g in GROUPS if g not in taken.get((u["d"], u["s"]), set())]
-            u["g"] = rest if len(rest) < len(GROUPS) else ["*"]
+            rest = [g for g in gruplar if g not in taken.get((u["d"], u["s"]), set())]
+            u["g"] = rest if len(rest) < len(gruplar) else ["*"]
         u.pop("_c", None)
     seen, uniq = set(), []
     for u in out:

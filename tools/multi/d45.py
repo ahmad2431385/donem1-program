@@ -39,7 +39,8 @@ def _plus(hm, mins):
     return f"{t // 60:02d}:{t % 60:02d}"
 
 
-def weekly(grid, letter, donem, warn, sheet):
+def weekly(grid, letter, donem, warn, sheet, baslik=None, uyg=r"UYGULAMA"):
+    """baslik: dilim başlığı yazımı (İngilizce Tıp: en_title), uyg: uygulama satırını tanıyan ifade (İngilizce: PRACTICE)"""
     out, title, days, block = [], "", None, []
     last = None   # son saat satırı: (satır, (başlangıç, bitiş), alt grup)
 
@@ -63,7 +64,7 @@ def weekly(grid, letter, donem, warn, sheet):
             if extra:
                 ev["not"] = extra[0]
             U = up(konu)
-            if "UYGULAMA" in U and "SINAV" not in U:
+            if re.search(uyg, U) and "SINAV" not in U:
                 ev["k"] = "uyg"
             elif U.startswith("ÖĞLE"):
                 ev["k"] = "lunch"
@@ -78,7 +79,7 @@ def weekly(grid, letter, donem, warn, sheet):
         if t:
             flush()
             last = None
-            title = tr_title(re.sub(r"\s*DİLİMİ\s*$", " Dilimi", t))
+            title = baslik(t) if baslik else tr_title(re.sub(r"\s*DİLİMİ\s*$", " Dilimi", t))
             continue
         # hafta satırı: 'N. Hafta' + Pazartesi–Cuma tarihleri; bütünleme haftalarında ilk hücre boş, yalnız tarihler var
         dates = [_date(r[j]) if j < len(r) else None for j in range(2, 7)]
