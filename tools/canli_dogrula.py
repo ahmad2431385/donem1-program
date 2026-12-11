@@ -6,14 +6,17 @@ diye yayından hemen sonra:
   2) durum.json'daki özet (hash) ve son kontrol saati yeni derlenen _site/durum.json ile aynı mı,
   3) her dönem için bir öğrencinin karmasıyla /api/donem/<n> isteği yapılır, gelen verinin özeti depodaki dosyayla
      aynı mı (numara kullanılmaz; karmalar ogr.json'dan).
-Yayılma birkaç saniye sürebildiği için 2 dakikaya kadar yeniden denenir. Sonuç --out dosyasına yazılır; sorun
-"Bildirim" adımıyla e-postayla bildirilir. Çıkış kodu her zaman 0 (yayını geri almaz).
+Yayılma birkaç saniye sürebildiği için 2 dakikaya kadar yeniden denenir. Sorun sürerse ve --onar verildiyse site bir
+kez daha yayınlanır (yeni yayın, yeni kasa klasörü) ve yeniden doğrulanır: 10 Aralık 2026 21:02'deki yayın Cloudflare'de
+"başarılı" bitmesine rağmen bir saat boyunca kasayı okuyamadı (bütün girişler 404); bir sonraki yayın düzeltti.
+Sonuç --out dosyasına yazılır; sorun "Bildirim" adımıyla e-postayla bildirilir. Çıkış kodu her zaman 0.
 
-Kullanım: python3 tools/canli_dogrula.py --site _site --out out/canli_dogrula.json
+Kullanım: python3 tools/canli_dogrula.py --site _site --out out/canli_dogrula.json [--onar tools/yayinla.sh]
 """
 import argparse
 import json
 import os
+import subprocess
 import time
 import urllib.request
 
@@ -67,15 +70,30 @@ def main():
     ap.add_argument("--site", default="_site")
     ap.add_argument("--kok", default=".")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--onar", help="sorun sürerse bir kez çalıştırılacak yeniden yayın komutu")
     a = ap.parse_args()
-    sorun = []
-    for deneme in range(6):   # yayılma için en çok ~2 dakika
-        sorun = kontrol(a.site, a.kok)
-        if not sorun:
-            break
-        time.sleep(20)
-    json.dump({"sorun": sorun, "deneme": deneme + 1}, open(a.out, "w", encoding="utf-8"), ensure_ascii=False)
-    print("Canlı doğrulama: " + ("site yeni veriyi sunuyor." if not sorun else "SORUN: " + " | ".join(sorun)))
+    def dene():
+        s = []
+        for i in range(6):   # yayılma için en çok ~2 dakika
+            s = kontrol(a.site, a.kok)
+            if not s:
+                return s, i + 1
+            time.sleep(20)
+        return s, 6
+    sorun, deneme = dene()
+    onarim = None
+    if sorun and a.onar:
+        print("Canlı doğrulama: SORUN (" + " | ".join(sorun) + "); site yeniden yayınlanıyor.", flush=True)
+        kod = subprocess.call(a.onar, shell=True)
+        if kod == 0:
+            sorun, deneme = dene()
+            onarim = "yeniden yayınlandı, " + ("düzeldi" if not sorun else "düzelmedi")
+        else:
+            onarim = f"yeniden yayın başarısız (çıkış {kod})"
+            sorun = sorun + ["Sorunu gidermek için yapılan yeniden yayın başarısız oldu."]
+    json.dump({"sorun": sorun, "deneme": deneme, "onarim": onarim}, open(a.out, "w", encoding="utf-8"), ensure_ascii=False)
+    print("Canlı doğrulama: " + ("site yeni veriyi sunuyor." if not sorun else "SORUN: " + " | ".join(sorun))
+          + (f" ({onarim})" if onarim else ""))
     return 0
 
 

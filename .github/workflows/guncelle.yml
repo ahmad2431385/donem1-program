@@ -244,7 +244,7 @@ jobs:
       - name: Canlı doğrulama
         id: canli
         if: steps.yayin.outcome == 'success'
-        run: python3 tools/canli_dogrula.py --site _site --out out/canli_dogrula.json
+        run: python3 tools/canli_dogrula.py --site _site --out out/canli_dogrula.json --onar tools/yayinla.sh
 
       # Bildirim: hangi dönemin hangi dosyası hatasız indirilip işlenemedi ya da siteye yansımadı (tools/rapor.py).
       # Sorun olursa depoda bir kayıt açılır ve depo sahibi anılır: GitHub e-posta atar. Aynı sorun her saat e-posta

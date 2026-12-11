@@ -7,6 +7,10 @@ export async function onRequestGet({ request, env }) {
   const h = new URL(request.url).searchParams.get("h") || "";
   if (!KARMA.test(h)) return json({ hata: "geçersiz" }, 400);
   const r = await kasa(env, request, "k/" + h + ".json");
-  if (!r.ok) return json({ hata: "yok" }, 404);
+  if (!r.ok) {
+    // kayıt yoksa: kasanın kendisi okunabiliyor mu? (okunamıyorsa sorun numarada değil, yayındadır: 503)
+    const d = await kasa(env, request, "data.json");
+    return d.ok ? json({ hata: "yok" }, 404) : json({ hata: "geçici" }, 503);
+  }
   return json(await r.text());
 }

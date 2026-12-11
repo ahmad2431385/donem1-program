@@ -56,6 +56,8 @@ jobs:
         run: tools/yayinla.sh
       # Yayın sonrası: canlı site yeni sürümü ve veriyi sunuyor mu? Sunmuyorsa iş başarısız görünür (GitHub e-posta atar).
       - name: Canlı doğrulama
+        env:
+          ARACLAR: /home/runner/araclar
         run: |
-          python3 tools/canli_dogrula.py --site _site --out canli_dogrula.json
+          python3 tools/canli_dogrula.py --site _site --out canli_dogrula.json --onar tools/yayinla.sh
           python3 -c "import json,sys; sys.exit(1 if json.load(open('canli_dogrula.json'))['sorun'] else 0)"
