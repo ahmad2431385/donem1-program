@@ -2188,8 +2188,9 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
   const url = "https://wa.me/?text=" + encodeURIComponent(METIN);
   document.querySelectorAll("a.wa-paylas").forEach(a => { a.href = url; });
 })();
-/* Duyuru afişi (İngilizce Tıp Dönem 1–6): giriş yapmış öğrencinin programı açılınca gösterilir; her cihazda üç ayrı site
-   açılışında (aynı açılışta sayfa içinde gezinmek ya da yenilemek yeni açılış sayılmaz), sonra bir daha gösterilmez. */
+/* Duyuru afişi (İngilizce Tıp Dönem 1–6): yalnız Ana ekranda, giriş yapmış ve kullanım koşullarını onaylamış öğrenciye
+   gösterilir (giriş ekranında ve onay kartının üstünde çıkmaz); her cihazda üç ayrı site açılışında (aynı açılışta sayfa
+   içinde gezinmek ya da yenilemek yeni açılış sayılmaz), sonra bir daha gösterilmez. */
 (function(){
   const SAYI = "haber_en_sayi", BU = "haber_en_bu", EN_COK = 3;
   const el = document.getElementById("haberEn"), main = document.getElementById("mainView");
@@ -2209,8 +2210,14 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
     document.removeEventListener("keydown", tus, true);
     if (onceki && onceki.focus && document.contains(onceki)) onceki.focus();
   };
+  const drawer = document.getElementById("drawer");
+  const uygun = () => {
+    const b = document.body;
+    return b.dataset.route === "ana" && !main.hidden && !b.classList.contains("guest") && !b.classList.contains("onaysiz")
+      && !(drawer && drawer.classList.contains("open"));
+  };
   const goster = () => {
-    if (acik || main.hidden) return;
+    if (acik || !uygun()) return;
     let n = 0, bu = false;
     try { n = parseInt(localStorage.getItem(SAYI) || "0", 10) || 0; } catch(e){}
     try { bu = sessionStorage.getItem(BU) === "1"; } catch(e){}
@@ -2227,9 +2234,11 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
   document.getElementById("haberEnTamam").onclick = kapat;
   document.getElementById("haberEnPaylas").addEventListener("click", () => setTimeout(kapat, 300));
   el.addEventListener("click", e => { if (e.target === el) kapat(); });
-  // program açılınca (giriş yapılınca ya da kayıtlı numarayla açılınca) bir kez
-  const bak = () => { if (!main.hidden) setTimeout(goster, 700); };
+  // Ana ekran açılınca (girişten ve onaydan sonra, kayıtlı numarayla açılınca ya da Ana ekran sekmesine dönülünce) bir kez
+  let zaman = 0;
+  const bak = () => { if (acik || !uygun()) return; clearTimeout(zaman); zaman = setTimeout(goster, 700); };
   new MutationObserver(bak).observe(main, { attributes: true, attributeFilter: ["hidden"] });
+  new MutationObserver(bak).observe(document.body, { attributes: true, attributeFilter: ["data-route", "class"] });
   bak();
 })();
 </script>
