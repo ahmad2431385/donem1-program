@@ -1751,9 +1751,9 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
           <p>Hemsefer resmî değildir. Bilgiler fakültenin asıl programlarından otomatik olarak alınır; asıl programlardaki hatalar ve değişiklikler buraya da yansır. <b>Ders, uygulama, sınav ve yerleri asıl programlardan teyit etmek sizin sorumluluğunuzdadır.</b> Teyit edilmemesinden ya da herhangi bir hatadan doğan sonuçlardan Hemsefer'in geliştiricisi sorumlu değildir.</p>
           <div class="onay-link"><a href="#hakkinda">Hemsefer nedir?</a><a href="#yasal">Kullanım koşulları ve gizlilik</a></div>
         </div>
-        <p class="onay-zorunlu"><b>Hemsefer'i kullanmaya başlamadan önce Kullanım koşulları ve gizlilik bölümünü mutlaka okuyunuz.</b> Kutucuğu işaretleyip onaylayana kadar programınız ve diğer bölümler görüntülenmez.</p>
-        <label class="onay-kutu" id="onayEtiket"><input type="checkbox" id="onayCb" disabled><span>Kullanım koşulları ve gizlilik metnini okudum, anladım ve kabul ediyorum.</span></label>
-        <p class="onay-ipucu" id="onayIpucu">Kutucuğu işaretleyebilmek için önce <a href="#yasal">Kullanım koşulları ve gizlilik</a> sayfasını açıp okuyunuz.</p>
+        <p class="onay-zorunlu"><b>Hemsefer'i kullanmaya başlamadan önce kullanım koşulları ve gizlilik metnini incelemenizi öneririz.</b> Kutucuğu işaretleyip onaylayana kadar programınız ve diğer bölümler görüntülenmez.</p>
+        <label class="onay-kutu" id="onayEtiket"><input type="checkbox" id="onayCb"><span>Kullanım koşulları ve gizlilik metnini okudum, anladım ve kabul ediyorum.</span></label>
+        <p class="onay-ipucu" id="onayIpucu">Kullanım koşulları ve gizlilik metnini <a href="#yasal">buradan</a> dilediğiniz zaman inceleyebilirsiniz.</p>
         <button type="button" class="primary" id="onayBtn" disabled>Onaylıyorum</button>
       </div>
       <!-- onay verildikten sonra: açılır kapanır -->
@@ -1896,7 +1896,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       <div class="card"><h2>Kullanım kılavuzu</h2><p class="muted">Her bölümün ne işe yaradığı ve nasıl kullanıldığı. Başlığa dokunarak açabilirsiniz.</p></div>
       <details class="card ig-acc"><summary>Başlarken: giriş, onay ve sekmeler</summary><div>
         <p><b>Giriş:</b> Giriş ekranına 10 haneli öğrenci numaranızı yazıp “Giriş yap”a dokunun. Numaranız birden fazla dönemin listesindeyse (ör. hem Türkçe hem İngilizce Tıp) hangi dönemi görmek istediğiniz sorulur. Numaranız cihazınızda hatırlanır; bir dahaki açışınızda doğrudan ana ekran açılır.</p>
-        <p><b>Kullanım koşulları onayı:</b> İlk girişte ana ekranda kullanım koşulları kartı çıkar. Önce <a href="#yasal">Kullanım koşulları ve gizlilik</a> sayfasını açıp okuyun; ardından kutucuğu işaretleyip “Onaylıyorum”a dokunun. Onay verene kadar programınız ve diğer bölümler açılmaz. Onaydan sonra kart, onay tarihinizi gösteren küçük bir satıra dönüşür.</p>
+        <p><b>Kullanım koşulları onayı:</b> İlk girişte ana ekranda kullanım koşulları kartı çıkar. Metni isterseniz <a href="#yasal">Kullanım koşulları ve gizlilik</a> sayfasından inceleyebilir; ana ekrandaki kutucuğu doğrudan işaretleyip “Onaylıyorum”a dokunabilirsiniz. Onay verene kadar programınız ve diğer bölümler açılmaz. Onaydan sonra kart, onay tarihinizi gösteren küçük bir satıra dönüşür.</p>
         <p><b>Sekmeler:</b> Alttaki (bilgisayarda üstteki) çubukta <b>Ana ekran · Program · Sınav·Not · Hava · Daha fazla</b> sekmeleri vardır. <b>Daha fazla</b>'ya dokunduğunuzda menü açılır; Yemek Takvimi, Harita, Sayaç ve Hemsefer hakkındaki sayfalar (bu kılavuz, Sık sorulan sorular, Kullanım koşulları, İletişim) oradadır. Menüdeki “Hemsefer'i arkadaşlarınla paylaş” düğmesi WhatsApp'ı kısa bir tanıtım metni ve Hemsefer'in bağlantısıyla açar.</p>
         <p><b>Çıkış:</b> Başka bir numarayla girmek için ana ekrandaki öğrenci kartında bulunan “Çıkış” düğmesini kullanın.</p>
         <p><b>Telefonun ana ekranına ekleme</b> (Hemsefer'i uygulama gibi açmak için):</p>
@@ -5167,7 +5167,7 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
   const AY = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
   const tarih = iso => { const d = new Date(iso); if (isNaN(d)) return ""; const t = new Intl.DateTimeFormat("tr-TR", {timeZone:"Europe/Istanbul", day:"numeric", month:"numeric", year:"numeric", hour:"2-digit", minute:"2-digit"}).formatToParts(d).reduce((o, p) => (o[p.type] = p.value, o), {});
     return `${+t.day} ${AY[+t.month - 1]} ${t.year}, ${t.hour}:${t.minute}`; };
-  const okundu = () => ls.get(`yasalOkundu${ONAY_SURUM}`) === "1";
+  const okundu = () => true; // Kullanım koşulları sayfasını açma zorunluluğu kaldırıldı.
   const yenile = () => {
     const giris = !!ls.get("ogrNo") && !document.body.classList.contains("guest");
     const sinif = on => { if (document.body.classList.contains("onaysiz") !== on) document.body.classList.toggle("onaysiz", on); };   // yalnız değişince yaz (gözlemciler birbirini tetiklemesin)
@@ -5195,8 +5195,8 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
     $("onayBtn").disabled = !(ok && cb.checked);
   };
   $("onayCb").addEventListener("change", yenile);
-  $("onayBtn").addEventListener("click", () => { if (!okundu() || !$("onayCb").checked) return; ls.set(anahtar(), new Date().toISOString()); $("onayVerildi").open = false; yenile(); });
-  // Kullanım koşulları sayfası açılınca "okundu" sayılır
+  $("onayBtn").addEventListener("click", () => { if (!$("onayCb").checked) return; ls.set(anahtar(), new Date().toISOString()); $("onayVerildi").open = false; yenile(); });
+  // Kullanım koşulları sayfasını açmak artık onay için zorunlu değildir.
   const KAPALI = ["program","notlar","hava","harita","yemek","sayac","grafik","gorunum","ses","ayar"];
   const izle = () => {
     const r = document.body.dataset.route;
