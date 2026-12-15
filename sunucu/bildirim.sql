@@ -21,3 +21,6 @@ CREATE TABLE IF NOT EXISTS gorsel (
   veri BLOB NOT NULL
 );
 CREATE INDEX IF NOT EXISTS gorsel_bildirim ON gorsel(bildirim_id);
+
+-- hatalı giriş ve şifre denemeleri (sunucu/sinir.js; tablo yoksa kendiliğinden oluşur)
+CREATE TABLE IF NOT EXISTS deneme (anahtar TEXT PRIMARY KEY, bas INTEGER NOT NULL, n INTEGER NOT NULL);

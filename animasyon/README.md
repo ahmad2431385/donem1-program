@@ -6,7 +6,8 @@
 cd animasyon && npm ci && npm run build   # → ../canli.js (depoya konur, yayın sırasında derleme yapılmaz)
 ```
 
-- `giris.jsx`: hangi bileşenin nereye takıldığı (selamlama, sınava kalan gün, giriş ekranının arka planı)
+- `giris.jsx`: hangi bileşenin nereye takıldığı (selamlama, sınava kalan gün, giriş ekranının arka planı, onay ve
+  bildirim kıvılcımı); kartların sırayla gelişi ve küçük vurgular da burada
 - `react-bits/`: [React Bits](https://reactbits.dev) bileşenleri, değiştirilmeden. Lisans: MIT + Commons Clause
   (`react-bits/LICENSE.md`): uygulamanın parçası olarak kullanılabilir, bileşenler tek başına satılamaz ya da dağıtılamaz.
 - React yerine daha küçük olan Preact kullanılır.

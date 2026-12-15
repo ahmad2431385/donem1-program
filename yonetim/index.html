@@ -188,6 +188,7 @@ function ciz(){
 async function yukle(){
   const r = await api("liste").catch(() => null);
   if (r && r.status === 401) return cik("Şifre yanlış.");
+  if (r && r.status === 429) return cik("Çok fazla yanlış deneme yapıldı. 15 dakika sonra yeniden dene.");
   if (!r || !r.ok){ $("liste").innerHTML = `<p class="empty" style="color:var(--exam)">Bildirimler yüklenemedi${r ? " (" + r.status + ")" : ""}.</p>`; return; }
   kayitlar = (await r.json()).kayitlar || [];
   $("guncel").textContent = "Güncellendi: " + new Intl.DateTimeFormat("tr-TR", { timeZone: "Europe/Istanbul", hour: "2-digit", minute: "2-digit" }).format(new Date());

@@ -4,6 +4,7 @@
 import { render } from 'preact';
 import BlurText from './react-bits/BlurText.jsx';
 import CountUp from './react-bits/CountUp.jsx';
+import ClickSpark from './react-bits/ClickSpark.jsx';
 import SoftAurora from './react-bits/SoftAurora.jsx';
 import auroraCss from './react-bits/SoftAurora.css';
 
@@ -85,12 +86,56 @@ function arkaPlan() {
   bak();
 }
 
+const EGRI = 'cubic-bezier(.22,1,.36,1)';
+
+// Sayfa açılınca kartlar sırayla gelir. Dakikalık yeniden çizimler tekrar oynatmaz (yalnız sayfa değişince çağrılır).
+function kademe() {
+  const KAP = { ana: '#hmBody', notlar: '#notView', hava: '#hvMain', yemek: '#yemekView' };
+  let son = null;
+  addEventListener('hm-route', () => {
+    const r = document.body.dataset.route;
+    if (r === son || misafir()) return;
+    son = r;
+    const k = KAP[r] && document.querySelector(KAP[r]);
+    if (k) [...k.children].filter(gorunur).slice(0, 8).forEach((e, i) =>
+      e.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 340, delay: i * 45, easing: EGRI, fill: 'backwards' }));
+  });
+}
+
+// Alt çubukta dokunulan simge ve değişen not ortalaması kısaca büyür
+function vurgu() {
+  const buyut = (e, k) => e && e.animate([{ transform: 'none' }, { transform: `scale(${k})`, offset: 0.4 }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
+  $('tabbar').addEventListener('click', e => buyut(e.target.closest('button')?.querySelector('svg'), 1.22));
+  const t = $('ntSum'), oku = () => t.querySelector('.ag b')?.textContent;
+  let eski = oku();
+  new MutationObserver(() => {
+    const y = oku();
+    if (y !== eski && eski && y !== '—' && gorunur(t)) buyut(t.querySelector('.ag b'), 1.14);
+    eski = y;
+  }).observe(t, { childList: true });
+}
+
+// Kutlama: koşullar onaylanınca ve bildirim gönderilince
+function kivilcim() {
+  let vur = null;
+  const yer = document.createElement('div');   // baştan takılır: bileşen ilk basışta hazır olsun
+  yer.className = 'canli-kivilcim';
+  yer.setAttribute('aria-hidden', 'true');
+  document.body.append(yer);
+  render(<ClickSpark ref={x => { vur = x; }} sparkColor={['#0b6b55', '#4cc9a4', '#f0b45a']} sparkCount={14} sparkSize={12} sparkRadius={60} duration={650} />, yer);
+  const at = e => { const r = e.getBoundingClientRect(); vur?.spark(r.left + r.width / 2, r.top + r.height / 2); };
+  $('onayBtn')?.addEventListener('click', e => at(e.currentTarget), true);   // capture: düğme gizlenmeden önceki yeri
+  const ok = $('bfOk');
+  if (ok) new MutationObserver(() => { if (!ok.hidden) at(ok.querySelector('.ic') || ok); }).observe(ok, { attributes: true, attributeFilter: ['hidden'] });
+}
+
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
   const s = document.createElement('style');
   s.textContent = auroraCss + `
 .canli-arka{position:absolute;inset:-190px 0 auto;height:560px;z-index:-1;pointer-events:none;opacity:.55;
   -webkit-mask-image:linear-gradient(#000 50%,transparent 95%);mask-image:linear-gradient(#000 50%,transparent 95%)}
+.canli-kivilcim{position:fixed;inset:0;z-index:70;pointer-events:none}
 .canli-arka.koyu{mix-blend-mode:screen}`;
   document.head.append(s);
-  for (const f of [selamlama, sayac, arkaPlan]) try { f(); } catch (e) { console.warn('animasyon', e); }
+  for (const f of [selamlama, sayac, arkaPlan, kademe, vurgu, kivilcim]) try { f(); } catch (e) { console.warn('animasyon', e); }
 }

@@ -3,6 +3,7 @@
 //   GET  /api/yonetim/gorsel/<id>                                         → ekran görüntüsü
 //   POST /api/yonetim/durum   {id, durum}                                  → durumu değiştirir
 import { json, yabanci, eski } from "../../../sunucu/ortak.js";
+import { sinir } from "../../../sunucu/sinir.js";
 
 const DURUMLAR = ["yeni", "okundu", "cozuldu"];
 
@@ -18,7 +19,9 @@ export async function onRequest({ request, env, params }) {
   if (eski(request)) return json({ hata: "bulunamadı" }, 404);
   if (yabanci(request)) return json({ hata: "izin yok" }, 403);
   if (!env.BILDIRIM) return json({ hata: "veritabanı bağlı değil" }, 503);
-  if (!(await yetkili(request, env))) { await new Promise(r => setTimeout(r, 800)); return json({ hata: "şifre yanlış" }, 401); }
+  const sn = await sinir(env, request, "yonetim");
+  if (sn.dolu) return json({ hata: "çok fazla deneme" }, 429);
+  if (!(await yetkili(request, env))) { await sn.hatali(); await new Promise(r => setTimeout(r, 800)); return json({ hata: "şifre yanlış" }, 401); }
   const yol = [].concat(params.yol || []), db = env.BILDIRIM, u = new URL(request.url);
 
   if (request.method === "GET" && yol[0] === "liste") {

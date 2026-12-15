@@ -17,6 +17,7 @@ derleyicinin fonksiyonlarını kullanmaz. Hiçbiri öğrenci numarası ya da ad�
 | Dosya | Ne yapar |
 |---|---|
 | `test/arayuz_dokum.mjs` | Sayfayı gerçek tarayıcıda açar, ogr.json'daki her farklı öğrenci kaydıyla (sahte numarayla) giriş yapar ve öğrencinin bütün yıl boyunca gördüğü günleri, yaklaşan sınavları ve Sınav·Not verisini JSON'a yazar. Diğer denetimlerin girdisidir; iki dökümün farkı bir kod değişikliğinin neyi değiştirdiğini gösterir. |
+| `test/sinir.test.mjs` | Hatalı giriş ve yönetim şifresi sınırı (`sunucu/sinir.js`): sınır, süre, veritabanı yokken giriş. Tarayıcı gerekmez: `node --test test/sinir.test.mjs` (Node 24+). |
 | `test/ana_ekran.mjs` | Ana ekrandaki "Şu an / Sıradaki / Ardından" kartını her kayıt için her dersin başladığı ve bittiği dakikada (ve bir dakika öncesinde) kontrol eder. |
 | `tools/denetim/ogrenci_grup.py` | Bütün öğrenci listeleri ve PDÖ listeleri → ogr.json: her numaranın kaydı var mı, grupları kaynaktakiyle aynı mı. |
 | `tools/denetim/ders_satir.py` | Satır satır ders programları (D1, D2, D3 A/B, İ1–İ3) ↔ derlenen dersler, iki yönlü. Tarihi okunamayan, saati eksik ya da ters yazılmış satırları da listeler. |

@@ -2040,7 +2040,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
         <h3>Gizlilik</h3>
         <ul class="ig-list">
           <li>Hemsefer kullanım verisi toplamaz ve sizi izlemez.</li>
-          <li><a href="#bildir">Bildirim formuyla</a> gönderdikleriniz (yazdıklarınız, eklediğiniz görseller ve isteğe bağlı kişi bilgileriniz), sorunun bulunabilmesi için Hemsefer'e giriş yaptığınız öğrenci numarası, açık olan sayfa, cihaz, tarayıcı, ekran boyutu ve tema bilgisiyle birlikte saklanır ve geliştiriciye e-postayla iletilir. Yalnız Hemsefer'i düzeltmek ve geliştirmek için kullanılır. Görseller 6 ay, bildirimler 1 yıl sonra silinir. Kötüye kullanımı önlemek için Cloudflare Turnstile doğrulaması yapılır; IP adresiniz saklanmaz, yalnız gönderim sınırı için geri çevrilemeyen özeti tutulur.</li>
+          <li><a href="#bildir">Bildirim formuyla</a> gönderdikleriniz (yazdıklarınız, eklediğiniz görseller ve isteğe bağlı kişi bilgileriniz), sorunun bulunabilmesi için Hemsefer'e giriş yaptığınız öğrenci numarası, açık olan sayfa, cihaz, tarayıcı, ekran boyutu ve tema bilgisiyle birlikte saklanır ve geliştiriciye e-postayla iletilir. Yalnız Hemsefer'i düzeltmek ve geliştirmek için kullanılır. Görseller 6 ay, bildirimler 1 yıl sonra silinir. Kötüye kullanımı önlemek için Cloudflare Turnstile doğrulaması yapılır; IP adresiniz saklanmaz, yalnız gönderim ve hatalı giriş sınırı için geri çevrilemeyen özeti tutulur.</li>
           <li>Öğrenci numaranız cihazınızda hatırlanır. Programınızı getirmek için sunucuya numaranızın kendisi değil, şifrelenmiş ve geri çevrilemeyen özeti gönderilir.</li>
           <li>Girdiğiniz notlar, seçmeli ders seçiminiz ve görünüm tercihleriniz yalnız cihazınızda saklanır.</li>
           <li>Hemsefer, Cloudflare altyapısında barındırılır. Harita görüntüleri OpenStreetMap'ten, hava durumu Open-Meteo'dan, yazı tipleri Google Fonts'tan yüklenir. Bu hizmetler, her web sitesinde olduğu gibi, cihazınızın IP adresini görebilir.</li>
@@ -3741,6 +3741,7 @@ async function login(no, pick){
     const r = await fetch(`/api/ogrenci?h=${h}`, {cache:"no-store"}).catch(() => null);
     if (!r) return {error:"Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.", sebep:"bağlantı"};
     if (r.status === 404) return ER.yalnizIzinli ? {error: ER.izinsizMesaj || "Hemsefer şu an yalnız belirli öğrencilere açıktır.", sebep:"izinli değil"} : false;
+    if (r.status === 429) return {error:"Bu bağlantıdan kısa sürede çok fazla hatalı numara denendi. 10 dakika sonra tekrar dene.", sebep:"deneme sınırı"};
     if (!r.ok) return {error:"Giriş şu an yapılamıyor. Biraz sonra tekrar dene.", sebep:"sunucu"};
     recs = await r.json().catch(() => null);
   } else {
@@ -5661,6 +5662,6 @@ if (document.body.dataset.route === "bildir") turnstileHazirla();
 })();
 </script>
 <script src="yemek.js?v=20261209-live-refresh-1" defer></script>
-<script src="canli.js?v=1" defer></script>
+<script src="canli.js?v=2" defer></script>
 </body>
 </html>
