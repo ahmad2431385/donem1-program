@@ -105,7 +105,7 @@ async function postala(env, b) {
   const satir = l => l.map(([k, v]) => `${k}: ${v}`).join("\n");
   const text = [
     `${b.no} · ${b.tur} · ${b.konu}`, saat, "", b.baslik, "", b.aciklama, "",
-    "Kişi bilgileri", kisi.length ? satir(kisi) : "İsimsiz gönderildi.", "",
+    "Kişi bilgileri", kisi.length ? satir(kisi) : "Kişi bilgisi eklenmedi.", "",
     "Teknik bilgiler", satir(tek), "",
     b.gorseller.length ? `${b.gorseller.length} ekran görüntüsü ekte.` : "Ekran görüntüsü yok.",
     `Tüm bildirimler: ${b.site}/yonetim/`,
@@ -116,7 +116,7 @@ async function postala(env, b) {
 <p style="margin:0 0 6px;font-size:13px;color:#5d6b66"><b style="color:${renk}">${esc(b.tur)}</b> · ${esc(b.konu)} · ${esc(b.no)} · ${esc(saat)}</p>
 <h2 style="margin:0 0 12px;font-size:20px">${esc(b.baslik)}</h2>
 <div style="white-space:pre-wrap;font-size:15px;line-height:1.55;padding:12px 14px;background:#f3f5f4;border-radius:8px">${esc(b.aciklama)}</div>
-<h3 style="margin:20px 0 6px;font-size:14px">Kişi bilgileri</h3>${kisi.length ? tablo(kisi) : '<p style="margin:0;font-size:14px;color:#5d6b66">İsimsiz gönderildi.</p>'}
+<h3 style="margin:20px 0 6px;font-size:14px">Kişi bilgileri</h3>${kisi.length ? tablo(kisi) : '<p style="margin:0;font-size:14px;color:#5d6b66">Kişi bilgisi eklenmedi.</p>'}
 <h3 style="margin:20px 0 6px;font-size:14px">Teknik bilgiler</h3>${tablo(tek)}
 <p style="margin:20px 0 0;font-size:13px;color:#5d6b66">${b.gorseller.length ? `${b.gorseller.length} ekran görüntüsü ekte.` : "Ekran görüntüsü yok."} <a href="${esc(b.site)}/yonetim/" style="color:#0b6b55">Tüm bildirimler</a></p></div>`;
   const uzanti = t => t === "image/png" ? "png" : t === "image/webp" ? "webp" : "jpg";

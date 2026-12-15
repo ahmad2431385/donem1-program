@@ -232,7 +232,7 @@ button.ev:hover .more,button.wi:hover .more{background:var(--c);color:var(--surf
 .haber-g .secondary{width:100%;padding:10px 16px;background:var(--bg);color:var(--muted);border:1px solid var(--line);border-radius:12px;font:600 14px var(--body);cursor:pointer}
 .haber-g .haber-p{font-size:13.5px;margin-top:2px}
 .drawer a.dr{text-decoration:none}
-.scrim{position:fixed;inset:0;background:rgba(5,15,12,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:0}
+.scrim{position:fixed;inset:0;background:rgba(5,15,12,.45);display:flex;align-items:flex-end;justify-content:center;z-index:26;padding:0}
 .sheet{background:var(--surface);width:100%;max-width:560px;max-height:88%;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px 22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
 @media (min-width:700px){.scrim{align-items:center;padding:20px}.sheet{border-radius:18px}}
 .sheet .hd{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
@@ -1298,6 +1298,7 @@ body[data-route="notlar"] #who{display:none !important}
 .nt-more[open] > summary::before{content:"−"}
 .nt-sub{display:flex;flex-direction:column;gap:8px;padding-left:2px}
 .nt-dt{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font-size:13px}
+#ntSec .nt-dt{border:0;padding:0;background:none}
 .nt-dt h4{margin:0;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .nt-dr{display:grid;grid-template-columns:minmax(110px,38%) minmax(0,1fr);gap:10px;align-items:baseline}
 .nt-dr span{color:var(--muted);font-size:12.5px}
@@ -1555,6 +1556,28 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
 .nt-sw[hidden]{display:none}
 .dpick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .chip.dsw{cursor:pointer;font:inherit;font-size:13px}
+
+/* ---------- hareket ----------
+   Yalnız yeni açılan/değişen şey canlanır; dakikalık yeniden çizimler canlandırmaz. Konum değiştiren (transform) animasyon
+   harita ve sayaçta kullanılmaz: içlerindeki tam ekran (fixed) katmanları kaydırır. */
+@media (prefers-reduced-motion:no-preference){
+  #homeView,#notView,#wxView,#yemekView,#progView,#infoView .ig{animation:hrGir .28s cubic-bezier(.22,1,.36,1)}
+  .gunileri > *,.gungeri > *{animation:hrGun .3s cubic-bezier(.22,1,.36,1) backwards}
+  .gunileri > *{--yon:14px}.gungeri > *{--yon:-14px}
+  .gunileri > :nth-child(2),.gungeri > :nth-child(2){animation-delay:.03s}
+  .gunileri > :nth-child(3),.gungeri > :nth-child(3){animation-delay:.06s}
+  .gunileri > :nth-child(4),.gungeri > :nth-child(4){animation-delay:.09s}
+  .gunileri > :nth-child(n+5),.gungeri > :nth-child(n+5){animation-delay:.12s}
+  .scrim{animation:hrSol .18s ease-out}
+  .sheet{animation:hrSheet .3s cubic-bezier(.22,1,.36,1)}
+  .fold[open] > .fbody,.nt-c[open] > .nt-b{animation:hrGir .22s ease-out}
+  .ev,.hm-tile,.hm-it,.wd,.primary,.secondary{transition:transform .12s, border-color .15s, box-shadow .2s}
+  button.ev:active,.hm-tile:active,.wd:active,.primary:active,.secondary:active{transform:scale(.98)}
+}
+@keyframes hrGir{from{opacity:0;transform:translateY(8px)}}
+@keyframes hrGun{from{opacity:0;transform:translateX(var(--yon))}}
+@keyframes hrSol{from{opacity:0}}
+@keyframes hrSheet{from{transform:translateY(28px);opacity:0}}
 </style>
 <link rel="stylesheet" href="yemek.css?v=20261210-haber-yok">
 </head>
@@ -1787,6 +1810,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
     <p class="muted small" id="ntEnNot" hidden style="margin:0">İngilizce Tıp Dönem 1 sınav kuralları fakültenin sayfasında 2025–2026 tarihli; oranlar 2026–2027 Türkçe kurallarıyla aynı olduğundan bunlar kullanıldı. Güncel kurallar yayımlanınca teyit et.</p>
     <section class="card nt-sum" id="ntSum" aria-live="polite"></section>
 
+    <section class="card" id="ntSec" hidden></section>
     <div class="nt-list" id="ntList"></div>
     <button type="button" class="nt-add" id="ntAddCourse" style="align-self:stretch;padding:10px 12px">+ Ders ekle (seçmeli ders ve diğerleri)</button>
 
@@ -2081,7 +2105,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
 
         <div class="bf-sh"><h3>Kişi bilgileri</h3><small>İsteğe bağlı</small></div>
         <div class="card">
-          <label class="bf-sw"><div><b>Bilgilerimi ekle</b><small>Kapalı bırakırsanız bildirim isimsiz gönderilir.</small></div><span class="bf-tg"><input type="checkbox" id="bfWhoT"><span></span></span></label>
+          <label class="bf-sw"><div><b>Bilgilerimi ekle</b><small>Kapalı bırakırsanız adınız ve iletişim bilgileriniz eklenmez. Giriş yaptıysanız öğrenci numaranız, sorunu bulabilmek için yine de gönderilir.</small></div><span class="bf-tg"><input type="checkbox" id="bfWhoT"><span></span></span></label>
           <div class="bf-who" id="bfWho" hidden>
             <div class="bf-f"><label class="bf-l" for="bfAd">Ad soyad</label><input id="bfAd" name="ad" maxlength="80" autocomplete="name"></div>
             <div class="bf-f bf-2">
@@ -3130,6 +3154,10 @@ function renderMain(){
   const now = istNow();
   renderStajBox();
   if (mode==="day") renderDay(now); else renderWeekGrid(now);
+  // kullanıcı günü ya da görünümü değiştirdiyse kartlar o yönden gelir (aynı günün yeniden çizimi canlanmaz)
+  const once = renderMain._gor, yon = !once || (once.view === view && once.mode === mode) ? "" : view < once.view ? "gungeri" : "gunileri";
+  renderMain._gor = {view, mode};
+  for (const id of ["dayList", "weekGrid"]){ $(id).classList.remove("gunileri", "gungeri"); if (yon) $(id).classList.add(yon); }
 }
 function renderDay(now){
   const items = buildDay(view);
@@ -3979,6 +4007,10 @@ let SD = SD_TR;
   SD[1].ai2 = uz("20 Nis 12:00", "4 Haz 13:00", "25 Haz 13:00");
   SD[1].yd2 = uz("20 Nis 13:30", "4 Haz 14:15", "25 Haz 13:00");
 }
+// Seçmeli ders sınavları: programda dersin değil hocanın adı yazıyor; dersler, hocanın o dönemin seçmeli amfi listesindeki dersleri
+const SEC_SNV = (...dersler) => [{t:"30 Ara 12:30–14:00", y:"Prof. Dr. Aziz Sancar Amfisi", h:"Prof. Dr. Dilek Şatana", dersler}];
+SD_TR[1].sec = SEC_SNV("Laboratuvarda Organizasyon ve Kalite", "Araştırmanın Etik ve İntihal Boyutu", "Dermokozmetikler ve Tıp");
+SD_TR[2].sec = SD_TR[1].sec;
 {
   const u1 = "Histoloji 6 Oca · Anatomi 7 Oca · Fizyoloji 8 Oca", b1 = "Uygulama: Fizyoloji 21 Haz, Histoloji 22 Haz, Anatomi 24 Haz";
   Object.assign(SD[2], {
@@ -4076,6 +4108,8 @@ const SD_EN = {1:{}, 2:{}, 3:{}};
   SD_EN[1][1] = uz("24 Ara 13:30", "11 Oca 12:00", "22 Oca 14:00", uzNot);
   SD_EN[1][1002] = uz("20 Nis 12:00", "4 Haz 13:00", "25 Haz 13:00");
   SD_EN[1][5] = uz("20 Nis 12:00", "4 Haz 13:00", "25 Haz 13:00");
+  SD_EN[1].sec = SEC_SNV("Laboratuvarda Organizasyon ve Kalite", "Dermokozmetikler ve Tıp");
+  SD_EN[2].sec = SD_TR[2].sec;
 }
 {
   const u1 = "Histoloji 6 Oca · Anatomi 7 Oca · Fizyoloji 8 Oca", b1 = "Uygulama: Fizyoloji 21 Haz, Histoloji 22 Haz, Anatomi 24 Haz";
@@ -4438,7 +4472,13 @@ function cardHTML(c){
 </details>`;
 }
 const OPEN = new Set(), MORE = new Set();
+function renderSecSinav(){
+  const L = (SD[S.n] || {}).sec || [];
+  $("ntSec").hidden = !L.length;
+  $("ntSec").innerHTML = L.length ? `<div class="nt-dt"><h4>Seçmeli ders sınavı</h4>${L.map(x => `<div class="nt-dr"><span>${esc(x.h)}</span><b>${esc(x.t)} · ${esc(x.y)}</b></div><div class="nt-dn">Programda dersin adı değil, yalnız hocanın adı yazıyor. Hocanın seçmeli listesindeki dersleri: ${x.dersler.map(esc).join(", ")}. Dersin bunlardan biriyse teyit et.</div>`).join("")}</div>` : "";
+}
 function renderList(){
+  renderSecSinav();
   const ord = c => ({d:0, o:1, u:2}[c.g || "u"] ?? 2);
   S.c.sort((a, b) => ord(a) - ord(b));
   let last = "";
@@ -5621,5 +5661,6 @@ if (document.body.dataset.route === "bildir") turnstileHazirla();
 })();
 </script>
 <script src="yemek.js?v=20261209-live-refresh-1" defer></script>
+<script src="canli.js?v=1" defer></script>
 </body>
 </html>

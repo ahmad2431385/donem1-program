@@ -539,7 +539,7 @@ def main():
     pub.update({"kdf": kdf, "sk": sk})
     data = pub
     data.update({"hash": content_hash, "built": built, "lastCheck": now.strftime("%Y-%m-%d %H:%M"),
-                 "schedule": "saatte bir (günde 24 kez)", "changes": changes})
+                 "schedule": "07:00–22:30 arası yarım saatte bir, gece 05:00 (günde 33 kez)", "changes": changes})
     json.dump(data, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(json.dumps({"changed": bool(prev) and prev.get("hash") != content_hash, "new_changes": len(new_ch),
                       "students": len(st), "events": len(ev), "uyg": len(uy), "amfi": len(am), "amfiWeek": week,
