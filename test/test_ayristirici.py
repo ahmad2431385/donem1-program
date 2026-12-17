@@ -153,3 +153,19 @@ def test_pdo2_notu_gecmis_oturum():
     assert not data.get("teyit") and st["0101000003"] == ["B"]
     pdo2_notu(data, st, {"0101000003": [("b3", [("2026-12-03", "08:30", "10:20"), ("2026-12-10", "08:30", "10:20")])]}, tr=True, bugun="2026-12-10")
     assert len(data["teyit"]) == 1 and st["0101000003"] == ["B", "teyit:pdo2:b3"]
+
+
+def test_d1_uygulama_yeri_alt_dizgiyle_karismaz():
+    """17 Aralık 2026: "mikrobiyoloji" içindeki "biyoloji" Tıbbi Biyoloji salonuna eşleniyordu."""
+    eski = sys.argv
+    sys.argv = ["build.py"]   # build.py içe aktarılırken komut satırını okur
+    try:
+        import build
+    finally:
+        sys.argv = eski
+    assert "Mikrobiyoloji Laboratuvarı – Kat 1" in build.place_for("Mikrobiyoloji")
+    assert "Tıbbi Biyoloji Pratik Salonu" in build.place_for("Tıbbi Biyoloji")
+    assert build.place_for("Temel Biyofizik") == "Temel Bilimler -1. kat"
+    # her yer anahtarı yalnız kendi adına eşlenir; başka bir anahtarın içinde geçip onun yerini almaz
+    for k, yer in build.PLACES:
+        assert build.place_for(k) == yer or any(k2 != k and k2 in k for k2, _ in build.PLACES), k

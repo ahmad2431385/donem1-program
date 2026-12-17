@@ -2636,12 +2636,15 @@ function amfiYalniz(date, items){
     // (öğle arasına uzanan blok satırları yanlış uyarı vermesin)
     const m = String(a.t).match(/(\d{1,2})[.:](\d{2})\s*-\s*(\d{1,2})[.:](\d{2})/);
     const ys = m ? +m[1] * 60 + +m[2] : iv.s, ye = m ? +m[3] * 60 + +m[4] : iv.e;
-    const p = grup.find(g => g.t === a.t && g.r === a.r && iv.s <= g.e + 15 && iv.e >= g.s - 15);
-    if (p){ p.s = Math.min(p.s, iv.s); p.e = Math.max(p.e, iv.e); } else grup.push({t: a.t, r: a.r, s: iv.s, e: iv.e, ys: Math.min(ys, iv.s), ye: Math.max(ye, iv.e)});
+    // aynı yazılı satır: aynı salonda art arda ya da (amfi programında aynı ders birden çok sütunda yazılınca, ör. 20 Aralık
+    // 2026 Pazar) saatleri çakışıyorsa salonları birleştirilerek tek kart olur
+    const p = grup.find(g => g.t === a.t && (g.r === a.r ? iv.s <= g.e + 15 && iv.e >= g.s - 15 : iv.s < g.e && iv.e > g.s));
+    if (p){ p.s = Math.min(p.s, iv.s); p.e = Math.max(p.e, iv.e); p.ys = Math.min(p.ys, ys, iv.s); p.ye = Math.max(p.ye, ye, iv.e); p.rs.push(a.r); }
+    else grup.push({t: a.t, r: a.r, rs: [a.r], s: iv.s, e: iv.e, ys: Math.min(ys, iv.s), ye: Math.max(ye, iv.e)});
   }
   return grup.filter(g => !dolu.some(i => overlap(toMin(i.s), toMin(i.e), g.s, g.e) || overlap(toMin(i.s), toMin(i.e), g.ys, g.ye)))
     .map(g => ({kind: "amfi", s: hm(g.s), e: hm(g.e),
-    title: amfiBaslik(g.t) || g.t, raw: g.t, where: niceYer(g.r) || g.r, whereSrc: "Haftalık amfi programı", src: "Haftalık amfi programı", teyit: true,
+    title: amfiBaslik(g.t) || g.t, raw: g.t, where: roomsText(g.rs.map(r => niceYer(r) || r)) || "", whereSrc: "Haftalık amfi programı", src: "Haftalık amfi programı", teyit: true,
     note: "Haftalık amfi programında var, ders programında yok. Asıl programlardan teyit et."}));
 }
 function buildDay(date){
@@ -2795,7 +2798,9 @@ function buildDay(date){
   const merged = [];
   for (const x of kept){
     const p = merged[merged.length-1];
-    if (p && p.kind===x.kind && p.title===x.title && !p.oturum && !x.oturum && toMin(x.s)-toMin(p.e) <= 15 && toMin(x.s) >= toMin(p.s)){ p.e = x.e; continue; }
+    // üst üste binen aynı kart (ör. iki kaynaktaki aynı PDÖ uyarısı) her durumda tek kart olur
+    if (p && p.kind===x.kind && p.title===x.title && toMin(x.s) >= toMin(p.s) &&
+        (toMin(x.s) < toMin(p.e) || !p.oturum && !x.oturum && toMin(x.s)-toMin(p.e) <= 15)){ if (toMin(x.e) > toMin(p.e)) p.e = x.e; continue; }
     merged.push({...x, date});
   }
   // İngilizce Tıp: belli günlerde kaynaklar arasında şüphe olan öğrenciye "teyit et" notu (eg: yalnız o grup türünün dersleri, ör. "2:" ikili grup)
