@@ -2727,14 +2727,14 @@ function buildDay(date){
       const o = out[ti];
       o.kind = "uyg";
       if (!o.where || /bak$/.test(o.where)) o.where = u.y || o.where;
-      o.hoca = o.hoca || u.hoca; o.note = o.note || note; o.grp = u.g; o.konu = o.konu || konuOf(u);
+      o.hoca = o.hoca || u.hoca; o.note = o.note || note; o.grp = u.g; o.konu = o.konu || konuOf(u); o.oturum = true;
       continue;
     }
     out.push({kind: isPdo? "pdo":"uyg", s:u.s, e:u.e,
       // ttl: derleyicinin verdiği başlık (ör. PDÖ listesinde olmayan öğrencinin PDÖ oturumu); İngilizce Tıp Dönem 1 PDÖ grupları numaralı ("3. grup")
       title: u.ttl ? u.ttl : isPdo ? (u.pdoSub ? `PDÖ oturumu · ${/^\d+$/.test(u.g) ? u.g + ". grup" : u.g + " grubu"}` : `PDÖ oturumu (grup ${u.g})`) : (/uygulama|sınav/i.test(u.n) ? u.n : u.n + " uygulaması"),
       raw:u.n, hoca:u.hoca, konu:konuOf(u), dilim:u.dl, where: u.ttl ? (u.y || "Salonu PDÖ grubuna göre değişir") : isPdo && !u.pdoSub ? "PDÖ salonu – amfi programına bak" : (u.y || (u.pdoSub ? "Salonu PDÖ listesinde yazmıyor" : "Yeri fakülte sitesinde duyurulur")),
-      note, grp:u.g, src: u.pdoSub ? "PDÖ grup listesi" : "Uygulama tablosu", her: u.her});
+      note, grp:u.g, src: u.pdoSub ? "PDÖ grup listesi" : "Uygulama tablosu", her: u.her, oturum: true});
   }
   // uygulamanın amfi programındaki salonları: aynı oturum birden çok salonda olabilir (Simülasyon Merkezi Salon 1 ve 2)
   const amRooms = new Map();
@@ -2789,10 +2789,13 @@ function buildDay(date){
   const kept = out.filter(o => !(o.slot && busy.some(b => overlap(toMin(o.s),toMin(o.e),toMin(b.s),toMin(b.e))))
     && !(o.her && out.some(b => b.kind === "pdo" && overlap(toMin(o.s),toMin(o.e),toMin(b.s),toMin(b.e))))
     && !(me.en && o.kind === "free" && !o.slot && out.some(b => (b.kind === "pdo" || b.kind === "uyg" || b.kind === "exam") && overlap(toMin(o.s),toMin(o.e),toMin(b.s),toMin(b.e)))));
+  // ders programında saat saat yazılmış aynı ders tek kart olur; uygulama tablosu / PDÖ listesindeki her satır ayrı bir
+  // oturumdur ve art arda gelse de birleştirilmez (17 Aralık 2026: H grubunun 08:30–10:20 ve 10:30–12:20 iki ayrı
+  // Mikrobiyoloji uygulaması tek kart görünüyordu)
   const merged = [];
   for (const x of kept){
     const p = merged[merged.length-1];
-    if (p && p.kind===x.kind && p.title===x.title && toMin(x.s)-toMin(p.e) <= 15 && toMin(x.s) >= toMin(p.s)){ p.e = x.e; continue; }
+    if (p && p.kind===x.kind && p.title===x.title && !p.oturum && !x.oturum && toMin(x.s)-toMin(p.e) <= 15 && toMin(x.s) >= toMin(p.s)){ p.e = x.e; continue; }
     merged.push({...x, date});
   }
   // İngilizce Tıp: belli günlerde kaynaklar arasında şüphe olan öğrenciye "teyit et" notu (eg: yalnız o grup türünün dersleri, ör. "2:" ikili grup)

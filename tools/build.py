@@ -171,7 +171,7 @@ PLACES = [
     ("biyoloji", "Temel Bilimler Binası, Tıbbi Biyoloji Pratik Salonu – Kat 2"),
     ("histoloji", "Temel Bilimler -2. kat"),
     ("biyokimya", "Temel Bilimler 3. kat"),
-    ("mikrobiyoloji", "Temel Bilimler 1. kat"),
+    ("mikrobiyoloji", "Temel Bilimler Binası, Mikrobiyoloji Laboratuvarı – Kat 1"),
     ("fizyoloji", "Temel Bilimler -1. kat"),
     ("biyofizik", "Temel Bilimler -1. kat"),
     ("anatomi", "Anatomi AD girişi uygulama salonu"),
@@ -184,9 +184,11 @@ PLACES = [
 
 
 def place_for(name):
+    """Uygulamanın adına göre yeri. Anahtar kelimenin başında harf olmamalı: "mikrobiyoloji" içindeki "biyoloji"
+    Tıbbi Biyoloji salonuna eşlenmesin (17 Aralık 2026: Mikrobiyoloji uygulaması Tıbbi Biyoloji salonunda görünüyordu)."""
     n = low(name)
     for k, p in PLACES:
-        if k in n:
+        if re.search(r"(?<![a-zçğıöşü])" + re.escape(k), n):
             return p
     return "Amfi programına bak"
 
