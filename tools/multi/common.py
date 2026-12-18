@@ -394,6 +394,11 @@ def _place(blocks):
     return "Simülasyon Merkezi – " if any(re.search(r"SİMMAN|SİMÜLE\s*HASTA", h) for h in heads) else ""
 
 
+# Amfi programında yanlışlıkla doldurulmuş günler: bu tarihlerin satırları hiçbir döneme gösterilmez.
+# (20 Aralık 2026 Pazar: fakülte hafta sonuna amfi dersleri yazmış; Ahmad'ın isteğiyle kaldırıldı)
+AMFI_ATLA = {"2026-12-20"}
+
+
 def amfi_rows(src, donem, group_re=r"\b([A-H])\s*-?\s*GRUBU", warn=None, dil="tr"):
     """Haftalık amfi programından bu dönemin (Türkçe) satırları. dil="en": İngilizce Tıp satırları ('DÖNEM 3-İNGİLİZCE …',
     'DÖNEM 1 - İ-1 GRUBU …', ortak 'TÜRKÇE+İNGİLİZCE' satırları; Dönem 4–5'te Türkçe Tıp'ta olmayan A grubunun satırları).
@@ -453,6 +458,7 @@ def amfi_rows(src, donem, group_re=r"\b([A-H])\s*-?\s*GRUBU", warn=None, dil="tr
         else:
             merged.append(dict(x))
     # sayfalar arka arkaya okunur; gün ve saat sırasına konur (aynı saatte ilk sayfanın sütun sırası korunur)
+    merged = [x for x in merged if x["d"] not in AMFI_ATLA]
     merged.sort(key=lambda x: (x["d"], x["s"] or "99:99"))
     return week, merged
 
