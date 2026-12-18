@@ -205,32 +205,6 @@ button.ev:hover .more,button.wi:hover .more{background:var(--c);color:var(--surf
 @media (max-width:860px){.wgrid{grid-template-columns:1fr}.wcol h3{position:sticky;top:0;background:var(--bg);z-index:1}}
 
 /* sheet (event detail) */
-/* duyuru afişi (giriş yapan öğrenciye ilk üç açılışta) */
-.haber{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,15,12,.55);animation:hbF .25s ease-out}
-.haber-k{position:relative;width:100%;max-width:420px;max-height:calc(100dvh - 32px);overflow:auto;background:var(--surface);color:var(--ink);border-radius:22px;box-shadow:var(--shadow);animation:hbU .35s cubic-bezier(.2,.8,.2,1)}
-.haber-u{position:relative;overflow:hidden;padding:26px 20px 22px;text-align:center;color:#fff;background:linear-gradient(135deg,#14957a,#064636)}
-.haber-u::before{content:"";position:absolute;width:260px;height:260px;right:-90px;top:-120px;border-radius:50%;background:rgba(255,255,255,.07)}
-.haber-u::after{content:"EN";position:absolute;left:14px;bottom:-34px;font:800 128px/1 var(--display);color:rgba(255,255,255,.08)}
-.haber-u img{position:relative;display:block;margin:0 auto 12px;width:76px;height:76px;border-radius:20px;box-shadow:0 0 0 3px rgba(255,255,255,.85),0 10px 26px rgba(0,0,0,.28)}
-.haber-rz{position:relative;display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35)}
-.haber-g{padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px}
-.haber-g h2{font-size:22px;line-height:1.2}
-.haber-g h2 em{font-style:normal;color:var(--accent)}
-.haber-g p{margin:0;color:var(--muted);line-height:1.5}
-.haber-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.haber-l li{display:flex;gap:10px;align-items:flex-start;line-height:1.4}
-.haber-l li::before{content:"✓";flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent);margin-top:1px}
-.haber-g .primary{width:100%;padding:13px 18px;font-size:16px}
-.haber .haber-x{position:absolute;top:12px;right:12px;z-index:1;background:rgba(0,0,0,.22);border-color:rgba(255,255,255,.45);color:#fff}
-.haber .haber-x:hover{background:rgba(0,0,0,.34)}
-@keyframes hbF{from{opacity:0}}
-@keyframes hbU{from{opacity:0;transform:translateY(18px) scale(.97)}}
-@media (prefers-reduced-motion:reduce){.haber,.haber-k{animation:none}}
-.haber-g .haber-wa{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:13px 18px;border-radius:12px;background:#1d9e57;color:#fff;font:700 16px var(--body);text-decoration:none;box-sizing:border-box}
-.haber-g .haber-wa:hover{background:#178a4b}
-.haber-g .haber-wa:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.haber-g .secondary{width:100%;padding:10px 16px;background:var(--bg);color:var(--muted);border:1px solid var(--line);border-radius:12px;font:600 14px var(--body);cursor:pointer}
-.haber-g .haber-p{font-size:13.5px;margin-top:2px}
 .drawer a.dr,.drawer a.dt{text-decoration:none}
 .scrim{position:fixed;inset:0;background:rgba(5,15,12,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:0}
 .sheet{background:var(--surface);width:100%;max-width:560px;max-height:88%;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px 22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
@@ -2166,87 +2140,12 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<!-- duyuru afişi: İngilizce Tıp Dönem 1–6. Giriş yapan öğrenciye her cihazda üç ayrı açılışta gösterilir, sonra gösterilmez. -->
-<div class="haber" id="haberEn" hidden>
-  <div class="haber-k" role="dialog" aria-modal="true" aria-labelledby="haberEnT" aria-describedby="haberEnM">
-    <button class="x haber-x" type="button" id="haberEnX" aria-label="Kapat"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-    <div class="haber-u">
-      <img src="icon.svg" width="76" height="76" alt="Hemsefer logosu">
-      <span class="haber-rz">Yeni · İngilizce Tıp</span>
-    </div>
-    <div class="haber-g">
-      <h2 id="haberEnT">Hemsefer artık <em>İngilizce Tıp</em>'ı da destekliyor!</h2>
-      <p id="haberEnM">Dönem 1'den Dönem 6'ya kadar İngilizce Tıp öğrencileri de kendi programlarını Hemsefer'de görebilir.</p>
-      <ul class="haber-l">
-        <li>Gruba göre ders programı: dersler, uygulamalar, PDÖ ve amfiler</li>
-        <li>Sınav tarihleri, not ve AGNO hesaplama, Dönem 6 stajları</li>
-        <li>Program değişiklikleri ve Çapa yemek menüsü</li>
-      </ul>
-      <p class="haber-p">Arkadaşların da kullanabilsin:</p>
-      <a class="haber-wa wa-paylas" id="haberEnPaylas" href="https://hemsefer.com/" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65-4.95A8.5 8.5 0 1 1 7.95 19.35z"/><path d="M9 9.5c.2 2.4 2.1 4.3 4.5 4.6l1.1-1.1 1.9.8v1.5a1 1 0 0 1-1.1 1A7.5 7.5 0 0 1 8.2 9.1a1 1 0 0 1 1-1.1h1.5l.8 1.9z"/></svg><span>Hemsefer'i arkadaşlarınla paylaş</span></a>
-      <button class="secondary" type="button" id="haberEnTamam">Tamam</button>
-    </div>
-  </div>
-</div>
 <script>
 /* "Hemsefer'i arkadaşlarınla paylaş": WhatsApp kısa tanıtım metni ve hemsefer.com bağlantısıyla açılır (öğrenciye ait hiçbir bilgi eklenmez) */
 (function(){
   const METIN = "📅 *Hemsefer* · İstanbul Tıp için kişisel ders programı\nNumaranı gir, yalnız senin grubunun programı açılsın: dersler, amfiler, sınavlar, not hesabı ve Çapa yemek menüsü tek ekranda. Program değişince kendiliğinden güncellenir.\nTürkçe ve İngilizce Tıp, Dönem 1–6\n👉 https://hemsefer.com\n_Bağımsız öğrenci projesidir; bilgileri asıl programlardan teyit et._";
   const url = "https://wa.me/?text=" + encodeURIComponent(METIN);
   document.querySelectorAll("a.wa-paylas").forEach(a => { a.href = url; });
-})();
-/* Duyuru afişi (İngilizce Tıp Dönem 1–6): yalnız Ana ekranda, giriş yapmış ve kullanım koşullarını onaylamış öğrenciye
-   gösterilir (giriş ekranında ve onay kartının üstünde çıkmaz); her cihazda üç ayrı site açılışında (aynı açılışta sayfa
-   içinde gezinmek ya da yenilemek yeni açılış sayılmaz), sonra bir daha gösterilmez. */
-(function(){
-  const SAYI = "haber_en_sayi", BU = "haber_en_bu", EN_COK = 3;
-  const el = document.getElementById("haberEn"), main = document.getElementById("mainView");
-  if (!el || !main) return;
-  let acik = false, onceki = null;
-  const tus = e => {
-    if (e.key === "Escape"){ e.preventDefault(); kapat(); return; }
-    if (e.key === "Tab"){   // odak afişin içinde kalır
-      const f = [...el.querySelectorAll("button, a[href]")], i = f.indexOf(document.activeElement);
-      if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length - 1].focus(); }
-      else if (!e.shiftKey && i === f.length - 1){ e.preventDefault(); f[0].focus(); }
-    }
-  };
-  const kapat = () => {
-    if (el.hidden) return;
-    el.hidden = true; document.documentElement.style.overflow = "";
-    document.removeEventListener("keydown", tus, true);
-    if (onceki && onceki.focus && document.contains(onceki)) onceki.focus();
-  };
-  const drawer = document.getElementById("drawer");
-  const uygun = () => {
-    const b = document.body;
-    return b.dataset.route === "ana" && !main.hidden && !b.classList.contains("guest") && !b.classList.contains("onaysiz")
-      && !(drawer && drawer.classList.contains("open"));
-  };
-  const goster = () => {
-    if (acik || !uygun()) return;
-    let n = 0, bu = false;
-    try { n = parseInt(localStorage.getItem(SAYI) || "0", 10) || 0; } catch(e){}
-    try { bu = sessionStorage.getItem(BU) === "1"; } catch(e){}
-    if (bu || n >= EN_COK) return;
-    acik = true;
-    try { localStorage.setItem(SAYI, String(n + 1)); } catch(e){}
-    try { sessionStorage.setItem(BU, "1"); } catch(e){}
-    onceki = document.activeElement;
-    el.hidden = false; document.documentElement.style.overflow = "hidden";
-    document.addEventListener("keydown", tus, true);
-    document.getElementById("haberEnPaylas").focus({preventScroll:true});
-  };
-  document.getElementById("haberEnX").onclick = kapat;
-  document.getElementById("haberEnTamam").onclick = kapat;
-  document.getElementById("haberEnPaylas").addEventListener("click", () => setTimeout(kapat, 300));
-  el.addEventListener("click", e => { if (e.target === el) kapat(); });
-  // Ana ekran açılınca (girişten ve onaydan sonra, kayıtlı numarayla açılınca ya da Ana ekran sekmesine dönülünce) bir kez
-  let zaman = 0;
-  const bak = () => { if (acik || !uygun()) return; clearTimeout(zaman); zaman = setTimeout(goster, 700); };
-  new MutationObserver(bak).observe(main, { attributes: true, attributeFilter: ["hidden"] });
-  new MutationObserver(bak).observe(document.body, { attributes: true, attributeFilter: ["data-route", "class"] });
-  bak();
 })();
 </script>
 
