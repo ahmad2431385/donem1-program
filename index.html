@@ -304,7 +304,9 @@ details.fold > summary:hover{background:color-mix(in srgb, currentColor 5%, tran
 .contact .ft-top img{border-radius:9px;flex:none}
 .contact .ft-top b{display:block;font:700 16px/1.15 var(--display);color:#fff}
 .contact .ft-top small{display:block;font-size:12px;color:var(--ft-mu)}
-.contact .ft-cta{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:999px;background:var(--ft-cta);color:var(--ft-cta-ink);font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
+.contact .ft-cta span{line-height:1.15}
+.contact .ft-cta small{display:block;font-size:11px;font-weight:600;color:inherit;opacity:.75}
+.contact .ft-cta{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:4px 16px 4px 13px;border-radius:999px;background:var(--ft-cta);color:var(--ft-cta-ink);font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
 .contact .ft-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 8px;margin-top:12px;padding-top:4px;border-top:1px solid rgba(255,255,255,.12)}
 .contact .ft-links a{color:var(--ft-ink);font-weight:500;font-size:13.5px;text-decoration:none;padding:9px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .contact .ft-links a:hover,.contact .ft-cta:hover{text-decoration:underline;text-underline-offset:3px}
@@ -2090,7 +2092,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
   </div>
 
   <footer class="contact" id="contact">
-    <div class="ft-top"><img src="icon.svg" width="34" height="34" alt=""><div><b>Hemsefer</b><small>İstanbul Tıp öğrenci asistanı</small></div><a class="ft-cta" href="#bildir"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M5 9h14M7 9v5a5 5 0 0 0 10 0V9M4 13h3M17 13h3M5 19l2.5-2M19 19l-2.5-2"/></svg>Hata bildir</a></div>
+    <div class="ft-top"><img src="icon.svg" width="34" height="34" alt=""><div><b>Hemsefer</b><small>İstanbul Tıp öğrenci asistanı</small></div><a class="ft-cta" href="#bildir"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M5 9h14M7 9v5a5 5 0 0 0 10 0V9M4 13h3M17 13h3M5 19l2.5-2M19 19l-2.5-2"/></svg><span>Hata bildir<small>Öneride bulun</small></span></a></div>
     <nav class="ft-links" aria-label="Hemsefer hakkında"><a href="#hakkinda">Hakkında</a><a href="#kilavuz">Kılavuz</a><a href="#sss">SSS</a><a href="#iletisim">İletişim</a><a href="#yasal">Koşullar</a><a href="#yasal" id="ftGizlilik">Gizlilik</a></nav>
     <p class="contact-c"><b>© 2026 Hemsefer</b> · Bağımsız bir öğrenci projesidir; fakülteyle resmî bir bağı yoktur.</p>
   </footer>
