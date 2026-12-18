@@ -295,29 +295,22 @@ details.fold > summary:hover{background:color-mix(in srgb, currentColor 5%, tran
 .foot{font-size:12.5px;color:var(--muted);text-align:center;line-height:1.6}
 .lognote{margin:12px 0 0;font-size:12px;line-height:1.5;color:var(--muted)}
 .lognote[hidden]{display:none}
-.contact{margin-top:8px;padding:18px 2px 4px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.5;display:flex;flex-direction:column;gap:14px}
-.contact .ft-top{display:flex;gap:28px;align-items:flex-start;justify-content:space-between}
-.contact .ft-brand{display:flex;gap:10px;align-items:flex-start;max-width:250px}
-.contact .ft-brand img{border-radius:9px;flex:none}
-.contact .ft-brand b{display:block;color:var(--ink);font-size:14.5px;font-family:var(--display);line-height:1.2;margin-bottom:2px}
-.contact .ft-brand small{display:block;font-size:12px;line-height:1.45}
-.contact .ft-links{display:grid;grid-template-columns:repeat(2,auto);gap:0 36px}
-.contact .ft-col{display:flex;flex-direction:column;gap:6px;min-width:0}
-.contact .ft-col h4{margin:0 0 2px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.contact .ft-col a{color:var(--accent);font-weight:600;font-size:13px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb, var(--accent) 45%, transparent);white-space:nowrap;align-self:flex-start}
-.contact .ft-col a:hover{text-decoration-color:var(--accent)}
-@media (max-width:560px){
-  .contact .ft-top{flex-direction:column;gap:16px}
-  .contact .ft-brand{max-width:none}
-  .contact .ft-links{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
-  .contact .ft-col a{white-space:normal}
-}
-
-.contact p{margin:0}
-.contact-c{margin:0 !important;padding-top:10px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.5;opacity:.85;text-align:center}
-.contact-c img{width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
-.contact-l{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 16px;margin-top:4px !important}
-.contact a{color:var(--accent);font-weight:600;overflow-wrap:anywhere}
+/* Alt bilgi: sitenin logo yeşilinde, kenardan kenara koyu bant (kompakt, uygulama gibi). Bant box-shadow + clip-path ile sayfa kenarlarına ve en alta kadar uzanır; düzeni genişletmez. */
+.contact{--ft-bg:#064636;--ft-ink:#f1f7f4;--ft-mu:#a9c9be;--ft-cta:#ffffff;--ft-cta-ink:#064636;
+  margin-top:10px;padding:16px 4px 14px;background:var(--ft-bg);color:var(--ft-mu);box-shadow:0 0 0 100vmax var(--ft-bg);clip-path:inset(0 -100vmax -100vmax);font-size:13px;line-height:1.5;display:flex;flex-direction:column}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .contact{--ft-bg:#0a2a22;--ft-cta:#4cc9a4;--ft-cta-ink:#06231a}}
+:root[data-theme="dark"] .contact{--ft-bg:#0a2a22;--ft-cta:#4cc9a4;--ft-cta-ink:#06231a}
+.contact .ft-top{display:flex;align-items:center;gap:10px}
+.contact .ft-top img{border-radius:9px;flex:none}
+.contact .ft-top b{display:block;font:700 16px/1.15 var(--display);color:#fff}
+.contact .ft-top small{display:block;font-size:12px;color:var(--ft-mu)}
+.contact .ft-cta{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:999px;background:var(--ft-cta);color:var(--ft-cta-ink);font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}
+.contact .ft-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 8px;margin-top:12px;padding-top:4px;border-top:1px solid rgba(255,255,255,.12)}
+.contact .ft-links a{color:var(--ft-ink);font-weight:500;font-size:13.5px;text-decoration:none;padding:9px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.contact .ft-links a:hover,.contact .ft-cta:hover{text-decoration:underline;text-underline-offset:3px}
+.contact a:focus-visible{outline-color:#fff}
+.contact-c{margin:6px 0 0;font-size:11.5px;line-height:1.5;color:var(--ft-mu)}
+.contact-c b{color:#fff;font-weight:600}
 .loading{padding:40px 0;text-align:center;color:var(--muted)}
 @media (prefers-reduced-motion:no-preference){.ev,.wi{transition:border-color .15s, box-shadow .2s}}
 
@@ -2001,7 +1994,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
           <li><b>Ders, uygulama, sınav ve bütünleme tarih, saat ve yerlerini fakültenin asıl programlarından ve duyurularından teyit etmek kullanıcının sorumluluğundadır.</b> Hemsefer'deki bir bilgiye dayanılarak oluşabilecek kayıplardan (ör. kaçırılan ders ya da sınav) Hemsefer'in geliştiricisi sorumlu tutulamaz.</li>
         </ul>
       </div>
-      <div class="card">
+      <div class="card" id="gizlilik">
         <h3>Gizlilik</h3>
         <ul class="ig-list">
           <li>Hemsefer kullanım verisi toplamaz ve sizi izlemez.</li>
@@ -2097,15 +2090,14 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
   </div>
 
   <footer class="contact" id="contact">
-    <div class="ft-top">
-      <div class="ft-brand"><img src="icon.svg" width="32" height="32" alt=""><div><b>Hemsefer</b><small>İstanbul Tıp öğrencileri için bağımsız bir öğrenci projesidir; fakülteyle resmî bir bağı yoktur.</small></div></div>
-      <nav class="ft-links" aria-label="Hemsefer hakkında">
-        <div class="ft-col"><h4>Hemsefer</h4><a href="#hakkinda">Hemsefer nedir?</a><a href="#kilavuz">Kullanım kılavuzu</a><a href="#sss">Sık sorulan sorular</a></div>
-        <div class="ft-col"><h4>Destek</h4><a href="#bildir">Hata bildir · öneride bulun</a><a href="#iletisim">İletişim</a><a href="#yasal">Kullanım koşulları ve gizlilik</a></div>
-      </nav>
-    </div>
-    <p class="contact-c">© 2026 · Tüm hakları mahfuzdur.</p>
+    <div class="ft-top"><img src="icon.svg" width="34" height="34" alt=""><div><b>Hemsefer</b><small>İstanbul Tıp öğrenci asistanı</small></div><a class="ft-cta" href="#bildir"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M5 9h14M7 9v5a5 5 0 0 0 10 0V9M4 13h3M17 13h3M5 19l2.5-2M19 19l-2.5-2"/></svg>Hata bildir</a></div>
+    <nav class="ft-links" aria-label="Hemsefer hakkında"><a href="#hakkinda">Hakkında</a><a href="#kilavuz">Kılavuz</a><a href="#sss">SSS</a><a href="#iletisim">İletişim</a><a href="#yasal">Koşullar</a><a href="#yasal" id="ftGizlilik">Gizlilik</a></nav>
+    <p class="contact-c"><b>© 2026 Hemsefer</b> · Bağımsız bir öğrenci projesidir; fakülteyle resmî bir bağı yoktur.</p>
   </footer>
+  <script>
+  // "Gizlilik" bağlantısı koşullar sayfasını açar ve Gizlilik bölümüne kaydırır
+  document.getElementById("ftGizlilik").addEventListener("click", () => setTimeout(() => { const g = document.getElementById("gizlilik"); if (g) g.scrollIntoView({block:"start"}); }, 80));
+  </script>
 </div>
 
 <div class="drawer-scrim" id="drawerScrim" hidden></div>
