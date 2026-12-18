@@ -206,7 +206,7 @@ button.ev:hover .more,button.wi:hover .more{background:var(--c);color:var(--surf
 
 /* sheet (event detail) */
 .drawer a.dr,.drawer a.dt,.drawer a.dshare{text-decoration:none}
-.scrim{position:fixed;inset:0;background:rgba(5,15,12,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:0}
+.scrim{position:fixed;inset:0;background:rgba(5,15,12,.45);display:flex;align-items:flex-end;justify-content:center;z-index:26;padding:0}
 .sheet{background:var(--surface);width:100%;max-width:560px;max-height:88%;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px 22px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
 @media (min-width:700px){.scrim{align-items:center;padding:20px}.sheet{border-radius:18px}}
 .sheet .hd{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
@@ -1533,6 +1533,28 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
 .nt-sw[hidden]{display:none}
 .dpick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .chip.dsw{cursor:pointer;font:inherit;font-size:13px}
+
+/* ---------- hareket ----------
+   Yalnız yeni açılan/değişen şey canlanır; dakikalık yeniden çizimler canlandırmaz. Konum değiştiren (transform) animasyon
+   harita ve sayaçta kullanılmaz: içlerindeki tam ekran (fixed) katmanları kaydırır. */
+@media (prefers-reduced-motion:no-preference){
+  #homeView,#notView,#wxView,#yemekView,#progView,#infoView .ig{animation:hrGir .28s cubic-bezier(.22,1,.36,1)}
+  .gunileri > *,.gungeri > *{animation:hrGun .3s cubic-bezier(.22,1,.36,1) backwards}
+  .gunileri > *{--yon:14px}.gungeri > *{--yon:-14px}
+  .gunileri > :nth-child(2),.gungeri > :nth-child(2){animation-delay:.03s}
+  .gunileri > :nth-child(3),.gungeri > :nth-child(3){animation-delay:.06s}
+  .gunileri > :nth-child(4),.gungeri > :nth-child(4){animation-delay:.09s}
+  .gunileri > :nth-child(n+5),.gungeri > :nth-child(n+5){animation-delay:.12s}
+  .scrim{animation:hrSol .18s ease-out}
+  .sheet{animation:hrSheet .3s cubic-bezier(.22,1,.36,1)}
+  .fold[open] > .fbody,.nt-c[open] > .nt-b{animation:hrGir .22s ease-out}
+  .ev,.hm-tile,.hm-it,.wd,.primary,.secondary{transition:transform .12s, border-color .15s, box-shadow .2s}
+  button.ev:active,.hm-tile:active,.wd:active,.primary:active,.secondary:active{transform:scale(.98)}
+}
+@keyframes hrGir{from{opacity:0;transform:translateY(8px)}}
+@keyframes hrGun{from{opacity:0;transform:translateX(var(--yon))}}
+@keyframes hrSol{from{opacity:0}}
+@keyframes hrSheet{from{transform:translateY(28px);opacity:0}}
 </style>
 <link rel="stylesheet" href="yemek.css?v=20261210-haber-yok">
 </head>
@@ -3047,6 +3069,10 @@ function renderMain(){
   const now = istNow();
   renderStajBox();
   if (mode==="day") renderDay(now); else renderWeekGrid(now);
+  // kullanıcı günü ya da görünümü değiştirdiyse kartlar o yönden gelir (aynı günün yeniden çizimi canlanmaz)
+  const once = renderMain._gor, yon = !once || (once.view === view && once.mode === mode) ? "" : view < once.view ? "gungeri" : "gunileri";
+  renderMain._gor = {view, mode};
+  for (const id of ["dayList", "weekGrid"]){ $(id).classList.remove("gunileri", "gungeri"); if (yon) $(id).classList.add(yon); }
 }
 function renderDay(now){
   const items = buildDay(view);
@@ -5538,5 +5564,6 @@ if (document.body.dataset.route === "bildir") turnstileHazirla();
 })();
 </script>
 <script src="yemek.js?v=20261209-live-refresh-1" defer></script>
+<script src="canli.js?v=2" defer></script>
 </body>
 </html>

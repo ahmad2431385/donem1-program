@@ -24,7 +24,7 @@ const YALNIZ = arg("yalniz", "") ? new Set(arg("yalniz").split(",")) : null;
 
 // test kopyası
 const dir = mkdtempSync(join(tmpdir(), "hs-site-"));
-for (const f of ["index.html", "data.json", "desc.json", "manifest.json", "yemek.json", "yemek.css", "yemek.js", "kampus.json",
+for (const f of ["index.html", "data.json", "desc.json", "manifest.json", "yemek.json", "yemek.css", "yemek.js", "canli.js", "kampus.json",
   ...["2", "3", "4", "5", "6"].map(n => `d${n}.json`), ...["1", "2", "3", "4", "5", "6"].map(n => `i${n}.json`)])
   if (existsSync(join(SITE, f))) cpSync(join(SITE, f), join(dir, f));
 if (existsSync(join(SITE, "sayac"))) cpSync(join(SITE, "sayac"), join(dir, "sayac"), { recursive: true });
