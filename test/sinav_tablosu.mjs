@@ -59,6 +59,7 @@ for (const [prog, SD] of [["tr", SD_TR], ["en", SD_EN]]) for (const n of [1, 2, 
     const U = String(e.t || "").toLocaleUpperCase("tr");
     const baskaDonem = (U.match(/D[ÖO]NEM\s*-?\s*(\d)\s*-?\s*S[İI]NAV/) || [])[1];
     if (baskaDonem && +baskaDonem !== n) continue;
+    if (/SEÇMELİ DERS SINAV/.test(U)) continue;   // seçmeli ders sınavları Sınav·Not'ta bilerek gösterilmez (yalnız Program sekmesi)
     const sinav = prog === "en" ? (e.k === "exam" || e.us || (/SINAV/.test(U) && !/^SERBEST/.test(U)))
       : (/SINAV|SÖZLÜ SINAV/.test(U) && !/^SERBEST/.test(U));
     if (sinav) ekle(e.d, e.t);
