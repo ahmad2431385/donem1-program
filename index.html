@@ -3932,7 +3932,7 @@ let SD = SD_TR;
     2115:{v:"19 Eki", f:"29 Ara", u:"Histoloji 6 Oca · Fizyoloji 8 Oca", b:"Kuramsal 25 Haz · Uygulama: Fizyoloji 21 Haz, Histoloji 22 Haz"},
     2116:{v:"19 Eki", f:"29 Ara", u:u1, b:"Kuramsal 25 Haz · " + b1},
     2117:{v:"24 Ara", f:"4 Oca", u:u1, b:"Kuramsal 28 Haz · " + b1},
-    2118:{v:"24 Ara", f:"4 Oca", u:"Biyokimya uygulama sınavı uygulama grubuna göre 10–22 Ara · PDÖ oturumlarıyla değerlendirilir · Dilimi alttan alanlar: Biyokimya 8 Oca", bio:"METABOLİZMA",
+    2118:{v:"24 Ara", f:"4 Oca", u:"Biyokimya uygulama sınavı uygulama grubuna göre 10–22 Ara · Biyokimya telafi sınavı 23 Ara 08:30 (alttan alanlar dahil) · PDÖ oturumlarıyla değerlendirilir · Dilimi alttan alanlar: Biyokimya 8 Oca", bio:"METABOLİZMA",
           b:"Kuramsal 28 Haz · Uygulama (alttan alanlar): Biyokimya 21 Haz"},
     2119:{v:"24 Ara", f:"4 Oca", u:"Histoloji 6 Oca · Anatomi 7 Oca", b:"Kuramsal 28 Haz · Uygulama: Histoloji 22 Haz, Anatomi 24 Haz"},
     2120:{v:"15 Mar", f:"14 Haz", u:"Histoloji 7 Haz · PDÖ oturumlarıyla değerlendirilir", b:"Kuramsal 12 Tem · Uygulama: Histoloji 6 Tem"},
@@ -4031,7 +4031,7 @@ const SD_EN = {1:{}, 2:{}, 3:{}};
     2115:{v:"19 Eki", f:"29 Ara", u:"Histoloji 6 Oca · Fizyoloji 8 Oca", b:"Kuramsal 25 Haz · Uygulama: Fizyoloji 21 Haz, Histoloji 22 Haz"},
     2116:{v:"19 Eki", f:"29 Ara", u:u1, b:"Kuramsal 25 Haz · " + b1},
     2117:{v:"24 Ara", f:"4 Oca", u:u1, b:"Kuramsal 28 Haz · " + b1},
-    2118:{v:"24 Ara", f:"4 Oca", u:"Biyokimya: İ1 grubu 14 Ara 08:30, İ2 grubu 14 Ara 10:30 · PDÖ oturumlarıyla değerlendirilir", b:"Kuramsal 28 Haz · Uygulama (alttan alanlar): Biyokimya 21 Haz"},
+    2118:{v:"24 Ara", f:"4 Oca", u:"Biyokimya: İ1 grubu 14 Ara 08:30, İ2 grubu 14 Ara 10:30 · Biyokimya telafi sınavı 23 Ara 08:30 (alttan alanlar dahil) · PDÖ oturumlarıyla değerlendirilir", b:"Kuramsal 28 Haz · Uygulama (alttan alanlar): Biyokimya 21 Haz"},
     2119:{v:"24 Ara", f:"4 Oca", u:"Histoloji 6 Oca · Anatomi 7 Oca", b:"Kuramsal 28 Haz · Uygulama: Histoloji 22 Haz, Anatomi 24 Haz"},
     2120:{v:"15 Mar", f:"14 Haz", u:"Histoloji 7 Haz · PDÖ oturumlarıyla değerlendirilir", b:"Kuramsal 12 Tem · Uygulama: Histoloji 6 Tem", not:yaz14("Endocrine I'in")},
     2121:{v:"15 Mar", f:"14 Haz", u:"Biyokimya 8 Şub (İ1 ve İ2) · Histoloji 7 Haz · Anatomi 10 Haz", b:"Kuramsal 12 Tem · Uygulama: Histoloji 6 Tem, Anatomi 7 Tem",
@@ -4053,6 +4053,8 @@ const SD_EN = {1:{}, 2:{}, 3:{}};
   SD_EN[3][3002] = {v:"30 Mar (Bilimsel Okuma Yazma) · 1 Haz (Tıbbi Etik)", f:"16 Haz", b:"Kuramsal 9 Tem", k:"Vize 30 Mar, 1 Haz · Final 16 Haz",
     not:"İngilizce programda dönem sınavı ve bütünleme satırlarında bu dilimden yalnız Tıbbi Etik yazıyor; Bilimsel Okuma Yazma bölümünün final ve bütünleme tarihini teyit et."};
 }
+// Seçmeli ders sınavları: yalnız ders programında bu sınavları yazan dönemler (Türkçe ve İngilizce Tıp Dönem 1–2)
+for (const x of [SD_TR[1], SD_TR[2], SD_EN[1], SD_EN[2]]) x.sec = [["Bağımlılık (Prof. Dr. Gülsüm Nurhan İnce)", "30 Ara 12:30–13:30"], ["Prof. Dr. Dilek Şatana'nın seçmeli dersleri", "30 Ara 12:30–14:00"]];
 // Dönem 4–5: dilim adları İngilizce programdaki gibi (Türkçe büyük harfe çevrilmiş halleriyle eşleşir); sınav satırları programda Türkçe yazılıyor.
 // Dördüncü öğe: dersin kendi bitirme sınavı (Klinik Farmakoloji programda ayrı bir bitirme sınavı olarak yazılı)
 const KD_EN = {
@@ -4384,12 +4386,16 @@ function cardHTML(c){
   </div>
 </details>`;
 }
+const secSinavHTML = () => {
+  const L = SD[S.n] && SD[S.n].sec; if (!L) return "";
+  return `<h3 class="nt-gh">Seçmeli ders sınavları</h3><div class="nt-dt">${L.map(([a, b]) => `<div class="nt-dr"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("")}<div class="nt-dn">Yalnız bu dersleri seçtiysen seni ilgilendirir.</div></div>`;
+};
 const OPEN = new Set(), MORE = new Set();
 function renderList(){
   const ord = c => ({d:0, o:1, u:2}[c.g || "u"] ?? 2);
   S.c.sort((a, b) => ord(a) - ord(b));
   let last = "";
-  $("ntList").innerHTML = S.c.map(c => { const g = c.g || "u", hd = g !== last ? `<h3 class="nt-gh">${GROUPS[g]}</h3>` : ""; last = g; return hd + cardHTML(c); }).join("");
+  $("ntList").innerHTML = S.c.map(c => { const g = c.g || "u", hd = g !== last ? `<h3 class="nt-gh">${GROUPS[g]}</h3>` : ""; last = g; return hd + cardHTML(c); }).join("") + secSinavHTML();
   S.c.forEach(update);
   summary();
 }
