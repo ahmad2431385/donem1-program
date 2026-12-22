@@ -1650,7 +1650,10 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       <div class="fbody" id="stajBody"></div>
     </details>
 
-    <label class="small muted fl-yab" style="display:flex;gap:10px;align-items:center;padding:6px 4px;cursor:pointer"><input type="checkbox" id="foreignChk" style="width:22px;height:22px;flex:none;accent-color:var(--accent)"> Yabancı uyruklu öğrenciler için olan online dersleri de göster</label>
+    <div id="onlineSec" hidden>
+      <label class="small muted fl-yab" style="display:flex;gap:10px;align-items:center;padding:6px 4px;cursor:pointer"><input type="checkbox" id="onlineChk" style="width:22px;height:22px;flex:none;accent-color:var(--accent)"> Online dersleri de göster</label>
+      <label class="small muted fl-yab" style="display:flex;gap:10px;align-items:center;padding:6px 4px;cursor:pointer"><input type="checkbox" id="foreignChk" style="width:22px;height:22px;flex:none;accent-color:var(--accent)"> Uluslararası öğrenciler için olan online dersleri de göster</label>
+    </div>
 
 
     <p class="small muted panels-tip" id="panelsTip">💡 Bir bölümün başlığına <b>basılı tut</b>, sonra yukarı/aşağı sürükleyerek sırasını değiştir. <button type="button" class="linkbtn" id="panelsReset" hidden>Varsayılan sıraya dön</button></p>
@@ -2273,6 +2276,16 @@ const hitTag = t => t === "*" || (me && me.tags ? me.tags.includes(t) : matches(
 
 /* ---------- build a student's day ---------- */
 const byDate = arr => { const m = {}; for (const x of arr) (m[x.d] ||= []).push(x); return m; };
+// Kaynaktaki "yabancı uyruklu(lar)" / "for foreign students" ifadesi sitede "uluslararası öğrenci" diye gösterilir
+const ULUS = [[/yabanc[ıiIİ] uyruklu öğrenci/gi, "uluslararası öğrenci"], [/yabanc[ıiIİ] uyruklular/gi, "uluslararası öğrenciler"], [/for\s+foreign\s+students/gi, "for international students"]];
+const ulusMetin = t => ULUS.reduce((s, [re, y]) => s.replace(re, m => m === m.toLocaleUpperCase("tr") || m === m.toUpperCase() ? (/^for/i.test(y) ? y.toUpperCase() : y.toLocaleUpperCase("tr"))
+  : /^[A-Z]/.test(m) ? y.replace(/(^|\s)(\S)/g, (_, b, h) => b + h.toLocaleUpperCase(/^for/i.test(y) ? "en" : "tr")) : y), t);
+function ulusVeri(d){
+  for (const x of [...(d.events || []), ...(d.weekly || [])]) for (const k of ["t", "dl", "not"]) if (typeof x[k] === "string") x[k] = ulusMetin(x[k]);
+  return d;
+}
+const ulusDers = w => /ULUSLARARASI ÖĞRENCİ|FOR INTERNATIONAL STUDENTS/i.test(w.t);
+ulusVeri(D);
 let EV = byDate(D.events), UY = byDate(D.uyg), AM = byDate(D.amfi), CH = byDate(D.changes||[]);
 const TERM_START = "2026-09-28", TERM_END = "2027-06-11";
 
@@ -2305,11 +2318,13 @@ const sinavMi = (e, n) => e && (e.k === "exam" || e.us) ? !otherExam(e.t, n) : i
 const teyitler = () => (D.teyit || []).filter(t => hit(t.g));
 function sinavSaati(t){ const m = [...String(t || "").matchAll(/(\d{1,2})[.:](\d{2})/g)].pop(); return m ? `${m[1].padStart(2, "0")}:${m[2]}` : null; }
 const sinavAdi = t => String(t || "").replace(/\s*\(?\s*(SAAT:?\s*)?\d{1,2}[.:]\d{2}\s*\)?\s*$/i, "").trim() || String(t || "");
+// Seçmeli ders sınavları (ör. "Bağımlılık Seçmeli Ders Sınavı") yalnız Program sekmesinde görünür; yaklaşan sınavlarda gösterilmez
+const secmeliSinav = t => /SEÇMELİ DERS SINAV/.test(String(t || "").toLocaleUpperCase("tr"));
 function yaklasanSinavlar(data, test, n){
   const now = istNow().date, seen = new Map(), ex = [];
   const pool = data.events.filter(e => test(e.g)).concat((data.uyg || []).filter(u => /sınav/i.test(u.n) && test(u.g)).map(u => ({d:u.d, s:u.s, e:u.e, t:u.n, y:u.y, dl:u.dl, ad:u.ad, g:u.g})));
   for (const e of pool){
-    if (e.d < now || !sinavMi(e, n)) continue;
+    if (e.d < now || !sinavMi(e, n) || secmeliSinav(e.t)) continue;
     const ts = sinavSaati(e.t), t0 = sinavAdi(e.t);
     // programda yalnız "SINAV" yazıyor: hangi dilimin olduğu (İngilizce Tıp: sınav satırının adı "EXAMINATION", dersleri dilim sütununda)
     const t = (/^SINAV$/i.test(t0) || ((e.k === "exam" || e.us) && !String(t0).includes(e.dl))) && e.dl ? `${t0} · ${e.dl}` : t0;
@@ -2710,7 +2725,7 @@ function buildDay(date){
   if (date >= TERM_START && date <= TERM_END){
     const wd = (wday(date)+6)%7;
     if (!lectures.some(e => kindOf(e.t)==="hol") && lectures.length)
-      for (const w of (D.weekly||[]).filter(w => w.wd === wd && (foreign || !/YABANCI UYRUKLU|FOR\s+FOREIGN\s+STUDENTS/i.test(w.t))))
+      for (const w of (D.weekly||[]).filter(w => w.wd === wd && (ulusDers(w) ? foreign : online)))
         out.push({kind:"sec", online:true, s:w.s, e:w.e, title:w.t, raw:w.t, hoca:w.h, where:"Online", dilim:"Uzaktan eğitim", src:"Ders programı (her hafta)", note:w.not});
   }
   out.sort((a,b) => (toMin(a.s)??0)-(toMin(b.s)??0) || (toMin(a.e)??0)-(toMin(b.e)??0));
@@ -2817,7 +2832,7 @@ function chgText(c){
 }
 
 /* ---------- render: who / sync / now ---------- */
-let me = null, view = istNow().date, mode = store.get("mode")==="week" ? "week" : "day", foreign = store.get("yabanci")==="1";
+let me = null, view = istNow().date, mode = store.get("mode")==="week" ? "week" : "day", foreign = store.get("yabanci")==="1", online = store.get("online")==="1";   // online dersler varsayılan olarak gizli
 
 function renderWho(){
   const w = $("who"); w.hidden = false;
@@ -3074,6 +3089,7 @@ function renderMain(){
   $("weekGrid").hidden = mode!=="week";
   $("week").hidden = mode!=="day";
   $("datePick").value = view;
+  $("onlineSec").hidden = !(D.weekly||[]).length;   // haftalık online dersi olmayan dönemde seçenek görünmez
   const now = istNow();
   renderStajBox();
   if (mode==="day") renderDay(now); else renderWeekGrid(now);
@@ -3634,7 +3650,7 @@ async function hashNo(no, kdf){
 // Excel'de sayı olarak tutulan listelerde baştaki 0 düşer: numaralar 10 haneye tamamlanır
 const canon = no => { no = String(no||"").replace(/\D/g,""); return no.length >= 8 && no.length < 10 ? no.padStart(10,"0") : no; };
 function setData(nd, k){
-  D = nd; EV = byDate(D.events); UY = byDate(D.uyg||[]); AM = byDate(D.amfi||[]); CH = byDate(D.changes||[]);
+  D = ulusVeri(nd); EV = byDate(D.events); UY = byDate(D.uyg||[]); AM = byDate(D.amfi||[]); CH = byDate(D.changes||[]);
   SLOTS = [...new Set((D.secmeli||[]).map(x => x.s).filter(Boolean))].sort();
   dayCache.clear(); _myCh = null;
   const bs = $("brandSmall"); bs.dataset.prog = `İstanbul Tıp · Dönem ${dNo(k)} ${dEn(k) ? "İngilizce" : "Türkçe"}`;
@@ -3795,6 +3811,8 @@ $("loginForm").addEventListener("submit", async ev => {
   if (!r){ hataSay++; (window.KAYIT_Q = window.KAYIT_Q || []).push({olay:"başarısız giriş", denenen:canon(v).slice(0, 14), deneme:hataSay, sebep:"listede yok"}); $("loginErr").textContent = "Bu numara Dönem 1–6 Türkçe ve İngilizce Tıp öğrenci listelerinde bulunamadı. Rakamları kontrol et: numara 10 hanelidir."; return; }
   $("loginErr").textContent = ""; view = istNow().date; toProgram(); show(); (window.KAYIT_Q = window.KAYIT_Q || []).push({olay:"giriş", deneme:hataSay + 1}); hataSay = 0;
 });
+$("onlineChk").checked = online;
+$("onlineChk").onchange = e => { online = e.target.checked; store.set("online", online? "1":"0"); dayCache.clear(); renderMain(); renderHome(); };
 $("foreignChk").checked = foreign;
 $("foreignChk").onchange = e => { foreign = e.target.checked; store.set("yabanci", foreign? "1":"0"); dayCache.clear(); renderMain(); renderHome(); };
 $("vDay").onclick = () => { mode = "day"; store.set("mode","day"); renderMain(); };
@@ -4060,8 +4078,6 @@ const SD_EN = {1:{}, 2:{}, 3:{}};
   SD_EN[3][3002] = {v:"30 Mar (Bilimsel Okuma Yazma) · 1 Haz (Tıbbi Etik)", f:"16 Haz", b:"Kuramsal 9 Tem", k:"Vize 30 Mar, 1 Haz · Final 16 Haz",
     not:"İngilizce programda dönem sınavı ve bütünleme satırlarında bu dilimden yalnız Tıbbi Etik yazıyor; Bilimsel Okuma Yazma bölümünün final ve bütünleme tarihini teyit et."};
 }
-// Seçmeli ders sınavları: yalnız ders programında bu sınavları yazan dönemler (Türkçe ve İngilizce Tıp Dönem 1–2)
-for (const x of [SD_TR[1], SD_TR[2], SD_EN[1], SD_EN[2]]) x.sec = [["Bağımlılık (Prof. Dr. Gülsüm Nurhan İnce)", "30 Ara 12:30–13:30"], ["Prof. Dr. Dilek Şatana'nın seçmeli dersleri", "30 Ara 12:30–14:00"]];
 // Dönem 4–5: dilim adları İngilizce programdaki gibi (Türkçe büyük harfe çevrilmiş halleriyle eşleşir); sınav satırları programda Türkçe yazılıyor.
 // Dördüncü öğe: dersin kendi bitirme sınavı (Klinik Farmakoloji programda ayrı bir bitirme sınavı olarak yazılı)
 const KD_EN = {
@@ -4393,16 +4409,12 @@ function cardHTML(c){
   </div>
 </details>`;
 }
-const secSinavHTML = () => {
-  const L = SD[S.n] && SD[S.n].sec; if (!L) return "";
-  return `<h3 class="nt-gh">Seçmeli ders sınavları</h3><div class="nt-dt">${L.map(([a, b]) => `<div class="nt-dr"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("")}<div class="nt-dn">Yalnız bu dersleri seçtiysen seni ilgilendirir.</div></div>`;
-};
 const OPEN = new Set(), MORE = new Set();
 function renderList(){
   const ord = c => ({d:0, o:1, u:2}[c.g || "u"] ?? 2);
   S.c.sort((a, b) => ord(a) - ord(b));
   let last = "";
-  $("ntList").innerHTML = S.c.map(c => { const g = c.g || "u", hd = g !== last ? `<h3 class="nt-gh">${GROUPS[g]}</h3>` : ""; last = g; return hd + cardHTML(c); }).join("") + secSinavHTML();
+  $("ntList").innerHTML = S.c.map(c => { const g = c.g || "u", hd = g !== last ? `<h3 class="nt-gh">${GROUPS[g]}</h3>` : ""; last = g; return hd + cardHTML(c); }).join("");
   S.c.forEach(update);
   summary();
 }
