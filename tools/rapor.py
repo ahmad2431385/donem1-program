@@ -41,7 +41,7 @@ ADLAR = {
     (0, "amfi"): "Haftalık amfi programı",
     (2, "ogrenci"): "Öğrenci listesi", (2, "ders"): "Ders programı", (2, "uyg"): "Uygulama tablosu",
     (2, "dikey"): "Dikey Koridor 2 uygulama takvimi",
-    (2, "pdo"): "Metabolizma PDÖ listesi",
+    (2, "pdo"): "Metabolizma PDÖ listesi", (2, "pdo_telafi"): "Metabolizma PDÖ telafi listesi",
     (3, "ogrenci"): "Öğrenci listesi", (3, "ders_A"): "3A ders programı", (3, "ders_B"): "3B ders programı",
     (3, "hastabasi_A"): "Hasta başı · A grubu", (3, "hastabasi_B"): "Hasta başı · B grubu",
     (3, "mikpat_liste"): "Mikrobiyoloji-patoloji öğrenci listesi", (3, "mikpat_prog"): "Mikrobiyoloji-patoloji uygulama programı",
@@ -268,6 +268,8 @@ def topla(out, steps, mod, devam, kurallar):
             ekle(n, k, f"İndirilemedi ya da açılamadı ({hata_tr(e)[:160]}).",
                  (f"{dad(n)}{dek(n)} geri kalanı güncellendi; PDÖ grupları ve oturumları (eğitici, salon) önceki hâliyle kullanılıyor."
                   if k == "pdo" else
+                  f"{dad(n)}{dek(n)} geri kalanı güncellendi; PDÖ telafi oturumları önceki hâliyle kullanılıyor."
+                  if k == "pdo_telafi" else
                   f"{dad(n)}{dek(n)} geri kalanı güncellendi; Türkçe listede patoloji/mikrobiyoloji grubu olmayan öğrencilere "
                   "grubunu teyit etmesi için not gösteriliyor."
                   if k == "mikpat_liste_en" else

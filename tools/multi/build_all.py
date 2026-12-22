@@ -25,13 +25,15 @@ from multi import common  # noqa: E402
 from multi import d2 as d2mod  # noqa: E402
 from multi.eng import pdo2_notu  # noqa: E402
 from multi import degisim  # noqa: E402
+from multi import pdo_telafi  # noqa: E402
 
 SOURCES = {
     2: {"ogrenci": ("sheet", "1JKQHtNaOixMEVFfWKdo1vh2MKISbMaXMWQjDMl_gAAM"),
         "ders": ("sheet", "1JMxqm8dnckDKS_EVS6GFut2BDjS63khIjQEzVhAOrj8"),
         "uyg": ("sheet", "1SezCE6ZoHcNScL7Z1epqJQ9Q8B6GMFeO0ykp16Jr0rw"),
         "dikey": ("xlsx", "1-EigEZue7FVRoRxx0J_FXcZxypVbozVD"),   # Dikey Koridor 2 uygulama takvimi (konu/hoca/yer)
-        "pdo": ("xlsx", "1XCwSQVJ223NIv-ECBrr_7TFK2vZUMCFi")},    # Metabolizma dilimi PDÖ grup listesi (eğitici, salon)
+        "pdo": ("xlsx", "1XCwSQVJ223NIv-ECBrr_7TFK2vZUMCFi"),     # Metabolizma dilimi PDÖ grup listesi (eğitici, salon)
+        "pdo_telafi": ("xlsx", "1_Ic_THcHd64JJ6uKPS74VPTYTMgnNCru")},   # aynı dilimin PDÖ telafi listesi (Türkçe ve İngilizce Tıp birlikte)
     3: {"ogrenci": ("sheet", "1qL-nbVICZHUK6mKP1xSuYIZiUOD3V_YeKUxNNxYsn-g"),
         "ders_A": ("sheet", "1Wk9h1Z3duYvQRX-krrDQ2xHXbmWk0j-VPNPU5y5Aj7A"),
         "ders_B": ("sheet", "1wlquiW3pDRiHzNp8mfFdGGzudfwF_3nyvkkygmHG-nU"),
@@ -74,7 +76,7 @@ SOURCES_EN = {
            "rot": ("xlsx", "1bMuBo3T_oDyntux9ot4ktzAlhZGECI6P")},
 }
 AMFI = ("sheet", "1uCfBw8_mRI47Am2SrijTiOYP71jl1ZWatu26sXrJLJw")
-OPTIONAL = {(2, "dikey"), (2, "pdo"), ("i3", "mikpat_liste_en")}   # açılamazsa dönem yine derlenir, yalnız bu ek bilgi eksik kalır
+OPTIONAL = {(2, "dikey"), (2, "pdo"), (2, "pdo_telafi"), ("i3", "mikpat_liste_en")}   # açılamazsa dönem yine derlenir, yalnız bu ek bilgi eksik kalır
 TUM = {**SOURCES, **SOURCES_EN}
 
 
@@ -185,6 +187,18 @@ def main():
     # None: Dönem 2 bu sefer derlenemedi (o zaman önceki yayındaki notlar ve etiketler korunur: pdo2_eski)
     pdo2, pdo2_eski = None, set()
     pdo2_tr = None   # aynısı Türkçe Dönem 2 için (not Türkçe Dönem 3–6'ya düşer; Dönem 2 onlardan önce derlenir)
+    # Dönem 2 PDÖ telafi listesi: öğrencileri birden çok dönemde (Türkçe/İngilizce) kayıtlı; oturum hepsinin programına eklenir.
+    # Okunamazsa (None) önceki yayındaki telafi oturumları ve etiketleri korunur.
+    telafi, telafi_am, telafi_hata, telafi_eski = None, [], None, set()
+    try:
+        w = []
+        telafi = pdo_telafi.oku(src.get(2, "pdo_telafi", SOURCES[2]["pdo_telafi"]), w)
+        for x in w:
+            print("  uyarı: " + x)
+        telafi_am = common.amfi_rows(src.get(0, "amfi", AMFI), 2)[1]
+    except Exception as ex:  # noqa: BLE001
+        telafi_hata = str(ex)[:200]
+        print(f"  uyarı: PDÖ telafi listesi kullanılamadı: {telafi_hata[:120]}")
     # İngilizce Dönem 2 önce derlenir: notu başka İngilizce dönemlere düşer (sıra başka hiçbir şeyi etkilemez)
     for donem in sorted(TUM, key=lambda d: (d != "i2", sira(d))):
         if only and donem not in only:
@@ -246,6 +260,16 @@ def main():
                     data["pdoGroups"] = prev["pdoGroups"]
                     d2mod.pdo_bagla(data["events"], data["amfi"], data["pdoGroups"])
                     eski_pdo[2] = True
+            if donem not in (6, "i6"):
+                if telafi:
+                    n_tel = pdo_telafi.ekle(data, st, telafi, telafi_am, donem)
+                    if n_tel:
+                        warn.append(f"{n_tel} öğrenci Dönem 2 PDÖ telafi listesinde; oturumları programa eklendi")
+                elif prev:
+                    data["uyg"] = (data.get("uyg") or []) + [u for u in prev.get("uyg") or [] if u.get("tel")]
+                    telafi_eski.add(donem)
+            if donem == 2 and telafi_hata:
+                rp["istege_bagli"].setdefault("pdo_telafi", telafi_hata)
             if donem in (2, 3):  # seçmeli ders amfi listesi Dönem 1–3 için ortak; her dersin dönem kontenjanı ayrı
                 data["secmeli"] = [x for x in (d1.get("secmeli") or []) if x.get(f"d{donem}")]
                 data["secNot"] = d1.get("secNot") or ""
@@ -309,6 +333,8 @@ def main():
                     tags = [t for t in tags if not t.startswith("pdo:")] + [t for t in prev_ogr.get("sk", {}).get(h, {}).get(str(donem), []) if t.startswith("pdo:")]
                 if donem in pdo2_eski:    # İngilizce Dönem 2 bu sefer derlenemedi: önceki 'teyit:pdo2:' etiketleri
                     tags = tags + [t for t in prev_ogr.get("sk", {}).get(h, {}).get(str(donem), []) if t.startswith("teyit:pdo2:") and t not in tags]
+                if donem in telafi_eski:  # PDÖ telafi listesi bu sefer okunamadı: önceki telafi etiketleri
+                    tags = tags + [t for t in prev_ogr.get("sk", {}).get(h, {}).get(str(donem), []) if t.startswith(pdo_telafi.ETIKET) and t not in tags]
                 sk.setdefault(h, {})[str(donem)] = tags
         else:  # bu dönem yeniden derlenemedi: önceki dizindeki kayıtları taşı
             for h, recs in prev_ogr.get("sk", {}).items():
