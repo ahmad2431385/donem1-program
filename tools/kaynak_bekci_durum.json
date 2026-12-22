@@ -1,7 +1,6 @@
 {
- "zaman": "2026-12-22 11:02",
+ "zaman": "2026-12-22 14:02",
  "hata": [
-  "tr2: IncompleteRead(3639 bytes read, 132919 more expected)",
   "klasör tr1: HTTP Error 401: Unauthorized",
   "klasör tr5: İTF Danışmanlık: HTTP Error 401: Unauthorized",
   "klasör en1: List Of Practical Work: HTTP Error 404: Not Found",
@@ -10,13 +9,13 @@
   "klasör en3: General Information: HTTP Error 404: Not Found"
  ],
  "basarili": true,
- "son_basarili": "2026-12-22 11:02",
+ "son_basarili": "2026-12-22 14:02",
  "yeni": [
   {
-   "kimlik": "1rC23l59OLJJTPF0BkWbz_vPkQ-tyQE2x",
+   "kimlik": "1_Ic_THcHd64JJ6uKPS74VPTYTMgnNCru",
    "ad": "2026-2027 Dönem-2 Metabolizma-PDÖ Telafi.xlsx",
-   "yer": "en2: Timetable",
-   "kap": "1-aQHtpHGb_yofL9JoIFflGzlfWWlMvEa",
+   "yer": "tr2: Ders Programı",
+   "kap": "0B0n1up0LfB3RVTd6cm9MWVhrQjg",
    "tur": "dosya"
   }
  ],
