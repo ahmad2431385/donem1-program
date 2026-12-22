@@ -222,7 +222,7 @@ def haftalik(sheets):
     for w in out:
         if re.search(r"FOREIGN STUDENTS", w["t"], re.I) or any(re.sub(r"\s+FOR FOREIGN STUDENTS", "", o["t"], flags=re.I).rstrip(" I")
                                                                  == w["t"].rstrip(" I") and o is not w for o in out):
-            w["not"] = ("Bu dersin Türk öğrenciler ve yabancı uyruklu öğrenciler (FOR FOREIGN STUDENTS) için ayrı şubesi var; "
+            w["not"] = ("Bu dersin Türk öğrenciler ve uluslararası öğrenciler (FOR INTERNATIONAL STUDENTS) için ayrı şubesi var; "
                         "yalnız kayıtlı olduğun şubeye katılırsın. Hangisi olduğunu OBS'den teyit et.")
     return out
 

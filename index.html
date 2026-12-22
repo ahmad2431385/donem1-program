@@ -1648,7 +1648,10 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       <div class="fbody" id="stajBody"></div>
     </details>
 
-    <label class="small muted fl-yab" style="display:flex;gap:10px;align-items:center;padding:6px 4px;cursor:pointer"><input type="checkbox" id="foreignChk" style="width:22px;height:22px;flex:none;accent-color:var(--accent)"> Yabancı uyruklu öğrenciler için olan online dersleri de göster</label>
+    <div id="onlineSec" hidden>
+      <label class="small muted fl-yab" style="display:flex;gap:10px;align-items:center;padding:6px 4px;cursor:pointer"><input type="checkbox" id="onlineChk" style="width:22px;height:22px;flex:none;accent-color:var(--accent)"> Online dersleri de göster</label>
+      <label class="small muted fl-yab" style="display:flex;gap:10px;align-items:center;padding:6px 4px;cursor:pointer"><input type="checkbox" id="foreignChk" style="width:22px;height:22px;flex:none;accent-color:var(--accent)"> Uluslararası öğrenciler için olan online dersleri de göster</label>
+    </div>
 
 
     <p class="small muted panels-tip" id="panelsTip">💡 Bir bölümün başlığına <b>basılı tut</b>, sonra yukarı/aşağı sürükleyerek sırasını değiştir. <button type="button" class="linkbtn" id="panelsReset" hidden>Varsayılan sıraya dön</button></p>
@@ -2270,6 +2273,16 @@ const hitTag = t => t === "*" || (me && me.tags ? me.tags.includes(t) : matches(
 
 /* ---------- build a student's day ---------- */
 const byDate = arr => { const m = {}; for (const x of arr) (m[x.d] ||= []).push(x); return m; };
+// Kaynaktaki "yabancı uyruklu(lar)" / "for foreign students" ifadesi sitede "uluslararası öğrenci" diye gösterilir
+const ULUS = [[/yabanc[ıiIİ] uyruklu öğrenci/gi, "uluslararası öğrenci"], [/yabanc[ıiIİ] uyruklular/gi, "uluslararası öğrenciler"], [/for\s+foreign\s+students/gi, "for international students"]];
+const ulusMetin = t => ULUS.reduce((s, [re, y]) => s.replace(re, m => m === m.toLocaleUpperCase("tr") || m === m.toUpperCase() ? (/^for/i.test(y) ? y.toUpperCase() : y.toLocaleUpperCase("tr"))
+  : /^[A-Z]/.test(m) ? y.replace(/(^|\s)(\S)/g, (_, b, h) => b + h.toLocaleUpperCase(/^for/i.test(y) ? "en" : "tr")) : y), t);
+function ulusVeri(d){
+  for (const x of [...(d.events || []), ...(d.weekly || [])]) for (const k of ["t", "dl", "not"]) if (typeof x[k] === "string") x[k] = ulusMetin(x[k]);
+  return d;
+}
+const ulusDers = w => /ULUSLARARASI ÖĞRENCİ|FOR INTERNATIONAL STUDENTS/i.test(w.t);
+ulusVeri(D);
 let EV = byDate(D.events), UY = byDate(D.uyg), AM = byDate(D.amfi), CH = byDate(D.changes||[]);
 const TERM_START = "2026-09-28", TERM_END = "2027-06-11";
 
@@ -2709,7 +2722,7 @@ function buildDay(date){
   if (date >= TERM_START && date <= TERM_END){
     const wd = (wday(date)+6)%7;
     if (!lectures.some(e => kindOf(e.t)==="hol") && lectures.length)
-      for (const w of (D.weekly||[]).filter(w => w.wd === wd && (foreign || !/YABANCI UYRUKLU|FOR\s+FOREIGN\s+STUDENTS/i.test(w.t))))
+      for (const w of (D.weekly||[]).filter(w => w.wd === wd && (ulusDers(w) ? foreign : online)))
         out.push({kind:"sec", online:true, s:w.s, e:w.e, title:w.t, raw:w.t, hoca:w.h, where:"Online", dilim:"Uzaktan eğitim", src:"Ders programı (her hafta)", note:w.not});
   }
   out.sort((a,b) => (toMin(a.s)??0)-(toMin(b.s)??0) || (toMin(a.e)??0)-(toMin(b.e)??0));
@@ -2814,7 +2827,7 @@ function chgText(c){
 }
 
 /* ---------- render: who / sync / now ---------- */
-let me = null, view = istNow().date, mode = store.get("mode")==="week" ? "week" : "day", foreign = store.get("yabanci")==="1";
+let me = null, view = istNow().date, mode = store.get("mode")==="week" ? "week" : "day", foreign = store.get("yabanci")==="1", online = store.get("online")==="1";   // online dersler varsayılan olarak gizli
 
 function renderWho(){
   const w = $("who"); w.hidden = false;
@@ -3069,6 +3082,7 @@ function renderMain(){
   $("weekGrid").hidden = mode!=="week";
   $("week").hidden = mode!=="day";
   $("datePick").value = view;
+  $("onlineSec").hidden = !(D.weekly||[]).length;   // haftalık online dersi olmayan dönemde seçenek görünmez
   const now = istNow();
   renderStajBox();
   if (mode==="day") renderDay(now); else renderWeekGrid(now);
@@ -3629,7 +3643,7 @@ async function hashNo(no, kdf){
 // Excel'de sayı olarak tutulan listelerde baştaki 0 düşer: numaralar 10 haneye tamamlanır
 const canon = no => { no = String(no||"").replace(/\D/g,""); return no.length >= 8 && no.length < 10 ? no.padStart(10,"0") : no; };
 function setData(nd, k){
-  D = nd; EV = byDate(D.events); UY = byDate(D.uyg||[]); AM = byDate(D.amfi||[]); CH = byDate(D.changes||[]);
+  D = ulusVeri(nd); EV = byDate(D.events); UY = byDate(D.uyg||[]); AM = byDate(D.amfi||[]); CH = byDate(D.changes||[]);
   SLOTS = [...new Set((D.secmeli||[]).map(x => x.s).filter(Boolean))].sort();
   dayCache.clear(); _myCh = null;
   const bs = $("brandSmall"); bs.dataset.prog = `İstanbul Tıp · Dönem ${dNo(k)} ${dEn(k) ? "İngilizce" : "Türkçe"}`;
@@ -3790,6 +3804,8 @@ $("loginForm").addEventListener("submit", async ev => {
   if (!r){ hataSay++; (window.KAYIT_Q = window.KAYIT_Q || []).push({olay:"başarısız giriş", denenen:canon(v).slice(0, 14), deneme:hataSay, sebep:"listede yok"}); $("loginErr").textContent = "Bu numara Dönem 1–6 Türkçe ve İngilizce Tıp öğrenci listelerinde bulunamadı. Rakamları kontrol et: numara 10 hanelidir."; return; }
   $("loginErr").textContent = ""; view = istNow().date; toProgram(); show(); (window.KAYIT_Q = window.KAYIT_Q || []).push({olay:"giriş", deneme:hataSay + 1}); hataSay = 0;
 });
+$("onlineChk").checked = online;
+$("onlineChk").onchange = e => { online = e.target.checked; store.set("online", online? "1":"0"); dayCache.clear(); renderMain(); renderHome(); };
 $("foreignChk").checked = foreign;
 $("foreignChk").onchange = e => { foreign = e.target.checked; store.set("yabanci", foreign? "1":"0"); dayCache.clear(); renderMain(); renderHome(); };
 $("vDay").onclick = () => { mode = "day"; store.set("mode","day"); renderMain(); };
