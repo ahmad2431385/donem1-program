@@ -1155,6 +1155,8 @@ body[data-route="ana"] #homeView{display:flex}
 .hm-meta b{color:var(--ink);font-weight:600}
 .hm-meta .t{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
 .hm-meta .yer{display:inline-flex;align-items:center;gap:4px}.hm-meta .yer svg{color:var(--c)}
+.hm-tel,.hm-it .tx .hm-tel{display:inline-block;font-size:12px;font-weight:600;line-height:1.5;background:var(--warn-bg);color:var(--warn-ink);border-radius:6px;padding:0 7px}
+.hm-it .tx .hm-tel{margin-right:6px}
 .hm-prog{display:flex;align-items:center;gap:10px;margin:8px 0 0}
 .hm-bar{flex:1;height:6px;border-radius:99px;background:color-mix(in srgb,var(--c) 16%,transparent);overflow:hidden}
 .hm-bar i{display:block;height:100%;border-radius:99px;background:var(--c)}
@@ -1911,6 +1913,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
           <li><b>Şu an:</b> O anda süren dersiniz; saati, yeri ve dersin bitmesine ne kadar kaldığını gösteren çubuk. Ders yoksa sıradaki dersiniz ve ne zaman başlayacağı (ör. “45 dk sonra”, “Yarın”) görünür.</li>
           <li><b>Sağdaki ikonlar:</b> Harita ikonu dersin yapılacağı binayı haritada açar. Bilgi (i) ikonu dersin bütün bilgilerini (hocası dahil) açar; oradan Google Takvim'e ekleyebilirsiniz.</li>
           <li><b>Sıradaki / Ardından:</b> Kartın altında bir sonraki ders yazar; dokununca ayrıntısı açılır.</li>
+          <li><b>Telafi etiketi:</b> Telafi oturumlarında üstteki kartta ve günün listesinde sarı “Telafi” yazısı görünür.</li>
           <li><b>Değişiklik şeridi:</b> Son 48 saatte programınızda değişiklik olduysa mavi bir şerit çıkar; dokununca Program sekmesindeki değişiklik listesi açılır.</li>
           <li><b>Bugünün öğle yemeği:</b> Çapa Kampüsü yemekhanesinin o günkü öğle menüsü. “Yemek takvimini aç”a dokununca Yemek Takvimi açılır.</li>
           <li><b>Yaklaşan sınav:</b> En yakın sınavınız ve kaç gün kaldığı. Dokununca Sınav·Not sekmesi açılır.</li>
@@ -2749,6 +2752,8 @@ function buildDay(date){
   return merged;
 }
 const real = x => x.kind!=="lunch" && x.kind!=="free";
+// telafi oturumu mu: grubu ("Ortak Telafi", "A1 (telafi)"), başlığı ya da derleyicinin "Telafi oturumu …" notu söyler
+const telafiMi = x => real(x) && x.kind !== "hol" && (/telaf/i.test([].concat(x.grp || []).join(" ") + " " + (x.title || "")) || /^telafi/i.test(x.note || ""));
 
 /* ---------- changes ---------- */
 let _myCh = null;
@@ -2955,7 +2960,9 @@ function _renderHome(){
   const gunAdi = d => d === n.date ? "Bugün" : d === addDays(n.date, 1) ? "Yarın" : fmtDate(d);
   // harita ve ayrıntı sağda ikon; hocalar ayrıntıda görünür
   const acts = x => `<div class="hm-ics">${hmYerVar(x.where) ? `<button type="button" class="hm-ic pri" data-hmmap="${esc(x.where)}" aria-label="Haritada göster" title="Haritada göster">${HM_SVG.map}</button>` : ""}<button type="button" class="hm-ic" data-hmi="${ref(x)}" aria-label="Dersin ayrıntısı" title="Dersin ayrıntısı">${HM_SVG.info}</button></div>`;
-  const meta = x => `<div class="hm-meta"><span class="t">${esc(x.s || "")}${x.e ? " – " + esc(x.e) : ""}</span>${x.where ? `<span class="yer">${HM_SVG.pin}<b>${esc(x.where)}</b></span>` : ""}</div>`;
+  const tel = x => telafiMi(x) ? `<span class="hm-tel">Telafi</span>` : "";
+  const altMeta = x => x.where || telafiMi(x) ? `<span class="hm-meta">${tel(x)}${x.where ? `<span>${esc(x.where)}</span>` : ""}</span>` : "";
+  const meta = x => `<div class="hm-meta"><span class="t">${esc(x.s || "")}${x.e ? " – " + esc(x.e) : ""}</span>${tel(x)}${x.where ? `<span class="yer">${HM_SVG.pin}<b>${esc(x.where)}</b></span>` : ""}</div>`;
   let html = "";
   // şu an / sıradaki
   if (cur){
@@ -2968,7 +2975,7 @@ function _renderHome(){
       <h3>${esc(cur.title)}</h3>${meta(cur)}
       <div class="hm-prog"><div class="hm-bar" role="progressbar" aria-label="Dersin geçen süresi" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><span>${inWords(e0 - n.min)} kaldı</span></div>
       </div>${acts(cur)}</div>
-      ${after ? `<button type="button" class="hm-next" data-hmi="${ref(after)}"><span class="in"><span class="hm-lab">Sıradaki</span><b>${esc(after.title)}</b>${after.where ? `<span class="hm-meta"><span>${esc(after.where)}</span></span>` : ""}</span><span class="when">${esc(after.s || "")}${aDay !== n.date ? `<small>${esc(gunAdi(aDay))}</small>` : ""}</span></button>` : ""}
+      ${after ? `<button type="button" class="hm-next" data-hmi="${ref(after)}"><span class="in"><span class="hm-lab">Sıradaki</span><b>${esc(after.title)}</b>${altMeta(after)}</span><span class="when">${esc(after.s || "")}${aDay !== n.date ? `<small>${esc(gunAdi(aDay))}</small>` : ""}</span></button>` : ""}
     </section>`;
   } else if (next){
     const ne = nextDay === n.date ? `${inWords(toMin(next.s) - n.min)} sonra` : gunAdi(nextDay);
@@ -2978,7 +2985,7 @@ function _renderHome(){
       <span class="hm-lab">Sıradaki${TAG(next) ? " · " + esc(TAG(next).toLocaleLowerCase("tr")) : ""} · ${esc(ne)}</span>
       <h3>${esc(next.title)}</h3>${meta(next)}
       </div>${acts(next)}</div>
-      ${after ? `<button type="button" class="hm-next" data-hmi="${ref(after)}"><span class="in"><span class="hm-lab">Ardından</span><b>${esc(after.title)}</b>${after.where ? `<span class="hm-meta"><span>${esc(after.where)}</span></span>` : ""}</span><span class="when">${esc(after.s || "")}</span></button>` : ""}
+      ${after ? `<button type="button" class="hm-next" data-hmi="${ref(after)}"><span class="in"><span class="hm-lab">Ardından</span><b>${esc(after.title)}</b>${altMeta(after)}</span><span class="when">${esc(after.s || "")}</span></button>` : ""}
     </section>`;
   } else html += `<section class="hm-card hm-now"><span class="hm-lab">Şu an</span><h3>Yakında kayıtlı dersin yok</h3><div class="hm-meta"><span>Önümüzdeki üç haftada programında ders görünmüyor.</span></div></section>`;
   // bugün
@@ -2996,7 +3003,7 @@ function _renderHome(){
         const t = `<span class="tm">${esc(x.s || "")}${x.e ? `<small>${esc(x.e)}</small>` : ""}</span><span class="ln"></span>`;
         if (x.kind === "lunch") return `<div class="${cls}" style="--c:${c}">${t}<span class="tx"><b>Öğle arası</b></span></div>`;
         const alt = [TAG(x), x.where].filter(Boolean).join(" · ");
-        return `<button type="button" class="${cls}" style="--c:${c}" data-hmi="${ref(x)}">${t}<span class="tx"><b>${esc(x.title)}</b>${alt ? `<span>${esc(alt)}${on ? " · şu an" : ""}</span>` : ""}</span></button>`;
+        return `<button type="button" class="${cls}" style="--c:${c}" data-hmi="${ref(x)}">${t}<span class="tx"><b>${esc(x.title)}</b>${tel(x)}${alt ? `<span>${esc(alt)}${on ? " · şu an" : ""}</span>` : ""}</span></button>`;
       }).join("") : `<p class="hm-empty">Bugün programında ders yok.</p>`)
     + `<button type="button" class="hm-all" id="hmAll">Programın tamamı ${HM_SVG.go}</button></section>`;
   // değişiklikler
