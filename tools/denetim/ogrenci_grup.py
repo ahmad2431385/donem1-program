@@ -171,6 +171,17 @@ def main():
     pdo_oku("2", K("cache", "d2_pdo.xlsx"), lambda v: "pdo:" + v.lower() if re.fullmatch(r"[a-hA-H][1-9]", v) else "")
     pdo_oku("i1", K("cache", "i1_pdo.xlsx"), lambda v: (lambda m: "pdo:" + str(int(m.group(1))) if m else "")(re.fullmatch(r"(\d{1,2})\s*\.?\s*GRUP\w*", U(v))))
     pdo_oku("i2", K("cache", "i2_pdo.xlsx"), lambda v: (lambda m: "pdo:İ" + m.group(1) if m else "")(re.fullmatch(r"[İIi]\s*-?\s*([1-9])", v)))
+    # Dönem 2 PDÖ telafi listesi: Türkçe/İngilizce ve üst dönemler birlikte; öğrencinin Dönem 6 dışındaki her kaydında olmalı
+    ana = {d: set(v) for d, v in bek.items()}
+    pdo_oku("telafi", K("cache", "d2_pdo_telafi.xlsx"), lambda v: "pdotel:" + v.upper() if re.fullmatch(r"[a-hA-H][1-9]", v) else "")
+    tel = pdo.pop("telafi", {})
+    kayitsiz = [no for no in tel if not any(no in v for v in ana.values())]
+    if kayitsiz:
+        print(f"PDÖ telafi listesinde olup hiçbir öğrenci listesinde olmayan: {len(kayitsiz)}")
+    for d in ana:
+        if d not in ("1", "6", "i6"):
+            for no in ana[d]:
+                bek[d][no][0]["tel"] = sorted(tel.get(no, ()))
     for d, uyeler in pdo.items():
         for no, gs in uyeler.items():
             if no in bek.get(d, {}):
@@ -206,6 +217,11 @@ def main():
                     have = sorted(x for x in rec if isinstance(x, str) and x.startswith("pdo:"))
                     if have != v:
                         fark.append(("pdo", v, have))
+                    continue
+                if k == "tel":
+                    have = sorted(x for x in rec if isinstance(x, str) and x.startswith("pdotel:"))
+                    if have != v:
+                        fark.append(("tel", v, have))
                     continue
                 if k == 1 and v == "" and d == "2":   # alt grubu boş: kayıtta alt grup etiketi olmamalı
                     if any(re.fullmatch(r"[a-h]\d", x) for x in rec if isinstance(x, str)):

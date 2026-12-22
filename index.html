@@ -2589,7 +2589,8 @@ function buildDay(date){
   const PG = PGs.length ? PGs[0][1] : null;
   // tablodaki PDÖ satırları: PDÖ grubu bilinen öğrenciye PDÖ listesinden gelir; "G2" gibi tek bir PDÖ grubuna yazılmış satır
   // (ör. "UYGULAMA (PDÖ-G2 Grubu)") aynı adlı uygulama alt grubuyla karıştırılmaz
-  const prac = (UY[date] || []).filter(u => !(/PDÖ/i.test(u.n) && (PG || /^[A-H][1-4]$/i.test(String(u.g).trim()))) && hit(u.g));
+  // u.tel: Dönem 2 PDÖ telafi oturumu; öğrencinin kendi PDÖ grubundan bağımsızdır, yalnız telafi listesindekilere (etiket "pdotel:A1") yazılır
+  const prac = (UY[date] || []).filter(u => !(!u.tel && /PDÖ/i.test(u.n) && (PG || /^[A-H][1-4]$/i.test(String(u.g).trim()))) && hit(u.g));
   for (const [p, G] of PGs) for (const ss of G.ses) if (ss.d === date)
     prac.push({d:date, s:ss.s, e:ss.e, n:"PDÖ", hoca: ss.hoca || G.tutor, g:p, y: ss.y !== undefined ? ss.y : G.room,
       dl: ss.dl || G.dl || (me.en ? "" : "Yaşamın Moleküler Temelleri Dilimi"), pdoSub:true,
@@ -2609,8 +2610,8 @@ function buildDay(date){
       const a1 = toMin(ev.s), a2 = toMin(ev.e);
       // Dönem 3 mikrobiyoloji-patoloji programı ("ab") iki grubun ortak uygulama saatini kapsar: o gün yalnız B alt grupları
       // yazılıysa A grubunun aynı saatteki satırı da "uygulaman yok" olur
-      const covered = (UY[date] || []).some(u => overlap(a1, a2, toMin(u.s), toMin(u.e)) && (!aud || u.ab || [].concat(u.g).some(t => t === "*" || aud.includes(L(t)))))
-        || prac.some(u => overlap(a1, a2, toMin(u.s), toMin(u.e)))
+      const covered = (UY[date] || []).some(u => !u.tel && overlap(a1, a2, toMin(u.s), toMin(u.e)) && (!aud || u.ab || [].concat(u.g).some(t => t === "*" || aud.includes(L(t)))))
+        || prac.some(u => !u.tel && overlap(a1, a2, toMin(u.s), toMin(u.e)))
         || Object.values(D.pdoGroups || {}).some(pg => (pg.ses || []).some(ss => ss.d === date && overlap(a1, a2, toMin(ss.s), toMin(ss.e))));
       // mikrobiyoloji-patoloji alt grubu listede olmayan öğrenci: kendi grubunun alt gruplarına bu saatte uygulama varsa söylenir
       const mpYok = covered && me.d === 3 && !(me.tags || []).some(t => /^mp:/.test(t)) ? (UY[date] || []).filter(u => u.ab
@@ -2668,7 +2669,7 @@ function buildDay(date){
       // ttl: derleyicinin verdiği başlık (ör. PDÖ listesinde olmayan öğrencinin PDÖ oturumu); İngilizce Tıp Dönem 1 PDÖ grupları numaralı ("3. grup")
       title: u.ttl ? u.ttl : isPdo ? (u.pdoSub ? `PDÖ oturumu · ${/^\d+$/.test(u.g) ? u.g + ". grup" : u.g + " grubu"}` : `PDÖ oturumu (grup ${u.g})`) : (/uygulama|sınav/i.test(u.n) ? u.n : u.n + " uygulaması"),
       raw:u.n, hoca:u.hoca, konu:konuOf(u), dilim:u.dl, where: u.ttl ? (u.y || "Salonu PDÖ grubuna göre değişir") : isPdo && !u.pdoSub ? "PDÖ salonu – amfi programına bak" : (u.y || (u.pdoSub ? "Salonu PDÖ listesinde yazmıyor" : "Yeri fakülte sitesinde duyurulur")),
-      note, grp:u.g, src: u.pdoSub ? "PDÖ grup listesi" : "Uygulama tablosu", her: u.her, oturum: true});
+      note, grp: u.tel ? String(u.g[0]).slice(7) + " (telafi)" : u.g, src: u.tel ? "PDÖ telafi listesi" : u.pdoSub ? "PDÖ grup listesi" : "Uygulama tablosu", her: u.her, oturum: true});
   }
   // uygulamanın amfi programındaki salonları: aynı oturum birden çok salonda olabilir (Simülasyon Merkezi Salon 1 ve 2)
   const amRooms = new Map();
@@ -3549,6 +3550,7 @@ const LINKS = {
   2: [["Ders programı", "Dönem 2 Türkçe Tıp", GS("1JMxqm8dnckDKS_EVS6GFut2BDjS63khIjQEzVhAOrj8") + "/edit?gid=1884416610#gid=1884416610"], L_AMFI,
       ["Uygulama tablosu", "Gruplara göre uygulamalar", GS("1SezCE6ZoHcNScL7Z1epqJQ9Q8B6GMFeO0ykp16Jr0rw") + "/edit?gid=1779555249#gid=1779555249"],
       ["PDÖ programı", "Metabolizma Dilimi · gruplar, eğiticiler, salonlar", GF("1XCwSQVJ223NIv-ECBrr_7TFK2vZUMCFi")],
+      ["PDÖ telafi listesi", "Metabolizma Dilimi · 25 ve 28 Aralık", GF("1_Ic_THcHd64JJ6uKPS74VPTYTMgnNCru")],
       ["Öğrenci listesi", "Grup ve alt gruplar", GS("1JKQHtNaOixMEVFfWKdo1vh2MKISbMaXMWQjDMl_gAAM") + "/edit?gid=143571180#gid=143571180"],
       ["Sınav kuralları", "Dönem 2 · 2026–2027", "https://cdn.istanbul.edu.tr/FileHandler2.ashx?f=donem-2-sinav-kurallari-2026-2027.pdf"],
       ["Ders kredileri", "Dönem 2 Türkçe", GD("1QXtQAkRzbdWfWizpJ6sVdaNmyXSQPW8E_ow2WA6z0Lg") + "/edit?tab=t.0"]],
@@ -3584,6 +3586,7 @@ Object.assign(LINKS, {
   i2: [["Ders programı", "Dönem 2 İngilizce Tıp", GS("124piafnwwDABuaDRt_tiOHCQR72HwiYqw_lPxfn3GVU") + "/edit"], L_AMFI,
        ["Uygulama tablosu", "Practicum table · gruplara göre", GS("1SjEJVjfrmDqrCp2HWnsiz_eIlHO7xC5oELQWRqrKbzk") + "/edit"],
        ["PDÖ programı", "Metabolism · gruplar, eğiticiler, salonlar", GF("1iRwPw1T4BAre98WH4vog8FJrAGHZmj6e")],
+       ["PDÖ telafi listesi", "Metabolizma Dilimi · 25 ve 28 Aralık", GF("1_Ic_THcHd64JJ6uKPS74VPTYTMgnNCru")],
        ["Öğrenci listesi", "Grup ve alt gruplar", GF("1xLEHEnFMoVBK2MaAOAimI779PMneJMSv")],
        ["Sınav kuralları", "Dönem 2 İngilizce · 2026–2027", "https://cdn.istanbul.edu.tr/FileHandler2.ashx?f=term-ii-exam-rules-2026-2027.pdf"],
        ["Ders kredileri", "Dönem 2 İngilizce", GF("1giTg_T8DBeTQMqEqJ_f15tMinhk8A8J8")]],
@@ -3688,6 +3691,7 @@ function chipsOf(n, tags){
     if (n === 2 && x === "an:?") continue;   // anatomi salon listesinde yok: etiket gösterilmez
     if (/^teyit:|^kismi$/.test(x)) continue;   // İngilizce Tıp: "teyit et" notunun etiketi (notu hesabın altında yazılır)
     if (/^pdo:\d+$/.test(x)){ out.push(`PDÖ ${esc(x.slice(4))}. grup`); continue; }   // İngilizce Tıp Dönem 1: PDÖ grupları numaralı
+    if (/^pdotel:/.test(x)){ out.push(`PDÖ telafi ${esc(x.slice(7))}`); continue; }
     if (/^pdo:/.test(x)){ out.push(`PDÖ ${esc(x.slice(4))}`); continue; }
     if (/^İ\d$/.test(x)){ out.push(`Grup ${esc(x)}`); continue; }   // İngilizce Tıp Dönem 1–2 ana grupları (İ1, İ2)
     if (n === 2 && /^an:\d$/.test(x)){ out.push(`Anatomi ${esc(x.slice(3))}. grup`); continue; }

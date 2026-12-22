@@ -245,7 +245,15 @@ def _pdo_hucre(v, sira):
     """hücre -> (eğitici, salon); sira: 0 = ilk oturum, 1 = ikinci oturum"""
     lines = [clean(x) for x in str(v or "").split("\n") if clean(x)]
     hoca = next((x for x in lines if UNVAN.search(x)), "")
-    rest = [x for x in lines if x != hoca]
+    rest = []
+    for x in lines:
+        if x == hoca:
+            continue
+        # '1. Oturum: Hulusi Behçet Kütüphanesi' satırının altına yazılan 'Salon 3' o oturumun salonunun devamıdır
+        if rest and re.match(r"(?i)^salon\s*\d+$", x) and re.match(r"(?i)^(ilk|birinci|ikinci|[12]\.?)\s*oturum", rest[-1]):
+            rest[-1] += " " + x
+        else:
+            rest.append(x)
     salon = ""
     ot = [re.match(r"(?i)^(ilk|birinci|1\.?)\s*oturum\s*:?\s*(.*)$", x) or re.match(r"(?i)^(ikinci|2\.?)\s*oturum\s*:?\s*(.*)$", x) for x in rest]
     if any(ot):
