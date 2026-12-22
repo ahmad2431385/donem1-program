@@ -1918,15 +1918,15 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
           <li><b>Sıradaki / Ardından:</b> Kartın altında bir sonraki ders yazar; dokununca ayrıntısı açılır.</li>
           <li><b>Telafi etiketi:</b> Telafi oturumlarında üstteki kartta ve günün listesinde sarı “Telafi” yazısı görünür.</li>
           <li><b>Değişiklik şeridi:</b> Son 48 saatte programınızda değişiklik olduysa mavi bir şerit çıkar; dokununca Program sekmesindeki değişiklik listesi açılır.</li>
-          <li><b>Bugünün öğle yemeği:</b> Çapa Kampüsü yemekhanesinin o günkü öğle menüsü. “Yemek takvimini aç”a dokununca Yemek Takvimi açılır.</li>
+          <li><b>Bugünün öğle yemeği:</b> Çapa Kampüsü yemekhanesinin o günkü öğle menüsü. Saat 18.00'den sonra bir sonraki öğle yemeğinin menüsü görünür. “Yemek takvimini aç”a dokununca Yemek Takvimi açılır.</li>
           <li><b>Yaklaşan sınav:</b> En yakın sınavınız ve kaç gün kaldığı. Dokununca Sınav·Not sekmesi açılır.</li>
           <li><b>Hava:</b> Fatih'teki anlık hava, günün en yüksek ve en düşük sıcaklığı, yağış ihtimali. Dokununca Hava sekmesi açılır.</li>
-          <li><b>Bugün:</b> Günün bütün dersleri sırayla; biten dersler soluk, süren ders vurgulu görünür. Bir derse dokunursanız ayrıntısı açılır. Gün bitince bu liste sıradaki dersinizin olduğu günü (ör. “Yarın”) gösterir. “Programın tamamı” sizi Program sekmesine götürür.</li>
+          <li><b>Bugün:</b> Günün bütün dersleri sırayla; biten dersler soluk, süren ders vurgulu görünür. Bir derse dokunursanız ayrıntısı açılır. Gün bitince ve her durumda saat 18.00'den sonra bu liste sıradaki dersinizin olduğu günü (ör. “Yarın”) gösterir. “Programın tamamı” sizi Program sekmesine götürür.</li>
         </ul>
       </div></details>
       <details class="card ig-acc"><summary>Program sekmesi</summary><div>
         <ul class="ig-list">
-          <li><b>Gün / Hafta:</b> Programınızı günlük ya da haftalık görebilirsiniz. Oklarla gün ya da hafta değiştirir, “Tarihe git” ile istediğiniz güne gider, “Bugün” ile bugüne dönersiniz.</li>
+          <li><b>Gün / Hafta:</b> Programınızı günlük ya da haftalık görebilirsiniz. Oklarla gün ya da hafta değiştirir, “Tarihe git” ile istediğiniz güne gider, “Bugün” ile bugüne dönersiniz. Saat 18.00'den sonra bu sekme yarının dersleriyle açılır; yarın dersiniz yoksa sonraki ilk dersli gün açılır.</li>
           <li><b>Ders kartları:</b> Saat, ders türü (Amfi, Uygulama, PDÖ, Seçmeli, Sınav), dersin adı, hocası ve yeri yazar; uygulamaların konusu kaynakta yazıyorsa o da görünür (ör. Dönem 3 öğretim üyesi uygulamaları, hasta başı ve mikrobiyoloji-patoloji uygulamaları). Karta dokunursanız ayrıntıları açılır; oradan dersi Google Takvim'e ekleyebilirsiniz.</li>
           <li><b>Etiketler:</b> <i>Değişti</i>: o saatte programda son 48 saat içinde değişiklik oldu. <i>Teyit et</i>: bu oturum haftalık amfi programında grubunuza yazılı, ama ders programında yok; asıl programlardan teyit edin. <i>Telafi</i>: telafi oturumu. <i>Tüm gruplar</i>: bütün gruplara ortak oturum. “Uygulama saati – grubunuzun uygulaması yok”: tabloya göre o saatte size ait uygulama görünmüyor.</li>
           <li><b>Programında son değişiklikler:</b> Sayfanın en altındadır. Sizi ilgilendiren değişiklikler en fazla 48 saat burada durur. Bugüne ait olanlar, ilgili ders bitince kalkar.</li>
@@ -2833,6 +2833,18 @@ function chgText(c){
 
 /* ---------- render: who / sync / now ---------- */
 let me = null, view = istNow().date, mode = store.get("mode")==="week" ? "week" : "day", foreign = store.get("yabanci")==="1", online = store.get("online")==="1";   // online dersler varsayılan olarak gizli
+/* 18.00 kuralı: saat 18.00'den sonra ana ekrandaki günün dersleri ve Program sekmesi sonraki günü açar.
+   Sonraki gün = yarın; yarın ders yoksa (hafta sonu, tatil) sonraki ilk dersli gün. Dönem 6'da sonraki ilk iş günü. */
+const AKSAM = 18*60;
+function acilisGunu(n = istNow()){
+  if (!me || !D || n.min < AKSAM) return n.date;
+  const uygun = D6() ? d => wday(d) % 6 !== 0 : d => buildDay(d).some(x => real(x) && x.kind !== "hol");
+  for (let i = 1; i <= 21; i++){ const d = addDays(n.date, i); if (uygun(d)) return d; }
+  return addDays(n.date, 1);
+}
+let varsGun = view;   // Program'ın kendiliğinden açtığı gün; öğrenci başka gün seçtiyse (view !== varsGun) seçimi korunur
+function gunSifirla(){ view = varsGun = acilisGunu(); }
+function gunTazele(){ if (!me || view !== varsGun || acilisGunu() === view) return; gunSifirla(); renderMain(); }
 
 function renderWho(){
   const w = $("who"); w.hidden = false;
@@ -2964,7 +2976,7 @@ function _renderHome(){
   const dil = hmDilim(n.date, today);
   $("hmSub").textContent = `${DAYS[wday(n.date)]}, ${fmtDate(n.date, false)}${dil ? " · " + dil : ""}`;
   HMITEMS = [];
-  if (D6()){ $("hmBody").innerHTML = hmStaj(n) + (window.YemekUI ? window.YemekUI.homeCard(n.date) : ""); return; }
+  if (D6()){ $("hmBody").innerHTML = hmStaj(n) + (window.YemekUI ? window.YemekUI.homeCard(n.date, n.min >= AKSAM) : ""); return; }
   const ref = x => (HMITEMS.push(x), HMITEMS.length - 1);
   const cur = today.find(x => x.kind !== "hol" && toMin(x.s) <= n.min && n.min < toMin(x.e));
   let next = today.find(x => x.kind !== "hol" && toMin(x.s) > n.min), nextDay = n.date;
@@ -3004,9 +3016,9 @@ function _renderHome(){
     </section>`;
   } else html += `<section class="hm-card hm-now"><span class="hm-lab">Şu an</span><h3>Yakında kayıtlı dersin yok</h3><div class="hm-meta"><span>Önümüzdeki üç haftada programında ders görünmüyor.</span></div></section>`;
   // bugün
-  // gün bittiyse (ya da bugün ders yoksa) sıradaki dersin günü gösterilir
+  // 18.00'den sonra sonraki gün; daha erken: gün bittiyse (ya da bugün ders yoksa) sıradaki dersin günü gösterilir
   const bitmis = !today.some(x => x.kind !== "hol" && (!x.e || toMin(x.e) > n.min));
-  const LD = bitmis && next && nextDay !== n.date ? nextDay : n.date;
+  const LD = n.min >= AKSAM ? acilisGunu(n) : bitmis && next && nextDay !== n.date ? nextDay : n.date;
   const gunun = LD === n.date ? all : buildDay(LD), gercek = gunun.filter(real);
   const list = gunun.filter(x => x.kind !== "free");
   const cnt = {}; for (const x of gercek) if (x.kind !== "hol") cnt[x.kind] = (cnt[x.kind] || 0) + 1;
@@ -3019,7 +3031,7 @@ function _renderHome(){
         if (x.kind === "lunch") return `<div class="${cls}" style="--c:${c}">${t}<span class="tx"><b>Öğle arası</b></span></div>`;
         const alt = [TAG(x), x.where].filter(Boolean).join(" · ");
         return `<button type="button" class="${cls}" style="--c:${c}" data-hmi="${ref(x)}">${t}<span class="tx"><b>${esc(x.title)}</b>${tel(x)}${alt ? `<span>${esc(alt)}${on ? " · şu an" : ""}</span>` : ""}</span></button>`;
-      }).join("") : `<p class="hm-empty">Bugün programında ders yok.</p>`)
+      }).join("") : `<p class="hm-empty">${LD === n.date ? "Bugün" : "Yarın"} programında ders yok.</p>`)
     + `<button type="button" class="hm-all" id="hmAll">Programın tamamı ${HM_SVG.go}</button></section>`;
   // değişiklikler
   const ch = sonDegisiklikler();
@@ -3029,7 +3041,7 @@ function _renderHome(){
     html += `<button type="button" class="hm-chg" id="hmChg"><span class="ic">${HM_SVG.warn}</span><span><b>Programında ${ch.length} değişiklik var</b><small>${L.join(" · ")} · ayrıntı için dokunun</small></span><span class="ar">${HM_SVG.ar}</span></button>`;
   }
   // Yemek kartı: program değişikliklerinin hemen altında.
-  if (window.YemekUI) html += window.YemekUI.homeCard(n.date);
+  if (window.YemekUI) html += window.YemekUI.homeCard(n.date, n.min >= AKSAM);
   // yaklaşan sınav · hava
   const ex = hmSinav();
   let exH;
@@ -3056,10 +3068,13 @@ $("hmBody").addEventListener("click", e => {
   if (b.dataset.hmmap){ const q = b.dataset.hmmap; hmGit("#harita"); setTimeout(() => window.kampusBul && window.kampusBul(q), 450); return; }
   if (b.id === "hmExam") return hmGit("#notlar");
   if (b.id === "hmWx") return hmGit("#hava");
-  if (b.id === "hmAll"){ view = istNow().date; renderMain(); return hmGit("#program"); }
+  if (b.id === "hmAll"){ gunSifirla(); renderMain(); return hmGit("#program"); }
   if (b.id === "hmChg"){ hmGit("#program"); setTimeout(() => { const c = $("chgBox"); if (c && !c.hidden){ c.open = true; c.scrollIntoView({block:"start", behavior:"smooth"}); } }, 60); }
 });
 window.addEventListener("hm-route", () => { if (document.body.dataset.route === "ana") try { renderHome(); } catch(e){} });
+// Program sekmesine girince ya da uygulamaya dönünce açılacak gün yeniden belirlenir (sayfa gündüzden açık kalmış olabilir)
+window.addEventListener("hm-route", () => { if (document.body.dataset.route === "program") gunTazele(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) gunTazele(); });
 window.addEventListener("hm-yemek-data", () => { if (document.body.dataset.route === "ana") try { renderHome(); } catch(e){} });
 
 /* ---------- render: day & week ---------- */
@@ -3794,7 +3809,7 @@ function askDonem(no, ds){
 $("loginErr").addEventListener("click", async e => {
   const b = e.target.closest("[data-pd]"); if (!b || !pendingNo) return;
   const r = await login(pendingNo, b.dataset.pd);
-  if (r === true){ pendingNo = null; $("loginErr").textContent = ""; view = istNow().date; toProgram(); show(); (window.KAYIT_Q = window.KAYIT_Q || []).push("giriş"); }
+  if (r === true){ pendingNo = null; $("loginErr").textContent = ""; gunSifirla(); toProgram(); show(); (window.KAYIT_Q = window.KAYIT_Q || []).push("giriş"); }
   else if (r && r.error) $("loginErr").textContent = r.error;
 });
 renderSync(); renderStale();
@@ -3809,7 +3824,7 @@ $("loginForm").addEventListener("submit", async ev => {
   if (r && r.choose){ askDonem(r.no, r.choose); return; }
   if (r && r.error){ hataSay++; (window.KAYIT_Q = window.KAYIT_Q || []).push({olay:"başarısız giriş", denenen:canon(v).slice(0, 14), deneme:hataSay, sebep:r.sebep || "program yüklenemedi"}); if (window.KAYIT_VH) window.KAYIT_VH(r.error); $("loginErr").textContent = r.error; return; }
   if (!r){ hataSay++; (window.KAYIT_Q = window.KAYIT_Q || []).push({olay:"başarısız giriş", denenen:canon(v).slice(0, 14), deneme:hataSay, sebep:"listede yok"}); $("loginErr").textContent = "Bu numara Dönem 1–6 Türkçe ve İngilizce Tıp öğrenci listelerinde bulunamadı. Rakamları kontrol et: numara 10 hanelidir."; return; }
-  $("loginErr").textContent = ""; view = istNow().date; toProgram(); show(); (window.KAYIT_Q = window.KAYIT_Q || []).push({olay:"giriş", deneme:hataSay + 1}); hataSay = 0;
+  $("loginErr").textContent = ""; gunSifirla(); toProgram(); show(); (window.KAYIT_Q = window.KAYIT_Q || []).push({olay:"giriş", deneme:hataSay + 1}); hataSay = 0;
 });
 $("onlineChk").checked = online;
 $("onlineChk").onchange = e => { online = e.target.checked; store.set("online", online? "1":"0"); dayCache.clear(); renderMain(); renderHome(); };
@@ -5592,7 +5607,7 @@ $("bfAgain").addEventListener("click", () => { sifirla(); scrollTo(0, 0); });
 if (document.body.dataset.route === "bildir") turnstileHazirla();
 })();
 </script>
-<script src="yemek.js?v=20261209-live-refresh-1" defer></script>
+<script src="yemek.js?v=20261222-aksam-1" defer></script>
 <script src="canli.js?v=2" defer></script>
 </body>
 </html>

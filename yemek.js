@@ -17,14 +17,24 @@
   const byDate = () => new Map((DATA?.dates || []).map(x => [x.date,x]));
   const record = s => byDate().get(s) || null;
 
-  function homeCard(date) {
-    const lunch=record(date)?.meals?.lunch;
-    const items=Array.isArray(lunch) ? lunch : (Array.isArray(lunch?.items) ? lunch.items : null);
+  const lunchItems = date => { const l=record(date)?.meals?.lunch; return Array.isArray(l) ? l : (Array.isArray(l?.items) ? l.items : null); };
+  const addDays = (s,n) => { const d=parseISO(s); d.setDate(d.getDate()+n); return iso(d); };
+  // Akşam (18.00'den sonra) kart bir sonraki öğle yemeğini gösterir: menüsü olan ilk gün (hafta sonu ve tatil atlanır).
+  function nextLunch(today) {
+    const day=(DATA?.dates||[]).map(x=>x.date).filter(d=>d>today&&lunchItems(d)?.length).sort()[0]||addDays(today,1);
+    const title=day===addDays(today,1) ? "Yarının"
+      : new Intl.DateTimeFormat("tr-TR",day<=addDays(today,6)?{weekday:"long"}:{day:"numeric",month:"long",weekday:"long"}).format(parseISO(day));
+    return [day,title];
+  }
+
+  function homeCard(today, evening) {
+    const [date,when]=evening ? nextLunch(today) : [today,"Bugünün"];
+    const items=lunchItems(date), title=when+" öğle yemeği";
     const list=items?.length
       ? '<ul class="hm-lunch-list">'+items.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>'
       : '<p class="hm-lunch-meta">'+(error?"Yemek menüsü şu anda yüklenemiyor.":"Bu tarih için öğle menüsü erişilebilir kayıtlarda görünmüyor.")+'</p>';
-    return '<section class="hm-card hm-lunch" aria-label="Bugünün öğle yemeği">'+
-      '<div class="hm-lunch-head"><span class="hm-lunch-title">🍽️ Bugünün öğle yemeği</span><span class="hm-lab">Çapa</span></div>'+
+    return '<section class="hm-card hm-lunch" aria-label="'+title+'">'+
+      '<div class="hm-lunch-head"><span class="hm-lunch-title">🍽️ '+title+'</span><span class="hm-lab">Çapa</span></div>'+
       list+
       '<button type="button" class="ym-meal-link" data-yemek-go>Yemek takvimini aç <span aria-hidden="true">›</span></button></section>';
   }
