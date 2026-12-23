@@ -2910,8 +2910,8 @@ const HM_SVG = {
 // (İngilizce Tıp öğrencisinde grup kodu "İ1" Türkçe harf sayılmaz; Türkçe Tıp çıktısı değişmesin diye yalnız İngilizce Tıp'ta)
 const dilTr = t => /[ÇĞİÖŞÜçğıöşü]|SINAV|HAFTA|KURAMSAL|SAAT/i.test(window.PROG_EN ? String(t).replace(/İ(?=\d)/g, "") : t);
 const basHarf = (t, re) => { const tr = dilTr(t), up = s => tr ? s.toLocaleUpperCase("tr") : s.toUpperCase(), en = !tr && window.PROG_EN;
-  // İngilizce Tıp: rakamlı sözcük (grup kodu "İ1") ve Roma rakamı ("II") olduğu gibi kalır; boşluktan sonraki "(" ardındaki harf de büyür
-  const low = tr ? t.toLocaleLowerCase("tr") : !en ? t.toLowerCase() : t.replace(/[^\s(\/-]+/g, w => /\d|^(?:I{1,3}|IV|VI{0,3}|IX|X)$/.test(w) ? w : w.toLowerCase());
+  // Roma rakamı ("II") olduğu gibi kalır; İngilizce Tıp'ta rakamlı sözcük de (grup kodu "İ1"); boşluktan sonraki "(" ardındaki harf de büyür
+  const low = tr ? t.replace(/[^\s(\/-]+/g, w => /^(?:I{1,3}|IV|VI{0,3}|IX)$/.test(w) ? w : w.toLocaleLowerCase("tr")) : !en ? t.toLowerCase() : t.replace(/[^\s(\/-]+/g, w => /\d|^(?:I{1,3}|IV|VI{0,3}|IX|X)$/.test(w) ? w : w.toLowerCase());
   return low.replace(re || (en ? /(^|[\s(\/-])([^\s(\/-])/g : /(^|[\s(\/-])(\S)/g), (m, a, b) => a + up(b)); };
 const hmTitle = t => { t = String(t || "").trim(); return t && t === t.toLocaleUpperCase("tr") ? basHarf(t) : t; };
 const hmYerVar = w => !!w && !/amfi programına bak|duyurulur|web sitesi|online|uzaktan/i.test(w);
