@@ -1,5 +1,5 @@
 {
- "zaman": "2026-12-23 17:02",
+ "zaman": "2026-12-23 20:02",
  "hata": [
   "klasör tr1: HTTP Error 401: Unauthorized",
   "klasör tr5: İTF Danışmanlık: HTTP Error 401: Unauthorized",
@@ -9,7 +9,7 @@
   "klasör en3: General Information: HTTP Error 404: Not Found"
  ],
  "basarili": true,
- "son_basarili": "2026-12-23 17:02",
+ "son_basarili": "2026-12-23 20:02",
  "yeni": [],
  "kalkan": [],
  "eksik": []
