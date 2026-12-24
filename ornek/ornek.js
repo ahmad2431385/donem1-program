@@ -17,4 +17,7 @@ const D=(k,g,h)=>{const t=isi(g,h);if(/weather_code/.test(k))return kod(g);if(k=
 const L=k=>(q.get(k)||"").split(",").filter(Boolean),c={time:G+"T"+String(h0).padStart(2,"0")+":00"},hr={time:[]},dy={time:[]};L("current").forEach(k=>c[k]=D(k,0,h0));L("hourly").forEach(k=>hr[k]=[]);L("daily").forEach(k=>dy[k]=[]);
 for(let g=0;g<N;g++){dy.time.push(gun(g));L("daily").forEach(k=>dy[k].push(k==="sunrise"?gun(g)+"T08:25":k==="sunset"?gun(g)+"T17:39":D(k,g,/_min/.test(k)?3:15)));for(let h=0;h<24;h++){hr.time.push(gun(g)+"T"+String(h).padStart(2,"0")+":00");L("hourly").forEach(k=>hr[k].push(D(k,g,h)))}}
 return J({current:c,hourly:hr,daily:dy});};})();
-document.head.insertAdjacentHTML("beforeend",'<style>#logout,#staleBox,#footer,footer,[data-go="bildir"],[href="#bildir"]{display:none!important}</style>');
+document.head.insertAdjacentHTML("beforeend",'<style>#logout,#staleBox,#footer,footer{display:none!important}</style>');
+/* Geri bildirim: örnek kapanır, tanıtım sayfasındaki gerçek form açılır (örnekten sunucuya istek gitmez) */
+addEventListener("click",e=>{if(!e.target.closest||!e.target.closest('[data-go="bildir"],[href="#bildir"]'))return;e.preventDefault();e.stopImmediatePropagation();
+parent.document.getElementById("ornek").close();parent.location.hash="bildir";},true);
