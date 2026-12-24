@@ -13,7 +13,7 @@ alt grubudur, burada okunmaz.
 import re
 from collections import Counter
 
-from .common import cell, clean, low, up, parse_date, parse_time, time_range, en_title, amfi_rows, KaynakHatasi
+from .common import cell, clean, low, up, parse_date, parse_time, time_range, en_title, amfi_rows, KaynakHatasi, BIYOKIMYA_YER
 from .e2 import students, program
 from .eng import HARF, birlestir, ekle_not, dilim_duzelt, pdo_listesi, amfi_etiket
 
@@ -42,7 +42,7 @@ def _kat(y):
 
 
 def yerler(grid, warn):
-    """Tablonun üstündeki 'Uygulama Salon Bilgileri' ('Biyokimya : Temel Bilimler 3. kat') ve 'Beceri Laboratuarı Uygulama
+    """Tablonun üstündeki 'Uygulama Salon Bilgileri' ('Histoloji : Temel Bilimler -2. kat') ve 'Beceri Laboratuarı Uygulama
     Yerleri' ('1) Öğrenme | Amfi Programına bakınız.') -> {anahtar: (ad, yer, eğitici)}"""
     out = {}
     for r in grid[:40]:
@@ -61,6 +61,8 @@ def yerler(grid, warn):
             hoca, yer = m.group(1).strip(), m.group(2).strip()
         if re.search(r"amfi program", low(yer)):
             yer = "Amfi programına bak"
+        if _anahtar(ad) == "biyokimya":
+            yer = BIYOKIMYA_YER   # tabloda "3. kat" yazıyor, doğrusu 2. kat (common.py)
         out[_anahtar(ad)] = (ad, yer.strip(" ()"), hoca)
     return out
 
