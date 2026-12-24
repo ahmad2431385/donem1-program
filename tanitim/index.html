@@ -119,7 +119,7 @@ button,input{font:inherit;color:inherit}
 .hikaye{background:light-dark(#eef2f0,#141c19);padding-block:clamp(56px,7vw,96px)}
 .anlat h2+p{margin-top:14px;color:var(--muted)}.hafta-ust{color:var(--muted);margin-bottom:18px}.hafta-ust b{color:var(--ink)}
 .amfi .izgara{grid-template-columns:1.9fr repeat(3,1fr)}
-.basi .izgara{grid-template-columns:repeat(3,1fr)}.rota{grid-column:1/-1}.rota .izgara{grid-template-columns:.7fr repeat(5,1fr)}.dosyalar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:32px}
+.basi .izgara{grid-template-columns:repeat(3,1fr)}.pato .izgara{grid-template-columns:1.9fr 1fr 1fr}.donus .izgara{grid-template-columns:1fr 1.9fr}.dosyalar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:32px}
 .dosya{background:var(--field);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 16px 30px -22px rgba(5,59,46,.5)}
 .dosya b{display:flex;align-items:center;gap:9px;padding:10px 13px;font-size:15px;font-weight:600;border-bottom:1px solid var(--line)}
 .dosya b::before{content:"";width:13px;height:16px;border-radius:2px 5px 2px 2px;background:#1d7a48}
@@ -243,16 +243,17 @@ details p{padding-bottom:20px;color:var(--muted)}
 .ct-list{margin:18px 0 0}.ct-list>div{display:flex;flex-wrap:wrap;gap:4px 20px;padding-block:13px;border-top:1px solid var(--line)}.ct-list dt{flex:0 0 110px;color:var(--muted)}.ct-list dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 @media(min-width:901px){.bnav{padding-left:0}.bnav a:first-child{margin-left:-14px}}
 .fb{display:grid;gap:18px;margin-top:26px}.fb label{display:grid;gap:7px;font-weight:600}.fb :is(select,input,textarea){font:inherit;font-weight:400;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);width:100%;color:inherit}.fb textarea{min-height:130px;resize:vertical}.fb small{font-weight:400;color:var(--muted)}.fb .btn{justify-self:start}
-footer{background:var(--yesil);color:var(--yesil-ink);padding-block:48px 28px;font-size:16px}
-footer .w{display:grid;grid-template-columns:2fr 1fr 1.3fr 1fr;gap:32px 40px}
-.fm p{margin-top:14px;max-width:32ch;color:var(--yesil-muted)}
-footer nav{display:flex;flex-direction:column}footer nav b{margin-bottom:6px}
-footer nav a{text-decoration:none;padding-block:7px;color:#d8ebe3}footer nav a:hover{text-decoration:underline}
+footer{background:var(--yesil);color:var(--yesil-ink);padding-block:28px 22px;font-size:15.5px}
+footer .w{display:grid;grid-template-columns:1fr auto;gap:16px 40px;align-items:center}
+.fm p{margin-top:6px;font-size:14.5px;color:var(--yesil-muted)}
+footer nav{display:grid;grid-template-columns:repeat(3,auto);column-gap:36px}
+footer nav a{text-decoration:none;padding-block:9px;color:#d8ebe3}footer nav a:hover{text-decoration:underline}
 footer small{grid-column:1/-1;color:var(--yesil-muted);font-size:14px}
 
 @media(max-width:1180px){.capa{right:-60px}.ac>*{max-width:410px}}
 @media(max-width:560px){.basi .uz{display:none}}
-@media(max-width:380px){.dosyalar .dosya b{font-size:13px;letter-spacing:-.01em;gap:5px;padding-inline:8px}.dosya b::before{flex:none;width:11px}}
+@media(max-width:340px){.dosyalar .izgara{font-size:10.5px!important;white-space:nowrap}}
+@media(max-width:380px){.pato .izgara{grid-template-columns:2.2fr 1fr 1fr;font-size:12px}.dosyalar .dosya b{font-size:13px;letter-spacing:-.01em;gap:5px;padding-inline:8px}.dosya b::before{flex:none;width:11px}}
 @media(max-width:1080px){.olgu{grid-template-columns:1fr 1fr}.hafta{gap:9px;padding:14px}}
 @media(max-width:900px){
   body{font-size:16.5px}
@@ -269,7 +270,7 @@ footer small{grid-column:1/-1;color:var(--yesil-muted);font-size:14px}
   .gunluk{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:30px -20px 0;padding:0 calc(50vw - 122px) 26px;gap:20px}.gunluk::-webkit-scrollbar,.bnav::-webkit-scrollbar,.gunler::-webkit-scrollbar{display:none}
   .dur,.dur.sec{flex:0 0 244px;scroll-snap-align:center;transition:none}.dur img{border-radius:28px;border-width:7px}.dur time{text-align:center}
   .soz,.proje .w,.sorular,.asbas,.karsi,.olgu{grid-template-columns:minmax(0,1fr)}
-  .dosyalar{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.amfi .izgara{grid-template-columns:1.7fr 1fr 1fr}.amfi .az,.rota .az{display:none}.rota .izgara{grid-template-columns:.7fr repeat(3,1.2fr)}.dosya b{padding:9px 10px;font-size:14px;gap:7px}.izgara{font-size:12.5px}
+  .dosyalar{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.amfi .izgara{grid-template-columns:1.7fr 1fr 1fr}.amfi .az{display:none}.dosya b{padding:9px 10px;font-size:14px;gap:7px}.izgara{font-size:12.5px}
   .gunler{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}
   .gunler button{background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:8px 0;font-size:14px;line-height:1.3;cursor:pointer}.gunler b{display:block;font-size:18px}.gunler [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:light-dark(#fff,#06231a)}
   .hafta{display:block;padding:16px}.hafta>div:not(.acik){display:none}.hafta .acik{animation:belir .3s}.ders{font-size:16px;padding:11px 13px}.ders time,.ders small{font-size:14.5px}
@@ -283,7 +284,7 @@ footer small{grid-column:1/-1;color:var(--yesil-muted);font-size:14px}
   .ozellik{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.ozellik button{border:1.5px solid color-mix(in srgb,var(--as) 35%,transparent);border-radius:22px;padding:9px 14px;font-size:15.5px;flex:none}.ozellik b{margin:0;font-size:15.5px}.ozellik span{display:none}.ozellik button[aria-pressed=true]{border-radius:22px;border-color:#d49b1e}.ozellik::after{content:attr(data-a);flex:0 0 100%;min-height:3em;margin-top:6px;font-size:16px;line-height:1.5}.uclu+.ozellik{margin-top:0}
   .as .raf{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:20px;scrollbar-width:none;gap:18px;margin-inline:-20px;padding:0 20px 6px}.raf::-webkit-scrollbar{display:none}.raf li{flex:0 0 min(41vw,190px);scroll-snap-align:start}.cift{margin-inline:-9px}
   .soz{margin-top:44px;gap:26px}
-  footer .w{grid-template-columns:1fr 1fr}.fm{grid-column:1/-1}
+  footer{padding-block:22px 18px}footer .w{grid-template-columns:minmax(0,1fr);gap:12px}footer nav{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;border-block:1px solid rgba(255,255,255,.13);padding-block:6px}
 }
 @media(min-width:620px) and (max-width:900px){.gunluk{padding-inline:20px}.dur,.dur.sec{scroll-snap-align:start}.gunluk{scroll-padding-left:20px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -332,8 +333,8 @@ html:not(.uye) .uyeye,.uye .misafire{display:none!important}
 
 <section class="hikaye" id="nasil">
   <div class="w anlat" data-gor>
-    <h2>Yedi tablo, tek program</h2><p>Fakülte bütün programları yayımlıyor, ama bir öğrencinin haftası ayrı ayrı dosyalara dağılmış oluyor. Dersin saati bir dosyada, hangi amfide olduğu başka bir dosyada. Hemsefer bunları bir araya getirmeye çalışır; numaranı yazınca kendi derslerini görürsün.</p>
-    <div class="dosyalar"><div class="dosya" style="--s:0"><b>Ders programı</b><div class="izgara"><i></i><i>10.10</i><i>11.00</i><i>11.50</i><i>Çar</i><i></i><i>D2</i><i>D2</i><i>Per</i><i></i><i class=o>D2</i><i>D2</i></div></div><div class="dosya" style="--s:2"><b>Uygulamalar</b><div class="izgara"><i></i><i>16.12</i><i>17.12</i><i>18.12</i><i>08.30</i><i>D</i><i>E</i><i class=o>G</i><i>14.00</i><i></i><i></i><i>A</i></div></div><div class="dosya" style="--s:3"><b>Diseksiyon grupları</b><div class="izgara"><i></i><i>13.30</i><i>14.30</i><i>15.30</i><i>Sal</i><i>1</i><i>2</i><i>3</i><i>Per</i><i>2</i><i class=o>3</i><i>1</i></div></div><div class="dosya" style="--s:4"><b>PDÖ grupları</b><div class="izgara"><i>e1</i><i>e2</i><i>e3</i><i>e4</i><i>f1</i><i>f2</i><i>f3</i><i>f4</i><i class=o>g1</i><i>g2</i><i>g3</i><i>g4</i></div></div><div class="dosya amfi" style="--s:5"><b>Amfi programı</b><div class="izgara"><i></i><i class=az>10.10</i><i>11.00</i><i>11.50</i><i>Aziz Sancar</i><i class=az>D3</i><i class=o>D2</i><i>D2</i><i>Kemal Atay</i><i class=az>D3</i><i>D1</i><i>D1</i></div></div><div class="dosya basi" style="--s:6"><b><span>Hasta başı<span class="uz"> uygulaması</span></span></b><div class="izgara"><i></i><i>İç Hast.</i><i>Çocuk</i><i>Sal</i><i>B</i><i>A</i><i>Per</i><i class=o>A</i><i>B</i></div></div><div class="dosya rota" style="--s:7"><b>Rotasyon tablosu</b><div class="izgara"><i></i><i class=az>23 Kas</i><i>7 Ara</i><i>21 Ara</i><i>11 Oca</i><i class=az>25 Oca</i><i>A1-1A</i><i class=az>Genel Cerrahi</i><i class=o>Acil Cerrahi</i><i>Göğüs Hast.</i><i>Ortopedi</i><i class=az>Kadın Doğum</i><i>A1-1B</i><i class=az>Acil Cerrahi</i><i>Genel Cerrahi</i><i>Genel Cerrahi</i><i>Kadın Doğum</i><i class=az>Ortopedi</i></div></div><p>Hepsi fakültenin ayrı dosyalarından. Hasta başı uygulaması Dönem 3’ten, rotasyon tablosu Dönem 6’dan, öbürleri Dönem 2’den örnek. PDÖ, küçük grupta bir vaka üzerinden yapılan probleme dayalı öğrenme oturumudur. Tablolar temsilîdir.</p></div>
+    <h2>Sekiz tablo, tek program</h2><p>Fakülte bütün programları yayımlıyor, ama bir öğrencinin haftası ayrı ayrı dosyalara dağılmış oluyor. Dersin saati bir dosyada, hangi amfide olduğu başka bir dosyada. Hemsefer bunları bir araya getirmeye çalışır; numaranı yazınca kendi derslerini görürsün.</p>
+    <div class="dosyalar"><div class="dosya" style="--s:0"><b>Ders programı</b><div class="izgara"><i></i><i>10.10</i><i>11.00</i><i>11.50</i><i>Çar</i><i></i><i>D2</i><i>D2</i><i>Per</i><i></i><i class=o>D2</i><i>D2</i></div></div><div class="dosya" style="--s:2"><b>Uygulamalar</b><div class="izgara"><i></i><i>16.12</i><i>17.12</i><i>18.12</i><i>08.30</i><i>D</i><i>E</i><i class=o>G</i><i>14.00</i><i></i><i></i><i>A</i></div></div><div class="dosya" style="--s:3"><b>Diseksiyon grupları</b><div class="izgara"><i></i><i>13.30</i><i>14.30</i><i>15.30</i><i>Sal</i><i>1</i><i>2</i><i>3</i><i>Per</i><i>2</i><i class=o>3</i><i>1</i></div></div><div class="dosya" style="--s:4"><b>PDÖ grupları</b><div class="izgara"><i>e1</i><i>e2</i><i>e3</i><i>e4</i><i>f1</i><i>f2</i><i>f3</i><i>f4</i><i class=o>g1</i><i>g2</i><i>g3</i><i>g4</i></div></div><div class="dosya amfi" style="--s:5"><b>Amfi programı</b><div class="izgara"><i></i><i class=az>10.10</i><i>11.00</i><i>11.50</i><i>Aziz Sancar</i><i class=az>D3</i><i class=o>D2</i><i>D2</i><i>Kemal Atay</i><i class=az>D3</i><i>D1</i><i>D1</i></div></div><div class="dosya basi" style="--s:6"><b><span>Hasta başı<span class="uz"> uygulaması</span></span></b><div class="izgara"><i></i><i>İç Hast.</i><i>Çocuk</i><i>Sal</i><i>B</i><i>A</i><i>Per</i><i class=o>A</i><i>B</i></div></div><div class="dosya pato" style="--s:7"><b>Mikro-Pato grupları</b><div class="izgara"><i></i><i>8 Ara</i><i>10 Ara</i><i>Patoloji</i><i class=o>A1</i><i>A2</i><i>Mikrobiyoloji</i><i>A2</i><i>A1</i></div></div><div class="dosya donus" style="--s:8"><b>Rotasyon tablosu</b><div class="izgara"><i></i><i>A1-1A</i><i>7 Ara</i><i class=o>Acil Cerrahi</i><i>21 Ara</i><i>Göğüs Hast.</i></div></div><p>Hepsi fakültenin ayrı dosyalarından. Hasta başı ve Mikrobiyoloji-Patoloji (Mikro-Pato) uygulamaları Dönem 3’ten, rotasyon tablosu Dönem 6’dan, öbürleri Dönem 2’den örnek. PDÖ, küçük grupta bir vaka üzerinden yapılan probleme dayalı öğrenme oturumudur. Tablolar temsilîdir.</p></div>
   </div>
   <div class="w tek">
     <div class="olgu" data-gor>
@@ -604,10 +605,8 @@ html:not(.uye) .uyeye,.uye .misafire{display:none!important}
 <dialog id="lupa" aria-label="Büyütülmüş sayfa"><header><span>Kaydırarak inceleyebilirsin.</span><button type="button" id="lupaKapat">Kapat</button></header><div class="kay"><div></div></div></dialog>
 <dialog id="galeri" aria-label="Ekran görselleri"><header><span id="galeriAd"></span><button type="button" id="galeriKapat">Kapat</button></header><div class="serit" id="serit" tabindex="0"><figure><img src="ana.webp" width="780" height="1560" loading="lazy" alt="Güne bak"><figcaption>Sıradaki dersin, amfisi ve günün geri kalanı açılışta karşında.</figcaption></figure><figure><img src="alt.webp" width="780" height="1560" loading="lazy" alt="Aşağı kaydır"><figcaption>Öğle yemeği, yaklaşan sınavın ve hava durumu aynı ekranda.</figcaption></figure><figure><img src="prog.webp" width="780" height="1560" loading="lazy" alt="Dersini takip et"><figcaption>Amfi dersleri, uygulamalar ve küçük grup oturumları. O an süren ders işaretli.</figcaption></figure><figure><img src="harita.webp" width="780" height="1560" loading="lazy" alt="Binayı bul"><figcaption>Salonun adını yaz, Çapa’nın üç boyutlu haritası seni götürsün.</figcaption></figure><figure><img src="yemek.webp" width="780" height="1560" loading="lazy" alt="Yemeğe bak"><figcaption>Çapa yemekhanesinin kahvaltı, öğle ve akşam menüleri.</figcaption></figure><figure><img src="hava.webp" width="780" height="1560" loading="lazy" alt="Hava durumu"><figcaption>Günlük ve saatlik tahmin, şemsiye gerekir mi, ne giymeli.</figcaption></figure><figure><img src="not.webp" width="780" height="1560" loading="lazy" alt="Notunu hesapla"><figcaption>Sınav tarihlerin, harf notun ve genel ortalaman.</figcaption></figure><figure><img src="sayac.webp" width="780" height="1560" loading="lazy" alt="Çalışmaya otur"><figcaption>Pomodoro, geri sayım, çalışma grafiği ve ortam sesleri.</figcaption></figure></div><div class="oklar"><button type="button" id="gOnce" aria-label="Önceki görsel">‹</button><button type="button" id="gSonra" aria-label="Sonraki görsel">›</button></div></dialog>
 <footer><div class="w">
-  <div class="fm"><a class="marka" href="#ust"><img src="nabiz.svg" alt="">Hemsefer</a><p>İstanbul Tıp öğrencileri için ders programı, sınav, not ve kampüs yardımcısı.</p></div>
-  <nav aria-label="Bu sayfa"><b>Hemsefer</b><a href="#gun">Neler var</a><a href="#nasil">Nasıl çalışır</a><a href="#asiyan">AŞİYAN</a><a href="#sorular">Sorular</a></nav>
-  <nav aria-label="Yardım"><b>Yardım</b><a href="#hakkinda">Hemsefer nedir?</a><a href="#kilavuz">Kullanım kılavuzu</a><a href="#sss">Sık sorulan sorular</a><a href="#bildir">Hata bildir</a></nav>
-  <nav aria-label="Yasal ve iletişim"><b>Bilgi</b><a href="#iletisim">İletişim</a><a href="#yasal">Koşullar ve gizlilik</a></nav>
+  <div class="fm"><a class="marka" href="#ust"><img src="nabiz.svg" alt="">Hemsefer</a><p>İstanbul Tıp öğrenci asistanı</p></div>
+  <nav aria-label="Alt bağlantılar"><a href="#hakkinda">Hemsefer nedir?</a><a href="#kilavuz">Kullanım kılavuzu</a><a href="#sss">Sık sorulan sorular</a><a href="#bildir">Hata bildir</a><a href="#iletisim">İletişim</a><a href="#yasal">Koşullar ve gizlilik</a></nav>
   <small>© 2026 Hemsefer. Tüm hakları mahfuzdur.</small>
 </div></footer>
 
