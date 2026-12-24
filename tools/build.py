@@ -1,6 +1,7 @@
 """Build data.json for the personal schedule page from the four source files."""
 import argparse, csv, datetime as dt, hashlib, io, json, os, re, sys
 import openpyxl
+from multi.common import BIYOKIMYA_YER
 
 AP = argparse.ArgumentParser(description="Dönem 1 kişisel program verisini üretir")
 AP.add_argument("--data", default="/home/claude/data", help="ders.xlsx, uyg.xlsx, ogrenci.xlsx, amfi.json (yoksa amfi.csv) (+ isteğe bağlı pdo.xlsx, secmeli.csv)")
@@ -170,7 +171,7 @@ PLACES = [
     ("mikroskop", "Histoloji AD Uygulama Salonu – Temel Bilimler -2. kat"),
     ("biyoloji", "Temel Bilimler Binası, Tıbbi Biyoloji Pratik Salonu – Kat 2"),
     ("histoloji", "Temel Bilimler -2. kat"),
-    ("biyokimya", "Temel Bilimler 3. kat"),
+    ("biyokimya", BIYOKIMYA_YER),   # fakültenin tablosunda "3. kat" yazıyor, doğrusu 2. kat (multi/common.py)
     ("mikrobiyoloji", "Temel Bilimler Binası, Mikrobiyoloji Laboratuvarı – Kat 1"),
     ("fizyoloji", "Temel Bilimler -1. kat"),
     ("biyofizik", "Temel Bilimler -1. kat"),
