@@ -2,7 +2,7 @@
 
 Yükleme "başarılı" bitse de canlı sitenin eski hâlde kalması (önbellek, yarım yükleme, yanlış proje) fark edilmesin
 diye yayından hemen sonra:
-  1) https://hemsefer.com/ açılıyor mu, sayfa beklenen sayfa mı,
+  1) https://hemsefer.com/ ve giriş yapmamış ziyaretçinin yönlendirildiği /tanitim/ açılıyor mu, beklenen sayfa mı,
   2) durum.json'daki özet (hash) ve son kontrol saati yeni derlenen _site/durum.json ile aynı mı,
   3) her dönem için bir öğrencinin karmasıyla /api/donem/<n> isteği yapılır, gelen verinin özeti depodaki dosyayla
      aynı mı (numara kullanılmaz; karmalar ogr.json'dan).
@@ -39,6 +39,13 @@ def kontrol(site, kok):
             sorun.append(f"ana sayfa beklenen sayfa değil (HTTP {st})")
     except Exception as e:  # noqa: BLE001
         sorun.append(f"ana sayfa açılmadı ({str(e)[:80]})")
+    if os.path.exists(os.path.join(site, "tanitim", "index.html")):
+        try:
+            st, b = get("/tanitim/")
+            if st != 200 or b'id="gir"' not in b.replace(b"id=gir", b'id="gir"'):
+                sorun.append(f"tanıtım ve giriş sayfası beklenen sayfa değil (HTTP {st})")
+        except Exception as e:  # noqa: BLE001
+            sorun.append(f"tanıtım ve giriş sayfası açılmadı ({str(e)[:80]})")
     yerel = json.load(open(os.path.join(site, "durum.json"), encoding="utf-8"))
     try:
         canli = json.loads(get("/durum.json")[1])
