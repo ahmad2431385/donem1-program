@@ -169,3 +169,18 @@ def test_d1_uygulama_yeri_alt_dizgiyle_karismaz():
     # her yer anahtarı yalnız kendi adına eşlenir; başka bir anahtarın içinde geçip onun yerini almaz
     for k, yer in build.PLACES:
         assert build.place_for(k) == yer or any(k2 != k and k2 in k for k2, _ in build.PLACES), k
+
+
+def test_biyokimya_laboratuvari_2_katta():
+    """24 Aralık 2026: fakültenin uygulama tablosundaki "3. kat" yanlış; laboratuvar 2. katta."""
+    eski = sys.argv
+    sys.argv = ["build.py"]
+    try:
+        import build
+    finally:
+        sys.argv = eski
+    from multi import e1
+    assert build.place_for("Tıbbi Biyokimya") == "Temel Bilimler 2. kat"
+    Y = e1.yerler([["Biyokimya  : Temel Bilimler 3. kat "], ["Histoloji : Temel Bilimler -2. kat"]], [])
+    assert e1.yer_bul("Tıbbi Biyokimya", Y)[1] == "Temel Bilimler 2. kat"
+    assert e1.yer_bul("Histoloji", Y)[1] == "Temel Bilimler -2. kat"

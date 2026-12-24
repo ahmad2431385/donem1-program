@@ -614,3 +614,8 @@ def finish(data, prev, now):
     changes = [c for c in changes if c["at"][:10] >= cutoff and c["d"] >= today][:300]
     data.update({"hash": h, "built": built, "lastCheck": now.strftime("%Y-%m-%d %H:%M"), "changes": changes})
     return len(new_ch)
+
+
+# Biyokimya laboratuvarı Temel Bilimler'in 2. katında (site sahibi bildirdi, 24 Aralık 2026). Fakültenin Türkçe ve
+# İngilizce uygulama tablolarında "3. kat", İngilizce ders programının "UYGULAMA YERLERİ" sayfasında "2. kat" yazıyor.
+BIYOKIMYA_YER = "Temel Bilimler 2. kat"
