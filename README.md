@@ -11,4 +11,6 @@
 - `desc.json` – ders açıklamaları
 - `tools/build.py` – Dönem 1 kaynaklarından `data.json` üreten betik; `tools/multi/` – Dönem 2–5 derleyicileri
 
+**Tanıtım ve giriş sayfası:** Giriş yapmamış ziyaretçi `tanitim/` sayfasını görür; giriş oradan yapılır (eski giriş ekranı yedek olarak `/?giris`). "Hemsefer'i keşfet" sitenin kendisini `ornek/` klasöründeki sabit örnek veriyle açar.
+
 **Odak sayacı:** Programın "Sayaç" sekmesinde (kodu `sayac/` klasöründe).

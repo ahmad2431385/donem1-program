@@ -68,7 +68,7 @@ const hatalar = [];
 page.on("pageerror", e => hatalar.push(String(e.message || e)));
 await page.clock.install({ time: new Date(GUNLER[0] + "T09:00:00+03:00") });
 await page.addInitScript(() => { try { localStorage.setItem("yasalOkundu2", "1"); } catch (e) {} });
-await page.goto(URL_);
+await page.goto(URL_ + "?giris");
 await page.waitForFunction(() => window.__T, null, { timeout: 30000 });
 
 const M = s => s ? +s.slice(0, 2) * 60 + +s.slice(3, 5) : null;
