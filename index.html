@@ -1581,7 +1581,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
 @keyframes hrSol{from{opacity:0}}
 @keyframes hrSheet{from{transform:translateY(28px);opacity:0}}
 </style>
-<link rel="stylesheet" href="yemek.css?v=20261210-haber-yok">
+<link rel="stylesheet" href="yemek.css?v=20261226-vegan-1">
 </head>
 <body data-route="program" class="guest">
 <div class="wrap" id="wrap">
@@ -1941,7 +1941,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
           <li><b>Sıradaki / Ardından:</b> Kartın altında bir sonraki ders yazar; dokununca ayrıntısı açılır.</li>
           <li><b>Telafi etiketi:</b> Telafi oturumlarında üstteki kartta ve günün listesinde sarı “Telafi” yazısı görünür.</li>
           <li><b>Değişiklik şeridi:</b> Son 48 saatte programınızda değişiklik olduysa mavi bir şerit çıkar; dokununca Program sekmesindeki değişiklik listesi açılır.</li>
-          <li><b>Bugünün öğle yemeği:</b> Çapa Kampüsü yemekhanesinin o günkü öğle menüsü. Saat 18.00'den sonra bir sonraki öğle yemeğinin menüsü görünür. “Yemek takvimini aç”a dokununca Yemek Takvimi açılır.</li>
+          <li><b>Bugünün öğle yemeği:</b> Çapa Kampüsü yemekhanesinin o günkü öğle menüsü. Saat 18.00'den sonra bir sonraki öğle yemeğinin menüsü görünür. “Yemek takvimini aç”a dokununca Yemek Takvimi açılır. SKS vegan menü yayımladıysa <b>Vegan menü</b> düğmesi kartı vegan menüye çevirir; aynı düğmeyle normal menüye dönersiniz. Seçiminiz cihazınızda hatırlanır.</li>
           <li><b>Yaklaşan sınav:</b> En yakın sınavınız ve kaç gün kaldığı. Dokununca Sınav·Not sekmesi açılır.</li>
           <li><b>Hava:</b> Fatih'teki anlık hava, günün en yüksek ve en düşük sıcaklığı, yağış ihtimali. Dokununca Hava sekmesi açılır.</li>
           <li><b>Bugün:</b> Günün bütün dersleri sırayla; biten dersler soluk, süren ders vurgulu görünür. Bir derse dokunursanız ayrıntısı açılır. Gün bitince ve her durumda saat 18.00'den sonra bu liste sıradaki dersinizin olduğu günü (ör. “Yarın”) gösterir. “Programın tamamı” sizi Program sekmesine götürür.</li>
@@ -1986,6 +1986,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
         <ul class="ig-list">
           <li><b>Takvim:</b> Menüler ay ay görünür. ‹ › düğmeleriyle önceki ya da sonraki aya geçersiniz. Noktalı günler menü verisi olan günlerdir; bugün ayrıca işaretlidir.</li>
           <li><b>Gün seçme:</b> Bir güne dokunduğunuzda o günün kahvaltı, öğle ve akşam yemeği listelenir. Kaynakta bir öğün yoksa bu açıkça yazılır.</li>
+          <li><b>Vegan menü:</b> Üstteki düğme vegan ve normal menü arasında geçiş yapar. Seçim Ana ekrandaki yemek kartıyla ortaktır ve cihazınızda hatırlanır.</li>
           <li><b>Kaynak:</b> Menüler İstanbul Üniversitesi SKS'nin aylık yemek menüsünden her sabah alınır. Sayfanın altındaki bağlantıdan asıl menüye ulaşabilirsiniz; geçerli olan SKS'nin yayımladığı menüdür.</li>
         </ul>
       </div></details>
@@ -5630,7 +5631,7 @@ $("bfAgain").addEventListener("click", () => { sifirla(); scrollTo(0, 0); });
 if (document.body.dataset.route === "bildir") turnstileHazirla();
 })();
 </script>
-<script src="yemek.js?v=20261222-aksam-1" defer></script>
+<script src="yemek.js?v=20261226-vegan-1" defer></script>
 <script src="canli.js?v=2" defer></script>
 <!-- haber afişi: yeni tanıtım sayfası. Her cihazda ilk üç açılışta; tanıtım sayfasını görmüş olana hiç çıkmaz. -->
 <style>

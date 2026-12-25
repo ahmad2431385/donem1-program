@@ -18,6 +18,16 @@
   const record = s => byDate().get(s) || null;
 
   const lunchItems = date => { const l=record(date)?.meals?.lunch; return Array.isArray(l) ? l : (Array.isArray(l?.items) ? l.items : null); };
+  // Vegan menü SKS'de günde tek listedir (öğle). Seçim bu cihazda saklanır; ana ekran kartı ve Yemek Takvimi ortak kullanır.
+  const VEGAN_KEY="yemek_vegan";
+  let veganSecili=false;
+  try { veganSecili=localStorage.getItem(VEGAN_KEY)==="1"; } catch(e) {}
+  const veganItems = date => { const v=record(date)?.meals?.vegan; return Array.isArray(v?.items)&&v.items.length ? v.items : null; };
+  const veganVar = () => (DATA?.dates||[]).some(x=>x.meals?.vegan?.items?.length);
+  const veganAcik = () => veganSecili&&veganVar();   // kaynakta hiç vegan menü yoksa düğme çıkmaz, normal menü görünür
+  const veganBtn = () => veganVar()
+    ? '<button type="button" class="ym-vegan-btn" data-yemek-vegan>'+(veganSecili?"🍽️ Normal menü":"🌱 Vegan menü")+'</button>' : "";
+  const VEGAN_NOT="SKS'nin vegan listesi. Çapa'da verildiğini yemekhaneye sorun.";
   const addDays = (s,n) => { const d=parseISO(s); d.setDate(d.getDate()+n); return iso(d); };
   // Akşam (18.00'den sonra) kart bir sonraki öğle yemeğini gösterir: menüsü olan ilk gün (hafta sonu ve tatil atlanır).
   function nextLunch(today) {
@@ -29,13 +39,14 @@
 
   function homeCard(today, evening) {
     const [date,when]=evening ? nextLunch(today) : [today,"Bugünün"];
-    const items=lunchItems(date), title=when+" öğle yemeği";
+    const vegan=veganAcik(), items=vegan ? veganItems(date) : lunchItems(date);
+    const title=when+(vegan ? " vegan menüsü" : " öğle yemeği");
     const list=items?.length
       ? '<ul class="hm-lunch-list">'+items.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>'
-      : '<p class="hm-lunch-meta">'+(error?"Yemek menüsü şu anda yüklenemiyor.":"Bu tarih için öğle menüsü erişilebilir kayıtlarda görünmüyor.")+'</p>';
+      : '<p class="hm-lunch-meta">'+(error?"Yemek menüsü şu anda yüklenemiyor.":vegan?"Bu tarih için vegan menü yayımlanmamış.":"Bu tarih için öğle menüsü erişilebilir kayıtlarda görünmüyor.")+'</p>';
     return '<section class="hm-card hm-lunch" aria-label="'+title+'">'+
-      '<div class="hm-lunch-head"><span class="hm-lunch-title">🍽️ '+title+'</span><span class="hm-lab">Çapa</span></div>'+
-      list+
+      '<div class="hm-lunch-head"><span class="hm-lunch-title">'+(vegan?"🌱 ":"🍽️ ")+title+'</span><span class="hm-lab">Çapa</span></div>'+
+      list+(vegan&&items?'<p class="hm-lunch-meta">'+VEGAN_NOT+'</p>':"")+veganBtn()+
       '<button type="button" class="ym-meal-link" data-yemek-go>Yemek takvimini aç <span aria-hidden="true">›</span></button></section>';
   }
 
@@ -58,7 +69,7 @@
       if(day<1||day>count){cells+='<span class="ym-empty" aria-hidden="true"></span>';continue;}
       const d=y+"-"+String(m+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
       const entry=record(d);
-      const hasData=!!entry&&MEALS.some(([key])=>{const meal=entry.meals?.[key];return Array.isArray(meal)?meal.length:!!meal?.items?.length;});
+      const hasData=veganAcik() ? !!veganItems(d) : !!entry&&MEALS.some(([key])=>{const meal=entry.meals?.[key];return Array.isArray(meal)?meal.length:!!meal?.items?.length;});
       cells+='<button type="button" class="ym-day'+(hasData?" has-data":"")+'" data-ym-day="'+d+'" aria-pressed="'+(d===selected?"true":"false")+'"'+(d===today?' aria-current="date"':"")+' aria-label="'+esc(fmtDate(d))+(hasData?", menü verisi var":"")+'">'+day+'</button>';
     }
     return '<section class="card ym-calendar" aria-label="Yemek takvimi"><div class="ym-monthbar">'+
@@ -72,13 +83,15 @@
   function render() {
     if(document.body.dataset.route!=="yemek") return;
     const entry=record(selected);
-    const meals=MEALS.map(([key,title])=>mealHTML(key,title,entry?.meals?.[key])).join("");
+    const vegan=veganAcik();
+    const meals=vegan ? mealHTML("vegan","🌱 Vegan menü",entry?.meals?.vegan)+'<p class="ym-status">'+VEGAN_NOT+'</p>'
+      : MEALS.map(([key,title])=>mealHTML(key,title,entry?.meals?.[key])).join("");
     const monthlySource=(DATA?.source||[]).find(s=>/Aylık yemek menüsü/i.test(s.name)) || (DATA?.source||[])[0];
     const sourceLink=monthlySource
       ? '<section class="ym-sources" aria-label="Kaynak"><a href="'+esc(monthlySource.url)+'" target="_blank" rel="noopener">'+esc(monthlySource.name)+' ↗</a></section>'
       : "";
-    view.innerHTML='<header class="ym-intro"><h2>Yemek Takvimi</h2><p>Çapa Kampüsü · Kahvaltı, öğle ve akşam yemeği</p></header>'+
-      calendarHTML()+'<div class="ym-selected"><div><h3>'+esc(fmtDate(selected))+'</h3><p>Seçili günün üç öğünü</p></div></div>'+
+    view.innerHTML='<header class="ym-intro"><h2>Yemek Takvimi</h2><p>'+(vegan?"SKS vegan menüsü":"Çapa Kampüsü · Kahvaltı, öğle ve akşam yemeği")+'</p>'+veganBtn()+'</header>'+
+      calendarHTML()+'<div class="ym-selected"><div><h3>'+esc(fmtDate(selected))+'</h3><p>'+(vegan?"Seçili günün vegan menüsü":"Seçili günün üç öğünü")+'</p></div></div>'+
       '<div class="ym-meals">'+meals+'</div>'+sourceLink;
   }
 
@@ -97,6 +110,16 @@
   });
 
   document.addEventListener("click",event=>{
+    const vb=event.target.closest("[data-yemek-vegan]");
+    if(vb){
+      const kap=vb.closest("#yemekView") ? "#yemekView" : ".hm-lunch";
+      veganSecili=!veganSecili;
+      try { localStorage.setItem(VEGAN_KEY,veganSecili?"1":"0"); } catch(e) {}
+      window.dispatchEvent(new Event("hm-yemek-data"));   // ana ekran kartı
+      render();
+      document.querySelector(kap+" [data-yemek-vegan]")?.focus({preventScroll:true});
+      return;
+    }
     if(!event.target.closest("[data-yemek-go]")) return;
     if(location.hash!=="#yemek") location.hash="#yemek";
   });
