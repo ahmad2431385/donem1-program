@@ -22,7 +22,7 @@ const GUNLER = arg("gun", "2026-12-10,2026-12-11,2026-12-12").split(",");
 const YALNIZ = arg("yalniz", "") ? new Set(arg("yalniz").split(",")) : null;
 
 const dir = mkdtempSync(join(tmpdir(), "hs-ana-"));
-for (const f of ["index.html", "data.json", "desc.json", "manifest.json", "yemek.json", "yemek.css", "yemek.js", "canli.js", "kampus.json",
+for (const f of ["index.html", "data.json", "desc.json", "manifest.json", "yemek.json", "yemek.css", "yemek.js", "ezan.json", "ezan.css", "ezan.js", "canli.js", "kampus.json",
   ...["2", "3", "4", "5", "6"].map(n => `d${n}.json`), ...["1", "2", "3", "4", "5", "6"].map(n => `i${n}.json`)])
   if (existsSync(join(SITE, f))) cpSync(join(SITE, f), join(dir, f));
 const ISARET = 'window.dispatchEvent(new Event("prog-ready"));';

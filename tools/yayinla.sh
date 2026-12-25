@@ -4,7 +4,7 @@
 # Küçültme ya da karıştırma başarısız olursa sayfa bir önceki hâliyle (okunur ama çalışır) yayınlanır.
 set -uo pipefail
 rm -rf _site && mkdir _site
-cp index.html yemek.json yemek.css yemek.js canli.js data.json desc.json manifest.json icon-180.png icon-512.png icon-maskable-512.png icon.svg .nojekyll _site/
+cp index.html yemek.json yemek.css yemek.js ezan.json ezan.css ezan.js canli.js data.json desc.json manifest.json icon-180.png icon-512.png icon-maskable-512.png icon.svg .nojekyll _site/
 for f in ogr.json d2.json d3.json d4.json d5.json d6.json i1.json i2.json i3.json i4.json i5.json i6.json kampus.json; do [ -f "$f" ] && cp "$f" _site/; done
 [ -d img ] && cp -r img _site/
 # Pages yönlendirme/başlık kuralları (yoksa atlanır)
