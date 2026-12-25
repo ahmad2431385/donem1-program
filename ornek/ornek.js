@@ -8,7 +8,7 @@ Object.defineProperty(window,"localStorage",{configurable:true,value:{getItem:k=
 window.fetch=(u,o)=>{const s=String(u&&u.url||u),p=new URL(s,location.href);
 if(p.origin===location.origin){const d=p.pathname.slice(1);
 if(d==="api/ogrenci")return J({"2":["G","g1","pdo:g1","an:3"]});if(d.startsWith("api/donem/"))return F("/ornek/d2.json",o);
-if(/^(durum|desc|yemek)\.json$/.test(d))return F("/ornek/"+d,o);if(d.startsWith("api/"))return Promise.resolve(new Response("{}",{status:403}));return F(u,o);}
+if(/^(durum|desc|yemek|ezan)\.json$/.test(d))return F("/ornek/"+d,o);if(d.startsWith("api/"))return Promise.resolve(new Response("{}",{status:403}));return F(u,o);}
 if(p.hostname!=="api.open-meteo.com")return F(u,o);
 /* hava: örnek gün için üretilmiş değerler */
 const q=new URL(s).searchParams,N=+(q.get("forecast_days")||7),G=new Date(Date.now()+108e5).toISOString().slice(0,10),gun=i=>new Date(Date.parse(G)+i*864e5).toISOString().slice(0,10),h0=+new Date(Date.now()+108e5).toISOString().slice(11,13);

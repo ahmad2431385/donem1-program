@@ -1,0 +1,81 @@
+name: Ezan vakitlerini otomatik güncelle
+
+# Diyanet'in İstanbul namaz vakitleri (yıllık tablo) → ezan.json. Vakitler yıl içinde değişmez; haftada bir bakmak
+# yeni yılın tablosu yayımlanınca onu almaya yeter.
+on:
+  schedule:
+    # Her Pazartesi 04.20 İstanbul saati (01.20 UTC)
+    - cron: "20 1 * * 1"
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - "tools/ezan_guncelle.py"
+      - ".github/workflows/ezan-guncelle.yml"
+
+permissions:
+  contents: write
+  issues: write   # güncellenemezse sorun kaydı (e-posta)
+
+concurrency:
+  group: ezan-vakitleri
+  cancel-in-progress: false
+
+jobs:
+  ezan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Diyanet'in vakitlerini oku
+        run: |
+          for i in 1 2 3; do python tools/ezan_guncelle.py && exit 0; echo "okunamadı, yeniden deneniyor ($i)"; sleep $((i * 20)); done
+          exit 1
+      - name: Değişiklik varsa kaydet
+        run: |
+          if git diff --quiet -- ezan.json; then
+            echo "Vakitler değişmemiş; yayın gerekmiyor."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ezan.json
+          git commit -m "Ezan vakitleri otomatik güncellendi"
+          for i in 1 2 3 4; do
+            git push origin HEAD:main && exit 0
+            echo "itme reddedildi, main'in üzerine alınıp yeniden deneniyor ($i)"; sleep $((i * 5))
+            git pull --rebase -q origin main   # ezan.json'a yalnız bu iş akışı yazar: çakışma olmaz
+          done
+          exit 1
+
+      # Bildirim: vakitler okunamazsa depoda sorun kaydı açılır (GitHub e-posta atar); yeniden okununca kapanır.
+      # (Kod değişikliğiyle tetiklenen denemelerde bildirim yapılmaz.)
+      - name: Bildirim
+        if: always() && github.event_name != 'push'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SONUC: ${{ job.status }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          R = os.environ["GITHUB_REPOSITORY"]; T = os.environ["GITHUB_TOKEN"]; sahip = os.environ.get("GITHUB_REPOSITORY_OWNER", "")
+          def gh(m, p, b=None):
+              q = urllib.request.Request(f"https://api.github.com/repos/{R}{p}", method=m, data=json.dumps(b).encode() if b is not None else None,
+                                         headers={"Authorization": f"Bearer {T}", "Accept": "application/vnd.github+json", "Content-Type": "application/json"})
+              with urllib.request.urlopen(q, timeout=30) as r:
+                  t = r.read(); return json.loads(t) if t else None
+          IS = "<!-- hemsefer-ezan -->"; url = f"https://github.com/{R}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+          acik = [i for i in gh("GET", "/issues?state=open&per_page=100") or [] if "pull_request" not in i and IS in (i.get("body") or "")]
+          if os.environ["SONUC"] != "success" and not acik:
+              gh("POST", "/issues", {"title": "Hemsefer: ezan vakitleri güncellenemedi", "body": f"@{sahip} Diyanet'in İstanbul namaz vakitleri okunamadı; Ezan Vakti "
+                 f"kayıtlı vakitlerle çalışmayı sürdürüyor (yıl sonuna kadarki vakitler kayıtlıdır). Diyanet sayfasının düzeni değişmiş olabilir.\n\nGünlük: {url}\n\n{IS}"})
+          elif os.environ["SONUC"] == "success":
+              for i in acik:
+                  gh("POST", f"/issues/{i['number']}/comments", {"body": f"@{sahip} ✅ Giderildi: ezan vakitleri yeniden okundu. {url}"})
+                  gh("PATCH", f"/issues/{i['number']}", {"state": "closed", "state_reason": "completed"})
+          PY

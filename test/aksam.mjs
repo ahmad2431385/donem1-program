@@ -17,7 +17,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const arg = (k, v) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : v; };
 const SITE = arg("site", ".");
 const dir = mkdtempSync(join(tmpdir(), "hs-aksam-"));
-for (const f of ["data.json", "desc.json", "manifest.json", "yemek.css", "yemek.js", "canli.js", "kampus.json",
+for (const f of ["data.json", "desc.json", "manifest.json", "yemek.css", "yemek.js", "ezan.json", "ezan.css", "ezan.js", "canli.js", "kampus.json",
   ...["2", "3", "4", "5", "6"].map(n => `d${n}.json`), ...["1", "2", "3", "4", "5", "6"].map(n => `i${n}.json`)])
   if (existsSync(join(SITE, f))) cpSync(join(SITE, f), join(dir, f));
 const ISARET = 'window.dispatchEvent(new Event("prog-ready"));';
