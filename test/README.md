@@ -19,6 +19,7 @@ derleyicinin fonksiyonlarını kullanmaz. Hiçbiri öğrenci numarası ya da ad�
 | `test/arayuz_dokum.mjs` | Sayfayı gerçek tarayıcıda açar, ogr.json'daki her farklı öğrenci kaydıyla (sahte numarayla) giriş yapar ve öğrencinin bütün yıl boyunca gördüğü günleri, yaklaşan sınavları ve Sınav·Not verisini JSON'a yazar. Diğer denetimlerin girdisidir; iki dökümün farkı bir kod değişikliğinin neyi değiştirdiğini gösterir. |
 | `test/ana_ekran.mjs` | Ana ekrandaki "Şu an / Sıradaki / Ardından" kartını her kayıt için her dersin başladığı ve bittiği dakikada (ve bir dakika öncesinde) kontrol eder. |
 | `test/aksam.mjs` | 18.00 kuralını her dönemden bir kayıtla denetler: 18.00'den sonra öğle yemeği kartı, günün dersleri, Program sekmesi ve "Programın tamamı" sonraki günü gösterir. |
+| `test/vegan.mjs` | Vegan menü düğmesini uydurma menüyle denetler: kart ve Yemek Takvimi ortak seçimi gösterir, seçim hatırlanır, vegan verisi yoksa düğme çıkmaz. |
 | `test/ezan.mjs` | Ezan kartı ve sekmesi: sıradaki vakit, geri sayım, Ramazan kutusu, 30 günlük tablo, gün dönümü. `--resim <klasör>` telefon görüntülerini kaydeder. |
 | `tools/denetim/ogrenci_grup.py` | Bütün öğrenci listeleri ve PDÖ listeleri → ogr.json: her numaranın kaydı var mı, grupları kaynaktakiyle aynı mı. |
 | `tools/denetim/ders_satir.py` | Satır satır ders programları (D1, D2, D3 A/B, İ1–İ3) ↔ derlenen dersler, iki yönlü. Tarihi okunamayan, saati eksik ya da ters yazılmış satırları da listeler. |
@@ -43,6 +44,7 @@ python3 tools/denetim/izgara.py --kaynak /tmp/k --dokum /tmp/arayuz.json
 python3 tools/denetim/amfi_kapsam.py --amfi /tmp/k/cache/amfi.json --dokum /tmp/arayuz.json
 node test/ana_ekran.mjs --site .
 node test/aksam.mjs --site .
+node test/vegan.mjs
 node test/ezan.mjs --site .
 node test/sinav_tablosu.mjs --site . --veri .
 # 4) temizlik

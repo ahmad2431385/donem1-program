@@ -190,7 +190,7 @@ async def extract_calendar(page, year: int, month: int) -> dict[str, list[str]]:
 async def extract_monthly_page(page) -> dict[str, dict[str, list[str]]]:
     """Yeni SKS aylık menüsündeki gün kartlarını ve üç ana öğünü okur."""
     result: dict[str, dict[str, list[str]]] = {
-        "breakfast": {}, "lunch": {}, "dinner": {},
+        "breakfast": {}, "lunch": {}, "dinner": {}, "vegan": {},
     }
     days = page.locator("article.mp-day")
     count = await days.count()
@@ -210,7 +210,7 @@ async def extract_monthly_page(page) -> dict[str, dict[str, list[str]]]:
                 heading = normal(await meal.locator(".mp-meal__head h4").inner_text()).upper()
             except Exception:
                 continue
-            key = meal_keys.get(heading)
+            key = "vegan" if "VEGAN" in heading else meal_keys.get(heading)
             if not key:
                 continue
             nodes = meal.locator(".mp-meal__items li")
@@ -305,6 +305,8 @@ async def main_async() -> None:
         print(f"SKS aylık sayfası: {page.url}")
         print(f"SKS takvim ayı: {year:04d}-{month:02d}")
         extracted = await extract_monthly_page(page)
+        # Vegan menü isteğe bağlıdır: yoksa ya da eksikse ana öğünlerin güncellenmesini durdurmaz.
+        vegan = extracted.pop("vegan")
         if any(len(rows) < 5 for rows in extracted.values()):
             raise RuntimeError("SKS aylık menüsünde kahvaltı/öğle/akşam verileri eksik; mevcut yemek.json korundu.")
         signatures = {key: tuple(sorted((day, tuple(items)) for day, items in rows.items()))
@@ -333,6 +335,12 @@ async def main_async() -> None:
             })
             entry.setdefault("meals", {})
             entry["meals"][key] = {"items": items}
+    # Okunan günlerin vegan menüsü yenilenir; SKS artık yayımlamıyorsa eski kayıt kalmaz.
+    for day in set().union(*extracted.values()):
+        if day in vegan:
+            merged[day]["meals"]["vegan"] = {"items": vegan[day]}
+        else:
+            merged[day]["meals"].pop("vegan", None)
 
     result = dict(old)
     result["updatedAt"] = datetime.now(timezone.utc).date().isoformat()
@@ -348,6 +356,7 @@ async def main_async() -> None:
         "month": f"{year:04d}-{month:02d}",
         "dates": len(set().union(*(set(x) for x in extracted.values()))),
         "meals": {key: len(rows) for key, rows in extracted.items()},
+        "vegan": len(vegan),
     }, ensure_ascii=False))
 
 
