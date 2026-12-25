@@ -35,9 +35,15 @@ await dugme(p, "#kart").click();
 assert.match(await kart(p), /Enginar/); assert.match(await dugme(p, "#kart").innerText(), /Normal menü/);
 assert.ok(await p.evaluate(() => { const k = document.querySelector(".hm-lunch"); return k.scrollWidth <= k.clientWidth && k.querySelector("[data-yemek-vegan]").getBoundingClientRect().width <= 130; }), "dar karta sığmıyor"); await cek(p, "kart-vegan");
 await p.reload(); await p.waitForSelector(".hm-lunch-list"); assert.match(await kart(p), /Enginar/, "yenileyince hatırlanmadı");
-await git(p, "yemek"); assert.match(await p.locator(".ym-meals").innerText(), /Enginar/); assert.equal(await p.locator(".ym-day.has-data").count(), 1); await cek(p, "takvim-vegan");
-await p.locator('[data-ym-day="2026-12-31"]').click(); assert.match(await p.locator(".ym-meals").innerText(), /bilgi bulunmuyor/);
-await dugme(p, "#yemekView").click(); assert.match(await p.locator(".ym-meals").innerText(), /Şinitzel/); await cek(p, "takvim-normal");
+await git(p, "yemek"); const takvim = v => p.locator(`#yemekView [data-yemek-vegan="${v}"]`), ogunler = () => p.locator(".ym-meals").innerText();
+assert.match(await ogunler(), /Enginar/); assert.equal(await p.locator(".ym-hgun").count(), 7); assert.equal(await p.locator(".ym-hgun.has-data").count(), 1); await cek(p, "takvim-vegan");
+await p.locator('[data-ym-day="2026-12-31"]').click(); assert.match(await ogunler(), /bilgi bulunmuyor/);
+await takvim(0).click(); assert.match(await ogunler(), /Şinitzel/); await cek(p, "takvim-normal");
+await takvim(0).click(); assert.match(await ogunler(), /Şinitzel/, "seçili düğmeye yeniden basınca değişmemeli");
+// hafta ay sınırını aşar; "Bütün ay" açılır, gün seçince haftaya döner
+await p.locator('[data-ym-day="2027-01-01"]').click(); assert.match(await p.locator(".ym-haftabar h3").innerText(), /Ocak 2027/i);
+await p.locator("[data-ym-ay]").click(); assert.equal(await p.locator(".ym-day").count(), 31); await p.locator('[data-ym-month="-1"]').click(); await cek(p, "takvim-ay");
+await p.locator('[data-ym-day="2026-12-30"]').click(); assert.equal(await p.locator(".ym-day").count(), 0); assert.match(await ogunler(), /Dana Güveç/);
 await git(p, "ana"); assert.match(await kart(p), /Dana Güveç/, "takvimdeki seçim karta yansımadı");
 p = await ac(false); await p.evaluate(() => localStorage.setItem("yemek_vegan", "1")); await p.reload(); await p.waitForSelector(".hm-lunch-list");
 assert.match(await kart(p), /Dana Güveç/); assert.equal(await p.locator("[data-yemek-vegan]").count(), 0);

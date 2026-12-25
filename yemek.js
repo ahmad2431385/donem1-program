@@ -13,7 +13,7 @@
   const iso = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const fmtDate = s => new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(parseISO(s));
   const fmtMonth = d => new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",month:"long",year:"numeric"}).format(d);
-  let DATA=null, error="", selected=todayISO(), month=parseISO(selected);
+  let DATA=null, error="", selected=todayISO(), month=parseISO(selected), ayAcik=false;
   const byDate = () => new Map((DATA?.dates || []).map(x => [x.date,x]));
   const record = s => byDate().get(s) || null;
 
@@ -27,6 +27,9 @@
   const veganAcik = () => veganSecili&&veganVar();   // kaynakta hiç vegan menü yoksa düğme çıkmaz, normal menü görünür
   const veganBtn = () => veganVar()
     ? '<button type="button" class="ym-vegan-btn" data-yemek-vegan>'+(veganSecili?"🍽️ Normal menü":"🌱 Vegan menü")+'</button>' : "";
+  // Yemek Takvimi'nde iki seçenek yan yana durur
+  const veganSec = () => veganVar()
+    ? '<div class="ym-sec" role="group" aria-label="Menü türü">'+[["0","Normal"],["1","🌱 Vegan"]].map(([v,t])=>'<button type="button" data-yemek-vegan="'+v+'" aria-pressed="'+((v==="1")===veganSecili)+'">'+t+'</button>').join("")+'</div>' : "";
   const VEGAN_NOT="SKS'nin vegan listesi. Çapa'da verildiğini yemekhaneye sorun.";
   const addDays = (s,n) => { const d=parseISO(s); d.setDate(d.getDate()+n); return iso(d); };
   // Akşam (18.00'den sonra) kart bir sonraki öğle yemeğini gösterir: menüsü olan ilk gün (hafta sonu ve tatil atlanır).
@@ -59,25 +62,35 @@
       body+'</section>';
   }
 
+  const menuVar = d => { const e=record(d); return veganAcik() ? !!veganItems(d) : !!e&&MEALS.some(([key])=>{const meal=e.meals?.[key];return Array.isArray(meal)?meal.length:!!meal?.items?.length;}); };
+  function dayBtn(d, cls, inner) {
+    const has=menuVar(d);
+    return '<button type="button" class="'+cls+(has?" has-data":"")+'" data-ym-day="'+d+'" aria-pressed="'+(d===selected?"true":"false")+'"'+(d===todayISO()?' aria-current="date"':"")+' aria-label="'+esc(fmtDate(d))+(has?", menü verisi var":"")+'">'+inner+'</button>';
+  }
+
+  // Varsayılan görünüm seçili günün haftasıdır; "Bütün ay" aylık takvimi açar.
   function calendarHTML() {
+    const toggle='<button type="button" class="ym-aybtn" data-ym-ay aria-expanded="'+ayAcik+'">'+(ayAcik?"Haftayı göster ▴":"Bütün ay ▾")+'</button>';
+    if(!ayAcik){
+      const mon=addDays(selected,-((parseISO(selected).getDay()+6)%7));
+      return '<section class="card ym-calendar" aria-label="Yemek takvimi, seçili hafta"><div class="ym-haftabar"><h3>'+esc(fmtMonth(parseISO(selected)))+'</h3>'+toggle+'</div>'+
+        '<div class="ym-hafta">'+WEEK.map((g,i)=>{const d=addDays(mon,i);return dayBtn(d,"ym-hgun",'<small>'+g+'</small>'+parseISO(d).getDate());}).join("")+'</div></section>';
+    }
     const y=month.getFullYear(), m=month.getMonth(), first=new Date(y,m,1,12);
     const count=new Date(y,m+1,0,12).getDate(), offset=(first.getDay()+6)%7;
-    const total=Math.ceil((offset+count)/7)*7, today=todayISO();
+    const total=Math.ceil((offset+count)/7)*7;
     let cells="";
     for(let i=0;i<total;i++){
       const day=i-offset+1;
-      if(day<1||day>count){cells+='<span class="ym-empty" aria-hidden="true"></span>';continue;}
-      const d=y+"-"+String(m+1).padStart(2,"0")+"-"+String(day).padStart(2,"0");
-      const entry=record(d);
-      const hasData=veganAcik() ? !!veganItems(d) : !!entry&&MEALS.some(([key])=>{const meal=entry.meals?.[key];return Array.isArray(meal)?meal.length:!!meal?.items?.length;});
-      cells+='<button type="button" class="ym-day'+(hasData?" has-data":"")+'" data-ym-day="'+d+'" aria-pressed="'+(d===selected?"true":"false")+'"'+(d===today?' aria-current="date"':"")+' aria-label="'+esc(fmtDate(d))+(hasData?", menü verisi var":"")+'">'+day+'</button>';
+      cells+=day<1||day>count ? '<span class="ym-empty" aria-hidden="true"></span>'
+        : dayBtn(y+"-"+String(m+1).padStart(2,"0")+"-"+String(day).padStart(2,"0"),"ym-day",day);
     }
     return '<section class="card ym-calendar" aria-label="Yemek takvimi"><div class="ym-monthbar">'+
       '<button type="button" class="ym-monthbtn" data-ym-month="-1" aria-label="Önceki ay">‹</button>'+
       '<h3>'+esc(fmtMonth(month))+'</h3>'+
       '<button type="button" class="ym-monthbtn" data-ym-month="1" aria-label="Sonraki ay">›</button></div>'+
       '<div class="ym-weekdays" aria-hidden="true">'+WEEK.map(x=>'<span>'+x+'</span>').join("")+'</div>'+
-      '<div class="ym-grid">'+cells+'</div><div class="ym-legend"><span><i class="ym-dot"></i>Menü verisi bulunan gün</span><span><i class="ym-dot today"></i>Bugün</span></div></section>';
+      '<div class="ym-grid">'+cells+'</div><div class="ym-legend"><span><i class="ym-dot"></i>Menü verisi bulunan gün</span><span><i class="ym-dot today"></i>Bugün</span>'+toggle+'</div></section>';
   }
 
   function render() {
@@ -90,8 +103,7 @@
     const sourceLink=monthlySource
       ? '<section class="ym-sources" aria-label="Kaynak"><a href="'+esc(monthlySource.url)+'" target="_blank" rel="noopener">'+esc(monthlySource.name)+' ↗</a></section>'
       : "";
-    view.innerHTML='<header class="ym-intro"><h2>Yemek Takvimi</h2><p>'+(vegan?"SKS vegan menüsü":"Çapa Kampüsü · Kahvaltı, öğle ve akşam yemeği")+'</p>'+veganBtn()+'</header>'+
-      calendarHTML()+'<div class="ym-selected"><div><h3>'+esc(fmtDate(selected))+'</h3><p>'+(vegan?"Seçili günün vegan menüsü":"Seçili günün üç öğünü")+'</p></div></div>'+
+    view.innerHTML=calendarHTML()+'<div class="ym-selected"><h2>'+esc(new Intl.DateTimeFormat("tr-TR",{weekday:"long",day:"numeric",month:"long"}).format(parseISO(selected)))+'</h2>'+veganSec()+'</div>'+
       '<div class="ym-meals">'+meals+'</div>'+sourceLink;
   }
 
@@ -106,18 +118,19 @@
       render(); return;
     }
     const dayBtn=event.target.closest("[data-ym-day]");
-    if(dayBtn){selected=dayBtn.dataset.ymDay;month=parseISO(selected);render();}
+    if(dayBtn){selected=dayBtn.dataset.ymDay;month=parseISO(selected);ayAcik=false;render();view.querySelector('[data-ym-day="'+selected+'"]')?.focus({preventScroll:true});return;}
+    if(event.target.closest("[data-ym-ay]")){ayAcik=!ayAcik;month=parseISO(selected);render();view.querySelector("[data-ym-ay]")?.focus({preventScroll:true});}
   });
 
   document.addEventListener("click",event=>{
     const vb=event.target.closest("[data-yemek-vegan]");
     if(vb){
       const kap=vb.closest("#yemekView") ? "#yemekView" : ".hm-lunch";
-      veganSecili=!veganSecili;
+      veganSecili=vb.dataset.yemekVegan ? vb.dataset.yemekVegan==="1" : !veganSecili;
       try { localStorage.setItem(VEGAN_KEY,veganSecili?"1":"0"); } catch(e) {}
       window.dispatchEvent(new Event("hm-yemek-data"));   // ana ekran kartı
       render();
-      document.querySelector(kap+" [data-yemek-vegan]")?.focus({preventScroll:true});
+      document.querySelector(kap+' [data-yemek-vegan="'+vb.dataset.yemekVegan+'"]')?.focus({preventScroll:true});
       return;
     }
     if(!event.target.closest("[data-yemek-go]")) return;
