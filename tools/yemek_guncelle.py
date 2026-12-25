@@ -8,6 +8,7 @@ okunamazsa veya sekme değişimi doğrulanamazsa mevcut yemek.json korunur.
 from __future__ import annotations
 
 import asyncio
+from calendar import monthrange
 import json
 import re
 from urllib.parse import quote, urlsplit
@@ -111,6 +112,14 @@ def parse_cell(text: str, year: int, month: int) -> tuple[str, list[str]] | None
     if len(items) < 2:
         return None
     return iso, items
+
+
+def en_az_gun(year: int, month: int, today: date) -> int:
+    """Okunması gereken en az gün: 5. SKS geçmiş günleri göstermediği için ay sonunda kalan hafta içi gün sayısı kadar."""
+    if (year, month) != (today.year, today.month):
+        return 5
+    kalan = sum(date(year, month, d).weekday() < 5 for d in range(today.day, monthrange(year, month)[1] + 1))
+    return max(1, min(5, kalan))
 
 
 async def select_current_month(page) -> None:
@@ -307,7 +316,8 @@ async def main_async() -> None:
         extracted = await extract_monthly_page(page)
         # Vegan menü isteğe bağlıdır: yoksa ya da eksikse ana öğünlerin güncellenmesini durdurmaz.
         vegan = extracted.pop("vegan")
-        if any(len(rows) < 5 for rows in extracted.values()):
+        gereken = en_az_gun(year, month, date.today())
+        if any(len(rows) < gereken for rows in extracted.values()):
             raise RuntimeError("SKS aylık menüsünde kahvaltı/öğle/akşam verileri eksik; mevcut yemek.json korundu.")
         signatures = {key: tuple(sorted((day, tuple(items)) for day, items in rows.items()))
                       for key, rows in extracted.items()}
