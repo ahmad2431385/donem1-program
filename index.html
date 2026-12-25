@@ -161,6 +161,12 @@ button{cursor:pointer}
 .legend i.ring{background:transparent !important;box-shadow:inset 0 0 0 1.5px var(--chg-ink);border-radius:50%}
 .wd[aria-current="date"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .wd.today b{color:var(--accent)}
+.amfiyok{display:inline-flex;align-items:center;gap:7px;margin-right:auto;height:42px;padding:0 9px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:600;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.12);-webkit-tap-highlight-color:transparent}
+.amfiyok i{flex:none;width:32px;height:19px;border-radius:999px;background:color-mix(in srgb,var(--muted) 45%,transparent);position:relative;transition:background .2s}
+.amfiyok i::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.amfiyok[aria-pressed="true"] i{background:var(--accent)}
+.amfiyok[aria-pressed="true"] i::after{transform:translateX(13px)}
+body.d6 .amfiyok{display:none}
 .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 
@@ -1644,6 +1650,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
           <button type="button" id="vDay" aria-pressed="true">Gün</button>
           <button type="button" id="vWeek" aria-pressed="false">Hafta</button>
         </div>
+          <button type="button" class="amfiyok" id="amfiGizle" aria-pressed="false">Amfi derslerini gizle<i aria-hidden="true"></i></button>
         <div class="pick">
           <label for="datePick" class="small muted">Tarihe git</label>
           <input type="date" id="datePick" min="2026-09-28" max="2027-07-31">
@@ -3138,7 +3145,14 @@ function evHTML(x, i, live){
       ${x.note? `<span class="note">${esc(x.note)}</span>`:""}
     </div><span class="more" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 2v10M2 7h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></button>`;
 }
+// "Amfi derslerini gösterme": yalnız Program sekmesinin listesi süzülür (ana sayfa ve bildirimler aynı kalır)
+let amfiGizli = store.get("amfiGizli") === "1";
+// programda amfi satırı gibi duran uygulamalar (diseksiyon, simüle hasta, pratik, poliklinik…) gizlenmez
+const UYGULAMALI = /^(\d+\s*-\s*)?D[İI]SEKS[İI]YON\s*(\(|$)|S[İI]MÜLE HASTA (FM )?UYGULAMASI ?\/|PHYS[İI]CAL EXAM[İI]NAT[İI]ON SK[İI]LLS|B[İI]L[İI]MSEL ARAŞTIRMA UYGULAMA \d|M[İI]KROSKOP KULLANMA BECER[İI] UYGULAMA|UYGULAMA( \(AMF[İI].*)?$|PRAT[İI]K$|POL[İI]KL[İI]N[İI]K VE SERV[İI]S|POLYCL[İI]N[İI]C AND SERV[İI]CE/;
+const teorik = x => x.kind === "amfi" && !UYGULAMALI.test(String(x.title || "").toLocaleUpperCase("tr").trim());
+const progDay = d => amfiGizli ? buildDay(d).filter(x => !teorik(x)) : buildDay(d);
 function renderMain(){
+  $("amfiGizle").setAttribute("aria-pressed", amfiGizli);
   if (window.KAYIT_EV && renderMain._son !== view + mode){ renderMain._son = view + mode; const fark = Math.round((Date.parse(view + "T12:00:00Z") - Date.parse(istNow().date + "T12:00:00Z")) / 864e5); window.KAYIT_EV("Program gün farkı", fark); window.KAYIT_EV("Program görünüm", mode === "week" ? "haftalık" : "günlük"); }
   $("vDay").setAttribute("aria-pressed", mode==="day");
   $("vWeek").setAttribute("aria-pressed", mode==="week");
@@ -3157,7 +3171,8 @@ function renderMain(){
   for (const id of ["dayList", "weekGrid"]){ $(id).classList.remove("gunileri", "gungeri"); if (yon) $(id).classList.add(yon); }
 }
 function renderDay(now){
-  const items = buildDay(view);
+  const items = progDay(view);
+  const gizli = buildDay(view).length - items.length;
   CURRENT = items;
   $("dayTitle").textContent = (view===now.date? "Bugün · " : view===addDays(now.date,1)? "Yarın · " : "") + fmtDate(view);
   $("todayBtn").disabled = view === now.date;
@@ -3169,7 +3184,7 @@ function renderDay(now){
     renderStrip(now);
     return;
   }
-  if (!items.length){
+  if (!items.length && !gizli){
     const wd = wday(view);
     list.innerHTML = `<div class="card empty">${wd===0||wd===6 ? "Hafta sonu, programda ders yok." : "Bu gün için programda kayıt yok."}</div>`;
   } else {
@@ -3177,8 +3192,9 @@ function renderDay(now){
       + (items.some(real) ? "" : `<div class="card empty">Bu gün sana ait ders veya uygulama görünmüyor.</div>`);
     list.querySelectorAll("[data-i]").forEach(b => b.onclick = () => openSheet(CURRENT[+b.dataset.i]));
   }
+  if (gizli) list.insertAdjacentHTML("afterbegin", `<div class="small muted" style="text-align:center">${gizli} amfi dersi gizli</div>`);
   const am = AM[view] || [], box = $("amfiBox");
-  box.hidden = !am.length;
+  box.hidden = !am.length || amfiGizli;
   if (am.length){
     const rows = [];
     for (const a of am){ const p = rows[rows.length-1]; if (p && p.t===a.t && p.r===a.r){ p.e = a.e; continue; } rows.push({...a}); }
@@ -3213,7 +3229,7 @@ function renderWeekGrid(now){
   let html = "";
   for (let i=0;i<5;i++){
     const d = addDays(mon,i);
-    const items = buildDay(d).filter(x => x.kind!=="lunch");
+    const items = progDay(d).filter(x => x.kind!=="lunch");
     const sj = D6() ? stajOf(d) : null;
     const body = D6() ? (sj ? `<button type="button" class="wi ${stajCls(sj)}" data-staj="${myRot().indexOf(sj)}" aria-label="${esc(sj.ad)} – ayrıntıları aç"><span class="tm">${stajTag(sj)} · ${stajHafta(sj, d)}. hafta / ${sj.h}</span><span class="nm">${esc(sj.ad)}</span>${sj.y ? `<span class="pl">${esc(sj.y)}</span>` : ""}</button>` : `<div class="wnone">Staj yok</div>`)
       : items.length ? items.map(x => {
@@ -3873,6 +3889,7 @@ $("onlineChk").checked = online;
 $("onlineChk").onchange = e => { online = e.target.checked; store.set("online", online? "1":"0"); dayCache.clear(); renderMain(); renderHome(); };
 $("foreignChk").checked = foreign;
 $("foreignChk").onchange = e => { foreign = e.target.checked; store.set("yabanci", foreign? "1":"0"); dayCache.clear(); renderMain(); renderHome(); };
+$("amfiGizle").onclick = () => { amfiGizli = !amfiGizli; store.set("amfiGizli", amfiGizli? "1":"0"); renderMain(); };
 $("vDay").onclick = () => { mode = "day"; store.set("mode","day"); renderMain(); };
 $("vWeek").onclick = () => { mode = "week"; store.set("mode","week"); renderMain(); };
 $("datePick").addEventListener("change", e => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){ view = e.target.value; renderMain(); } });
