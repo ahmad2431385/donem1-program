@@ -6,9 +6,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch: {}
-  # Yemek verisini GitHub Actions botu güncellediğinde de siteyi yayınla.
+  # Yemek ya da ezan verisini GitHub Actions botu güncellediğinde de siteyi yayınla.
   workflow_run:
-    workflows: ["Yemek menüsünü otomatik güncelle"]
+    workflows: ["Yemek menüsünü otomatik güncelle", "Ezan vakitlerini otomatik güncelle"]
     types: [completed]
     branches: [main]
 

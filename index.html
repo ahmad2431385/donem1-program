@@ -1563,7 +1563,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
    Yalnız yeni açılan/değişen şey canlanır; dakikalık yeniden çizimler canlandırmaz. Konum değiştiren (transform) animasyon
    harita ve sayaçta kullanılmaz: içlerindeki tam ekran (fixed) katmanları kaydırır. */
 @media (prefers-reduced-motion:no-preference){
-  #homeView,#notView,#wxView,#yemekView,#progView,#infoView .ig{animation:hrGir .28s cubic-bezier(.22,1,.36,1)}
+  #homeView,#notView,#wxView,#yemekView,#ezanView,#progView,#infoView .ig{animation:hrGir .28s cubic-bezier(.22,1,.36,1)}
   .gunileri > *,.gungeri > *{animation:hrGun .3s cubic-bezier(.22,1,.36,1) backwards}
   .gunileri > *{--yon:14px}.gungeri > *{--yon:-14px}
   .gunileri > :nth-child(2),.gungeri > :nth-child(2){animation-delay:.03s}
@@ -1582,6 +1582,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
 @keyframes hrSheet{from{transform:translateY(28px);opacity:0}}
 </style>
 <link rel="stylesheet" href="yemek.css?v=20261226-vegan-1">
+<link rel="stylesheet" href="ezan.css?v=20261226-1">
 </head>
 <body data-route="program" class="guest">
 <div class="wrap" id="wrap">
@@ -1762,6 +1763,9 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
     </div>
   </div>
 
+  <!-- ============ Ezan Vakti ============ -->
+  <div id="ezanView"></div>
+
   <!-- ============ Çapa Yemek Takvimi ============ -->
   <div id="yemekView" aria-live="polite">
     <section class="card ym-calendar"><p class="ym-status">Yemek takvimi yükleniyor…</p></section>
@@ -1899,6 +1903,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
           <li><b>Son değişiklikler:</b> Fakülte programında sizi ilgilendiren bir değişiklik olduğunda Ana ekranda ve Program sekmesinin en altında görünür.</li>
           <li><b>Sınavlar ve notlar:</b> Kendi döneminizdeki her dersin vize, final, uygulama, sözlü ve bütünleme tarihleri; döneminizin sınav kurallarına göre notlarınızı girerek başarı notunuzu, harf notunuzu ve AGNO'nuzu hesaplama.</li>
           <li><b>Yemek Takvimi:</b> Çapa Kampüsü yemekhanesinin kahvaltı, öğle ve akşam menüleri aylık takvimde; günün öğle yemeği Ana ekranda.</li>
+          <li><b>Ezan Vakti:</b> İstanbul'un namaz vakitleri, sıradaki vakte geri sayım, gün doğumu ve batımı, Ramazan'a geri sayım; sıradaki vakit Ana ekranda.</li>
           <li><b>Yerleşke haritası:</b> Çapa yerleşkesindeki bina ve salonları arayıp bulma.</li>
           <li><b>Hava durumu:</b> Türkiye'nin il ve ilçeleri için saatlik ve haftalık tahmin.</li>
           <li><b>StudyHemsefer:</b> Pomodoro, geri sayım, çalışma grafiği, görünüm ve ortam sesleriyle odaklanma araçları.</li>
@@ -1908,8 +1913,8 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       <div class="card">
         <h3>Nasıl çalışır?</h3>
         <ol class="ig-steps">
-          <li><b>Kaynaklar:</b> Fakültenin yayımladığı Türkçe ve İngilizce Tıp ders programları, uygulama ve rotasyon tabloları, haftalık amfi programı, grup listeleri ve sınav yönergeleri; yemek menüsü için İstanbul Üniversitesi SKS'nin aylık yemek menüsü.</li>
-          <li><b>Kontrol:</b> Hemsefer bu kaynakları gündüz 07:00–22:30 arası yarım saatte bir, gece 05:00'te (günde 33 kez) kontrol eder. Yemek menüsü her sabah SKS'den yenilenir.</li>
+          <li><b>Kaynaklar:</b> Fakültenin yayımladığı Türkçe ve İngilizce Tıp ders programları, uygulama ve rotasyon tabloları, haftalık amfi programı, grup listeleri ve sınav yönergeleri; yemek menüsü için İstanbul Üniversitesi SKS'nin aylık yemek menüsü; namaz vakitleri ve hicri tarih için Diyanet İşleri Başkanlığı.</li>
+          <li><b>Kontrol:</b> Hemsefer bu kaynakları gündüz 07:00–22:30 arası yarım saatte bir, gece 05:00'te (günde 33 kez) kontrol eder. Yemek menüsü her sabah SKS'den, namaz vakitleri haftada bir Diyanet'ten yenilenir.</li>
           <li><b>İşleme:</b> Kaynaklarda bir değişiklik varsa programa işlenir ve “Son değişiklikler” bölümüne eklenir.</li>
           <li><b>Size özel program:</b> Öğrenci numaranızı girdiğinizde yalnız sizin grubunuzun ve alt gruplarınızın dersleri gösterilir.</li>
         </ol>
@@ -1926,7 +1931,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       <details class="card ig-acc"><summary>Başlarken: giriş, onay ve sekmeler</summary><div>
         <p><b>Giriş:</b> Giriş ekranına 10 haneli öğrenci numaranızı yazıp “Giriş yap”a dokunun. Numaranız birden fazla dönemin listesindeyse (ör. hem Türkçe hem İngilizce Tıp) hangi dönemi görmek istediğiniz sorulur. Numaranız cihazınızda hatırlanır; bir dahaki açışınızda doğrudan ana ekran açılır.</p>
         <p><b>Kullanım koşulları onayı:</b> İlk girişte ana ekranda kullanım koşulları kartı çıkar. Metni isterseniz <a href="#yasal">Kullanım koşulları ve gizlilik</a> sayfasından inceleyebilir; ana ekrandaki kutucuğu doğrudan işaretleyip “Onaylıyorum”a dokunabilirsiniz. Onay verene kadar programınız ve diğer bölümler açılmaz. Onaydan sonra kart, onay tarihinizi gösteren küçük bir satıra dönüşür.</p>
-        <p><b>Sekmeler:</b> Alttaki (bilgisayarda üstteki) çubukta <b>Ana ekran · Program · Sınav·Not · Hava · Daha fazla</b> sekmeleri vardır. <b>Daha fazla</b>'ya dokunduğunuzda menü açılır. Üstteki <b>Bölümler</b> kutusunda tüm bölümler (StudyHemsefer, AŞİYAN, Yemek Takvimi ve Harita dahil) küçük simgeler hâlinde durur; altındaki <b>Hemsefer</b> kutusunda Hemsefer hakkındaki sayfalar (Nedir?, bu kılavuz, SSS, Kullanım koşulları, Geri bildirim, İletişim) vardır. Menünün altındaki yeşil “Hemsefer'i arkadaşlarınla paylaş” düğmesi WhatsApp'ı kısa bir tanıtım metni ve Hemsefer'in bağlantısıyla açar.</p>
+        <p><b>Sekmeler:</b> Alttaki (bilgisayarda üstteki) çubukta <b>Ana ekran · Program · Sınav·Not · Hava · Daha fazla</b> sekmeleri vardır. <b>Daha fazla</b>'ya dokunduğunuzda menü açılır. Üstteki <b>Bölümler</b> kutusunda tüm bölümler (StudyHemsefer, AŞİYAN, Yemek Takvimi, Ezan Vakti ve Harita dahil) küçük simgeler hâlinde durur; altındaki <b>Hemsefer</b> kutusunda Hemsefer hakkındaki sayfalar (Nedir?, bu kılavuz, SSS, Kullanım koşulları, Geri bildirim, İletişim) vardır. Menünün altındaki yeşil “Hemsefer'i arkadaşlarınla paylaş” düğmesi WhatsApp'ı kısa bir tanıtım metni ve Hemsefer'in bağlantısıyla açar.</p>
         <p><b>Çıkış:</b> Başka bir numarayla girmek için ana ekrandaki öğrenci kartında bulunan “Çıkış” düğmesini kullanın.</p>
         <p><b>Telefonun ana ekranına ekleme</b> (Hemsefer'i uygulama gibi açmak için):</p>
         <ul class="ig-list"><li><b>iPhone:</b> Siteyi Safari'de açın, alttaki Paylaş düğmesine dokunun, “Ana Ekrana Ekle”yi seçin.</li>
@@ -1942,6 +1947,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
           <li><b>Telafi etiketi:</b> Telafi oturumlarında üstteki kartta ve günün listesinde sarı “Telafi” yazısı görünür.</li>
           <li><b>Değişiklik şeridi:</b> Son 48 saatte programınızda değişiklik olduysa mavi bir şerit çıkar; dokununca Program sekmesindeki değişiklik listesi açılır.</li>
           <li><b>Bugünün öğle yemeği:</b> Çapa Kampüsü yemekhanesinin o günkü öğle menüsü. Saat 18.00'den sonra bir sonraki öğle yemeğinin menüsü görünür. “Yemek takvimini aç”a dokununca Yemek Takvimi açılır. SKS vegan menü yayımladıysa <b>Vegan menü</b> düğmesi kartı vegan menüye çevirir; aynı düğmeyle normal menüye dönersiniz. Seçiminiz cihazınızda hatırlanır.</li>
+          <li><b>Sıradaki vakit:</b> Yemek kartının sağında İstanbul'da sıradaki namaz vakti ve kalan süre. Yatsıdan sonra ertesi günün imsakı görünür. Karta dokununca Ezan Vakti açılır.</li>
           <li><b>Yaklaşan sınav:</b> En yakın sınavınız ve kaç gün kaldığı. Dokununca Sınav·Not sekmesi açılır.</li>
           <li><b>Hava:</b> Fatih'teki anlık hava, günün en yüksek ve en düşük sıcaklığı, yağış ihtimali. Dokununca Hava sekmesi açılır.</li>
           <li><b>Bugün:</b> Günün bütün dersleri sırayla; biten dersler soluk, süren ders vurgulu görünür. Bir derse dokunursanız ayrıntısı açılır. Gün bitince ve her durumda saat 18.00'den sonra bu liste sıradaki dersinizin olduğu günü (ör. “Yarın”) gösterir. “Programın tamamı” sizi Program sekmesine götürür.</li>
@@ -1988,6 +1994,14 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
           <li><b>Gün seçme:</b> Bir güne dokunduğunuzda o günün kahvaltı, öğle ve akşam yemeği listelenir. Kaynakta bir öğün yoksa bu açıkça yazılır.</li>
           <li><b>Vegan menü:</b> Üstteki düğme vegan ve normal menü arasında geçiş yapar. Seçim Ana ekrandaki yemek kartıyla ortaktır ve cihazınızda hatırlanır.</li>
           <li><b>Kaynak:</b> Menüler İstanbul Üniversitesi SKS'nin aylık yemek menüsünden her sabah alınır. Sayfanın altındaki bağlantıdan asıl menüye ulaşabilirsiniz; geçerli olan SKS'nin yayımladığı menüdür.</li>
+        </ul>
+      </div></details>
+      <details class="card ig-acc"><summary>Ezan Vakti (Daha fazla menüsünde)</summary><div>
+        <ul class="ig-list">
+          <li><b>Vakitler:</b> İstanbul için imsak, güneş, öğle, ikindi, akşam ve yatsı; sıradaki vakte saniye saniye geri sayım ve hicri tarih. Alttaki tabloda önümüzdeki 30 günün vakitleri vardır.</li>
+          <li><b>Ramazan:</b> İlk oruca kalan gün; Ramazan'da iftara ve sahurun bitmesine geri sayım.</li>
+          <li><b>Gün doğumu ve gün batımı:</b> Güneşin gerçek doğuş ve batış saatleridir, Hemsefer'de hesaplanır. Namaz vakitlerindeki Güneş ve Akşam saatlerinden birkaç dakika farklıdır.</li>
+          <li><b>Kaynak:</b> Vakitler Diyanet İşleri Başkanlığının İstanbul takviminden alınır; geçerli olan Diyanet'in yayımladığı vakitlerdir. Hemsefer ezan okumaz ve vakit bildirimi göndermez.</li>
         </ul>
       </div></details>
       <details class="card ig-acc"><summary>Harita (Daha fazla menüsünde)</summary><div>
@@ -2040,7 +2054,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       <div class="card">
         <h3>Bilgilerin kaynağı ve sorumluluk</h3>
         <ul class="ig-list">
-          <li>Hemsefer'deki bilgiler, fakültenin yayımladığı ders programları, uygulama tabloları, haftalık amfi programı, grup listeleri ve sınav yönergelerinden; yemek menüleri ise İstanbul Üniversitesi SKS'nin yayımladığı yemek menüsünden otomatik olarak alınır.</li>
+          <li>Hemsefer'deki bilgiler, fakültenin yayımladığı ders programları, uygulama tabloları, haftalık amfi programı, grup listeleri ve sınav yönergelerinden; yemek menüleri ise İstanbul Üniversitesi SKS'nin yayımladığı yemek menüsünden, namaz vakitleri Diyanet İşleri Başkanlığının İstanbul takviminden otomatik olarak alınır.</li>
           <li><b>Asıl programlarda ne yazıyorsa Hemsefer'e o yansır.</b> Asıl programlardaki hatalar, eksikler ve çelişkiler Hemsefer'de de görünebilir.</li>
           <li>Programlar belirli aralıklarla kontrol edildiği için iki kontrol arasında yapılan değişiklikler Hemsefer'de gecikmeli görünebilir.</li>
           <li>Kaynakların biçiminin değişmesi gibi durumlarda bazı bilgiler eksik ya da hatalı aktarılabilir.</li>
@@ -2167,6 +2181,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
     <button class="dt" type="button" data-go="sayac" style="--c:#e2734a"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.3 1.6M9.5 3.5h5"/></svg></span><b>Study<wbr>Hemsefer</b><small><span id="drawerTimerHint">Pomodoro ve geri sayım</span></small></button>
     <a class="dt" href="https://drive.google.com/drive/folders/1kjdrHwZO4YnM9Il_itOps7-nk7rIgtPJ?usp=drive_link" target="_blank" rel="noopener" style="--c:#b5487a" aria-label="AŞİYAN: Aşiyan Soru Bankası ve Çalışma Kitapçıkları (Google Drive, yeni sekmede açılır)"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5c2.8-1.3 6-1.2 9.5.8v13c-3.5-2-6.7-2.1-9.5-.8z"/><path d="M21.5 5.5c-2.8-1.3-6-1.2-9.5.8v13c3.5-2 6.7-2.1 9.5-.8z"/></svg></span><b>AŞİYAN</b><small>Aşiyan SB ve ÇK</small></a>
     <button class="dt" type="button" data-go="yemek" aria-label="Yemek Takvimi" style="--c:#0b7a4b"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v7a4 4 0 0 0 8 0V3M7 3v18M19 3v18M15 7h4"/></svg></span><b>Yemek</b><small>Çapa · üç öğün</small></button>
+    <button class="dt" type="button" data-go="ezan" aria-label="Ezan Vakti" style="--c:#4f5bd5"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20.5h12.5M4.5 20.5V14h9.5v6.5M4.5 14c0-3 2.2-4.3 4.75-6.5C11.8 9.7 14 11 14 14M9.25 7.5v-2M18.5 20.5V8L20 4.5 21.5 8v12.5zM18.5 11.5h3"/></svg></span><b>Ezan</b><small>İstanbul · vakitler</small></button>
     <button class="dt" type="button" data-go="harita" style="--c:#8b5cc8"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Z"/><path d="M9 4v14M15 6v14"/></svg></span><b>Harita</b><small>Çapa yerleşkesi</small></button>
   </div>
   <button class="dr dtog" type="button" id="sayacTog" aria-expanded="false" aria-controls="sayacAlt" aria-label="StudyHemsefer araçlarını göster"><span class="ic" style="--c:#e2734a"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.3 1.6M9.5 3.5h5"/></svg></span><b>StudyHemsefer araçları</b><svg class="dch dchv" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -2991,6 +3006,10 @@ function hmStaj(n){
   html += `<section class="hm-card hm-day"><div class="hm-dh"><h4>Stajların</h4><span>${esc("Staj grubu " + myRotG())}</span></div>${stajListeHTML(d, 4)}<button type="button" class="hm-all" id="hmAll">Programın tamamı ${HM_SVG.go}</button></section>`;
   return html;
 }
+function hmYemekEzan(n){
+  const y = window.YemekUI ? window.YemekUI.homeCard(n.date, n.min >= AKSAM) : "", e = window.EzanUI ? window.EzanUI.homeCard() : "";
+  return y && e ? `<div class="hm-ikili">${y}${e}</div>` : y + e;
+}
 function renderHome(){ try { _renderHome(); } catch(e){ console.error("ana ekran", e); } }
 function _renderHome(){
   if (!me || !D) return;
@@ -3000,7 +3019,7 @@ function _renderHome(){
   const dil = hmDilim(n.date, today);
   $("hmSub").textContent = `${DAYS[wday(n.date)]}, ${fmtDate(n.date, false)}${dil ? " · " + dil : ""}`;
   HMITEMS = [];
-  if (D6()){ $("hmBody").innerHTML = hmStaj(n) + (window.YemekUI ? window.YemekUI.homeCard(n.date, n.min >= AKSAM) : ""); return; }
+  if (D6()){ $("hmBody").innerHTML = hmStaj(n) + hmYemekEzan(n); return; }
   const ref = x => (HMITEMS.push(x), HMITEMS.length - 1);
   const cur = today.find(x => x.kind !== "hol" && toMin(x.s) <= n.min && n.min < toMin(x.e));
   let next = today.find(x => x.kind !== "hol" && toMin(x.s) > n.min), nextDay = n.date;
@@ -3064,8 +3083,8 @@ function _renderHome(){
     if (say("add")) L.push(`${say("add")} eklendi`); if (say("mod")) L.push(`${say("mod")} değişti`); if (say("del")) L.push(`${say("del")} kaldırıldı`);
     html += `<button type="button" class="hm-chg" id="hmChg"><span class="ic">${HM_SVG.warn}</span><span><b>Programında ${ch.length} değişiklik var</b><small>${L.join(" · ")} · ayrıntı için dokunun</small></span><span class="ar">${HM_SVG.ar}</span></button>`;
   }
-  // Yemek kartı: program değişikliklerinin hemen altında.
-  if (window.YemekUI) html += window.YemekUI.homeCard(n.date, n.min >= AKSAM);
+  // Yemek (solda) ve ezan (sağda) kartları: program değişikliklerinin hemen altında.
+  html += hmYemekEzan(n);
   // yaklaşan sınav · hava
   const ex = hmSinav();
   let exH;
@@ -5209,7 +5228,7 @@ setInterval(() => {   // başka sekmedeyken çalışan sayaç küçük bir göst
   $("onayCb").addEventListener("change", yenile);
   $("onayBtn").addEventListener("click", () => { if (!$("onayCb").checked) return; ls.set(anahtar(), new Date().toISOString()); $("onayVerildi").open = false; yenile(); });
   // Kullanım koşulları sayfasını açmak artık onay için zorunlu değildir.
-  const KAPALI = ["program","notlar","hava","harita","yemek","sayac","grafik","gorunum","ses","ayar"];
+  const KAPALI = ["program","notlar","hava","harita","yemek","ezan","sayac","grafik","gorunum","ses","ayar"];
   const izle = () => {
     const r = document.body.dataset.route;
     if (r === "yasal" && !okundu()){ ls.set(`yasalOkundu${ONAY_SURUM}`, "1"); }
@@ -5244,6 +5263,7 @@ function setRoute(r){
   brandT.textContent = T0[0]; brandS.textContent = own;
   if (r === "notlar"){ brandSec.textContent = "Sınavlar ve notlar"; document.title = "Sınavlar ve notlar · Hemsefer"; }
    else if (r === "yemek"){ brandSec.textContent = "Yemek Takvimi"; document.title = "Yemek Takvimi · Hemsefer"; scrollTo(0, 0); }
+  else if (r === "ezan"){ brandSec.textContent = "Ezan Vakti"; document.title = "Ezan Vakti · Hemsefer"; scrollTo(0, 0); }
   else if (r === "hava"){ brandSec.textContent = "Hava durumu"; document.title = "Hava durumu · Hemsefer"; }
   else if (r === "sayac"){ brandSec.textContent = "StudyHemsefer · " + (window.tmhTitle || "Odak sayacı"); document.title = window.tmhDocTitle || "Odak sayacı · StudyHemsefer"; }
   else if (r === "harita"){ brandSec.textContent = "Yerleşke haritası"; document.title = "Yerleşke haritası · Hemsefer"; }
@@ -5255,7 +5275,7 @@ function setRoute(r){
   if (who && who.parentNode !== yer) yer.appendChild(who);
   window.dispatchEvent(new Event("hm-route"));
 }
-const routeFromHash = () => setRoute(/^#(hakkinda|kilavuz|sss|yasal|iletisim|bildir)$/.test(location.hash) ? location.hash.slice(1) : location.hash === "#notlar" ? "notlar" : location.hash === "#yemek" ? "yemek" : location.hash === "#hava" ? "hava" : location.hash === "#harita" ? "harita" : /^#sayac(\/(grafik|gorunum|ses|ayar))?$/.test(location.hash) ? location.hash.slice(1) : location.hash === "#program" ? "program" : "ana");
+const routeFromHash = () => setRoute(/^#(hakkinda|kilavuz|sss|yasal|iletisim|bildir)$/.test(location.hash) ? location.hash.slice(1) : location.hash === "#notlar" ? "notlar" : location.hash === "#yemek" ? "yemek" : location.hash === "#ezan" ? "ezan" : location.hash === "#hava" ? "hava" : location.hash === "#harita" ? "harita" : /^#sayac(\/(grafik|gorunum|ses|ayar))?$/.test(location.hash) ? location.hash.slice(1) : location.hash === "#program" ? "program" : "ana");
 window.addEventListener("hashchange", routeFromHash);
 // giriş / çıkış (body.guest) değişince görünen sayfa ve başlık yeniden belirlenir
 new MutationObserver(routeFromHash).observe(document.body, {attributes:true, attributeFilter:["class"]});
@@ -5320,7 +5340,7 @@ zs = (+LS.get("kayitSay") || 0) + 1; LS.set("kayitSay", String(zs));
 ilk = LS.get("kayitIlk") || ""; if (!ilk){ ilk = new Date().toISOString().slice(0, 10); LS.set("kayitIlk", ilk); }
 const geldigi = (() => { try { const r = document.referrer ? new URL(document.referrer).hostname : ""; return r && r !== location.hostname ? r : "doğrudan"; } catch(e){ return "doğrudan"; } })();
 const yukleme = () => { try { const n = performance.getEntriesByType("navigation")[0]; return n ? Math.round(n.loadEventEnd || n.domContentLoadedEventEnd) : ""; } catch(e){ return ""; } };
-const AD = {program:"Program", notlar:"Sınav·Not", yemek:"Yemek Takvimi", hava:"Hava", harita:"Harita", sayac:"Sayaç", "sayac/grafik":"Sayaç › Grafik", "sayac/gorunum":"Sayaç › Görünüm", "sayac/ses":"Sayaç › Ses", "sayac/ayar":"Sayaç › Ayarlar"};
+const AD = {program:"Program", notlar:"Sınav·Not", yemek:"Yemek Takvimi", ezan:"Ezan Vakti", hava:"Hava", harita:"Harita", sayac:"Sayaç", "sayac/grafik":"Sayaç › Grafik", "sayac/gorunum":"Sayaç › Görünüm", "sayac/ses":"Sayaç › Ses", "sayac/ayar":"Sayaç › Ayarlar"};
 const key = () => body.classList.contains("guest") ? "giriş sayfası" : body.dataset.route === "sayac" ? (body.dataset.sub || "sayac") : body.dataset.route;
 const bolumAd = () => AD[key()] || key();
 
@@ -5632,6 +5652,7 @@ if (document.body.dataset.route === "bildir") turnstileHazirla();
 })();
 </script>
 <script src="yemek.js?v=20261226-vegan-1" defer></script>
+<script src="ezan.js?v=20261226-1" defer></script>
 <script src="canli.js?v=2" defer></script>
 <!-- haber afişi: yeni tanıtım sayfası. Her cihazda ilk üç açılışta; tanıtım sayfasını görmüş olana hiç çıkmaz. -->
 <style>
