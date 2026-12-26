@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-26",
   "campus": "Çapa Kampüsü",
   "source": [
     {
@@ -632,6 +632,14 @@
             "Peynirli Makarna",
             "Portakal"
           ]
+        },
+        "vegan": {
+          "items": [
+            "Salçalı Pirinç Çorbası",
+            "Etsiz Karnabahar",
+            "Kısır",
+            "Portakal"
+          ]
         }
       }
     },
@@ -663,6 +671,14 @@
             "Pirinç Pilavı",
             "Ayran"
           ]
+        },
+        "vegan": {
+          "items": [
+            "Mercimek Çorbası",
+            "Etsiz Taze Fasulye",
+            "Pirinç Pilavı",
+            "Ayva Kompostosu"
+          ]
         }
       }
     },
@@ -693,6 +709,14 @@
             "Mevsim Salatası",
             "Cevizli Tel Kadayıf"
           ]
+        },
+        "vegan": {
+          "items": [
+            "Sebze Çorbası",
+            "Bakla Yemeği",
+            "Patatesli Sigara Böreği",
+            "Kabak Tatlısı"
+          ]
         }
       }
     },
@@ -721,6 +745,14 @@
             "Ezogelin Çorbası",
             "Piliç Şinitzel (Sebze Garnili)",
             "Pirinç Pilavı",
+            "Mandalina"
+          ]
+        },
+        "vegan": {
+          "items": [
+            "Ezogelin Çorbası",
+            "Etsiz Patates Yemeği",
+            "Havuç Salatası",
             "Mandalina"
           ]
         }
