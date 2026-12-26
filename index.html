@@ -2988,7 +2988,7 @@ function hmDilim(today, items){
 // ana ekrandaki kart: Program'daki "Yaklaşan sınavlar" kutusunun ilk satırı (aynı liste)
 function hmSinav(){ return yaklasanSinavlar(D, g => !g || hit(g), me.d)[0] || null; }
 let HMITEMS = [];
-// Dönem 6 ana ekranı: şu anki staj, değişiklikler, kalan stajlar ve hava, sıradaki stajlar
+// Dönem 6 ana ekranı: şu anki staj, kalan stajlar ve hava, sıradaki stajlar
 function hmStaj(n){
   const d = n.date, L = myRot(), x = stajOf(d), nx = L.find(s => s.b > d);
   const sonraki = s => s ? `<button type="button" class="hm-next" data-staj="${L.indexOf(s)}"><span class="in"><span class="hm-lab">Sıradaki staj</span><b>${esc(s.ad)}</b><span class="hm-meta"><span>${esc(aralikY(s.b, s.e))}${s.y ? " · " + esc(s.y) : ""}</span></span></span><span class="when">${gunFark(d, s.b)}<small>gün sonra</small></span></button>` : "";
@@ -3008,8 +3008,6 @@ function hmStaj(n){
     html += `<section class="hm-card hm-now" style="--c:var(--uyg)"><div class="hm-top"><div class="in"><span class="hm-lab">Sıradaki staj · ${gunFark(d, nx.b)} gün sonra</span><h3>${esc(nx.ad)}</h3><div class="hm-meta"><span class="t">${esc(aralikY(nx.b, nx.e))}</span>${nx.y ? `<span class="yer">${HM_SVG.pin}<b>${esc(nx.y)}</b></span>` : ""}</div>
       </div>${stajIc(nx)}</div></section>`;
   } else html += `<section class="hm-card hm-now"><span class="hm-lab">Şu an</span><h3>Rotasyon tablosunda stajın görünmüyor</h3></section>`;
-  const ch = sonDegisiklikler();
-  if (ch.length) html += `<button type="button" class="hm-chg" id="hmChg"><span class="ic">${HM_SVG.warn}</span><span><b>Programında ${ch.length} değişiklik var</b><small>ayrıntı için dokunun</small></span><span class="ar">${HM_SVG.ar}</span></button>`;
   const kalan = L.filter(s => !s.k && s.e >= d).length;
   let wxH = `<span class="hm-big">–</span><p>Hava durumu yükleniyor…</p>`;
   try {
@@ -3029,6 +3027,16 @@ function hmYemekEzan(n){
   const y = window.YemekUI ? window.YemekUI.homeCard(n.date, n.min >= AKSAM) : "", e = window.EzanUI ? window.EzanUI.homeCard() : "";
   return y && e ? `<div class="hm-ikili">${y}${e}</div>` : y + e;
 }
+// Son değişiklikler kartı: her dönemde ana ekranın en altında durur
+function hmDegisim(){
+  const ch = sonDegisiklikler();
+  if (!ch.length) return "";
+  const say = t => ch.filter(c => c.type === t).length, L = [];
+  if (!D6()){
+    if (say("add")) L.push(`${say("add")} eklendi`); if (say("mod")) L.push(`${say("mod")} değişti`); if (say("del")) L.push(`${say("del")} kaldırıldı`);
+  }
+  return `<button type="button" class="hm-chg" id="hmChg"><span class="ic">${HM_SVG.warn}</span><span><b>Programında ${ch.length} değişiklik var</b><small>${[...L, "ayrıntı için dokunun"].join(" · ")}</small></span><span class="ar">${HM_SVG.ar}</span></button>`;
+}
 function renderHome(){ try { _renderHome(); } catch(e){ console.error("ana ekran", e); } }
 function _renderHome(){
   if (!me || !D) return;
@@ -3038,7 +3046,7 @@ function _renderHome(){
   const dil = hmDilim(n.date, today);
   $("hmSub").textContent = `${DAYS[wday(n.date)]}, ${fmtDate(n.date, false)}${dil ? " · " + dil : ""}`;
   HMITEMS = [];
-  if (D6()){ $("hmBody").innerHTML = hmStaj(n) + hmYemekEzan(n); return; }
+  if (D6()){ $("hmBody").innerHTML = hmStaj(n) + hmYemekEzan(n) + hmDegisim(); return; }
   const ref = x => (HMITEMS.push(x), HMITEMS.length - 1);
   const cur = today.find(x => x.kind !== "hol" && toMin(x.s) <= n.min && n.min < toMin(x.e));
   let next = today.find(x => x.kind !== "hol" && toMin(x.s) > n.min), nextDay = n.date;
@@ -3095,14 +3103,7 @@ function _renderHome(){
         return `<button type="button" class="${cls}" style="--c:${c}" data-hmi="${ref(x)}">${t}<span class="tx"><b>${esc(x.title)}</b>${tel(x)}${alt ? `<span>${esc(alt)}${on ? " · şu an" : ""}</span>` : ""}</span></button>`;
       }).join("") : `<p class="hm-empty">${LD === n.date ? "Bugün" : "Yarın"} programında ders yok.</p>`)
     + `<button type="button" class="hm-all" id="hmAll">Programın tamamı ${HM_SVG.go}</button></section>`;
-  // değişiklikler
-  const ch = sonDegisiklikler();
-  if (ch.length){
-    const say = t => ch.filter(c => c.type === t).length, L = [];
-    if (say("add")) L.push(`${say("add")} eklendi`); if (say("mod")) L.push(`${say("mod")} değişti`); if (say("del")) L.push(`${say("del")} kaldırıldı`);
-    html += `<button type="button" class="hm-chg" id="hmChg"><span class="ic">${HM_SVG.warn}</span><span><b>Programında ${ch.length} değişiklik var</b><small>${L.join(" · ")} · ayrıntı için dokunun</small></span><span class="ar">${HM_SVG.ar}</span></button>`;
-  }
-  // Yemek (solda) ve ezan (sağda) kartları: program değişikliklerinin hemen altında.
+  // Yemek (solda) ve ezan (sağda) kartları: günün programının hemen altında.
   html += hmYemekEzan(n);
   // yaklaşan sınav · hava
   const ex = hmSinav();
@@ -3122,6 +3123,7 @@ function _renderHome(){
     <button type="button" class="hm-card hm-tile hm-exam" id="hmExam"><span class="hm-lab">Yaklaşan sınav</span>${exH}<span class="hm-card-link">Sınav·Not bölümünü aç ${HM_SVG.go}</span></button>
     <button type="button" class="hm-card hm-tile hm-wx" id="hmWx"><span class="hm-lab">Fatih · hava</span>${wxH}<span class="hm-card-link">Hava durumunu aç ${HM_SVG.go}</span></button>
   </div>`;
+  html += hmDegisim();
   $("hmBody").innerHTML = html;
 }
 $("hmBody").addEventListener("click", e => {
