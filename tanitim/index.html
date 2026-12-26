@@ -40,6 +40,7 @@ try { if (localStorage.getItem("ogrNo")) document.documentElement.classList.add(
   --amfi:#2f6fd0;--uyg:#12976b;--pdo:#d08a1d;--sec:#8d58cf;--sinav:#d3483b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+#yukari{position:fixed;z-index:30;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;background:none;color:var(--accent);cursor:pointer;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;-webkit-tap-highlight-color:transparent}#yukari span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);box-shadow:0 3px 12px rgba(0,0,0,.16)}#yukari.on{opacity:.85;visibility:visible}#yukari:focus-visible{outline:0;opacity:1}#yukari:focus-visible span{outline:2px solid var(--accent);outline-offset:2px}
 html{scroll-behavior:smooth;scroll-padding-top:60px}p,li,dd,figcaption{text-wrap:pretty}
 .atla{position:fixed;left:12px;top:-60px;z-index:60;background:#fff;color:#053b2e;padding:12px 16px;border-radius:8px}.atla:focus{top:10px}
 .sabit{position:fixed;inset:0 0 auto;z-index:40;background:var(--yesil);color:var(--yesil-ink);transform:translateY(-102%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}.sabit.acik{transform:none;box-shadow:0 8px 24px -14px rgba(0,0,0,.6)}
@@ -445,6 +446,7 @@ html:not(.uye) .uyeye,.uye .misafire{display:none!important}
         <p><b>Giriş:</b> Giriş ekranına 10 haneli öğrenci numaranızı yazıp “Giriş yap”a dokunun. Numaranız birden fazla dönemin listesindeyse (ör. hem Türkçe hem İngilizce Tıp) hangi dönemi görmek istediğiniz sorulur. Numaranız cihazınızda hatırlanır; bir dahaki açışınızda doğrudan ana ekran açılır.</p>
         <p><b>Kullanım koşulları onayı:</b> İlk girişte ana ekranda kullanım koşulları kartı çıkar. Metni isterseniz <a href="#yasal">Kullanım koşulları ve gizlilik</a> sayfasından inceleyebilir; ana ekrandaki kutucuğu doğrudan işaretleyip “Onaylıyorum”a dokunabilirsiniz. Onay verene kadar programınız ve diğer bölümler açılmaz. Onaydan sonra kart, onay tarihinizi gösteren küçük bir satıra dönüşür.</p>
         <p><b>Sekmeler:</b> Alttaki (bilgisayarda üstteki) çubukta <b>Ana ekran · Program · Sınav·Not · Hava · Daha fazla</b> sekmeleri vardır. <b>Daha fazla</b>'ya dokunduğunuzda menü açılır. Üstteki <b>Bölümler</b> kutusunda tüm bölümler (StudyHemsefer, AŞİYAN, Yemek Takvimi, Ezan Vakti ve Harita dahil) küçük simgeler hâlinde durur; altındaki <b>Hemsefer</b> kutusunda Hemsefer hakkındaki sayfalar (Nedir?, bu kılavuz, SSS, Kullanım koşulları, Geri bildirim, İletişim) vardır. Menünün altındaki yeşil “Hemsefer'i arkadaşlarınla paylaş” düğmesi WhatsApp'ı kısa bir tanıtım metni ve Hemsefer'in bağlantısıyla açar.</p>
+        <p><b>Kaydırma hareketleri:</b> Telefonda ekranın sağ kenarından sola kaydırınca menü açılır, menü açıkken sağa kaydırınca kapanır. Herhangi bir sekmede sol kenardan sağa kaydırınca ana ekrana dönersiniz. Uzun sayfalarda aşağı inince sağ altta çıkan küçük ok sizi sayfanın başına götürür.</p>
         <p><b>Çıkış:</b> Başka bir numarayla girmek için ana ekrandaki öğrenci kartında bulunan “Çıkış” düğmesini kullanın.</p>
         <p><b>Telefonun ana ekranına ekleme</b> (Hemsefer'i uygulama gibi açmak için):</p>
         <ul class="ig-list"><li><b>iPhone:</b> Siteyi Safari'de açın, alttaki Paylaş düğmesine dokunun, “Ana Ekrana Ekle”yi seçin.</li>
@@ -626,6 +628,7 @@ html:not(.uye) .uyeye,.uye .misafire{display:none!important}
   <small>© 2026 Hemsefer. Tüm hakları mahfuzdur.</small>
 </div></footer>
 
+<button type="button" id="yukari" aria-label="Sayfanın başına çık"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14.5 6-6 6 6"/></svg></span></button>
 <script>
 {
 const $ = i => document.getElementById(i);
@@ -739,6 +742,9 @@ const yonel = ilk => { const h = location.hash.slice(1), p = SAY.find(x => x.dat
   if (p){ SAY.forEach(x => { x.hidden = x !== p; }); document.querySelectorAll(".bnav a").forEach(a => { const o = a.hash === location.hash; o ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); if (o) a.parentElement.scrollLeft = a.offsetLeft - 20; }); document.title = p.querySelector("h2").textContent + " | Hemsefer"; scrollTo({top: 0, behavior: "instant"}); return; }
   document.title = "Hemsefer · İstanbul Tıp"; if (ilk !== true) yerles(); const e = h && $(h); if (e && ilk !== true){ e.scrollIntoView({block: h === "no" ? "center" : "start", behavior: "instant"}); if (h === "no") e.focus({preventScroll: true}); } };
 addEventListener("hashchange", yonel); yonel(true);
+// yukarı çık düğmesi: bir ekrandan fazla inilince görünür
+const yukariBak = () => $("yukari").classList.toggle("on", scrollY > innerHeight * .9); addEventListener("scroll", yukariBak, {passive: true}); yukariBak();
+$("yukari").onclick = () => scrollTo({top: 0, behavior: hareket ? "smooth" : "instant"});
 document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); if (location.hash === a.hash) yonel(); else location.hash = a.hash; });
 // --- bildirim formu: uygulamadaki formla aynı adrese gider (functions/api/bildir.js) ---
 let tsId = null, tsYuk = null;

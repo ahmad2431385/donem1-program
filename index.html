@@ -1510,6 +1510,20 @@ body.tmh-big{overflow:hidden}
 .tmh-pill b{font-variant-numeric:tabular-nums}
 @keyframes tmhp{50%{opacity:.25}}
 @media (min-width:700px){.tmh-pill{bottom:20px}}
+/* yukarı çık düğmesi (aşağı kaydırınca) ve sol kenardan kaydırınca beliren ana ekran işareti */
+.yukari{position:fixed;z-index:23;right:14px;bottom:calc(80px + env(safe-area-inset-bottom));width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;background:none;color:var(--accent);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .2s,transform .2s,visibility .2s;-webkit-tap-highlight-color:transparent}
+.yukari span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 88%,transparent);box-shadow:0 3px 12px rgba(0,0,0,.14)}
+.yukari.on{opacity:.85;visibility:visible;transform:none}
+.yukari:active,.yukari:focus-visible{opacity:1}
+.yukari:focus-visible{outline:none}.yukari:focus-visible span{outline:2px solid var(--accent);outline-offset:2px}
+@media (hover:hover){.yukari:hover{opacity:1}}
+.tmh-pill:not([hidden]) ~ .yukari{bottom:calc(130px + env(safe-area-inset-bottom))}
+@media (min-width:700px){.yukari{bottom:18px}.tmh-pill:not([hidden]) ~ .yukari{bottom:68px}}
+.kay-ev{position:fixed;z-index:58;left:0;top:50%;width:48px;height:48px;margin:-24px 0 0 -48px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--accent);box-shadow:var(--shadow);pointer-events:none;visibility:hidden}
+.kay-ev.hazir{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.drawer.kayan{transition:none;visibility:visible}.drawer-scrim.kayan{transition:none}
+@media (prefers-reduced-motion:reduce){.yukari{transition:none}}
+@media print{.yukari{display:none}}
 body.guest .tmh-pill{display:none}
 body[data-route="hava"] #who{display:none !important}
 #hvMain{display:flex;flex-direction:column;gap:12px}
@@ -1918,6 +1932,8 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
     <div class="tmh" id="tmHost"><div class="tmh-msg" id="tmMsg">Sayaç yükleniyor…</div></div>
   </div>
   <button class="tmh-pill" id="tmhPill" type="button" hidden aria-label="Odak sayacına git"><span class="pd" aria-hidden="true"></span><b id="tmhPillT"></b></button>
+  <button class="yukari" id="yukari" type="button" aria-label="Sayfanın başına çık"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14.5 6-6 6 6"/></svg></span></button>
+  <div class="kay-ev" id="kayEv" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3.500 10.500 8.500-7 8.500 7V19a1.500 1.500 0 0 1-1.500 1.500h-4.500v-6h-5v6H5A1.500 1.500 0 0 1 3.500 19z"/></svg></div>
 
   <!-- ============ Hemsefer hakkında: tanıtım, kılavuz, sorular, kullanım koşulları, iletişim ============ -->
   <div id="infoView">
@@ -1965,6 +1981,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
         <p><b>Giriş:</b> Giriş ekranına 10 haneli öğrenci numaranızı yazıp “Giriş yap”a dokunun. Numaranız birden fazla dönemin listesindeyse (ör. hem Türkçe hem İngilizce Tıp) hangi dönemi görmek istediğiniz sorulur. Numaranız cihazınızda hatırlanır; bir dahaki açışınızda doğrudan ana ekran açılır.</p>
         <p><b>Kullanım koşulları onayı:</b> İlk girişte ana ekranda kullanım koşulları kartı çıkar. Metni isterseniz <a href="#yasal">Kullanım koşulları ve gizlilik</a> sayfasından inceleyebilir; ana ekrandaki kutucuğu doğrudan işaretleyip “Onaylıyorum”a dokunabilirsiniz. Onay verene kadar programınız ve diğer bölümler açılmaz. Onaydan sonra kart, onay tarihinizi gösteren küçük bir satıra dönüşür.</p>
         <p><b>Sekmeler:</b> Alttaki (bilgisayarda üstteki) çubukta <b>Ana ekran · Program · Sınav·Not · Hava · Daha fazla</b> sekmeleri vardır. <b>Daha fazla</b>'ya dokunduğunuzda menü açılır. Üstteki <b>Bölümler</b> kutusunda tüm bölümler (StudyHemsefer, AŞİYAN, Yemek Takvimi, Ezan Vakti ve Harita dahil) küçük simgeler hâlinde durur; altındaki <b>Hemsefer</b> kutusunda Hemsefer hakkındaki sayfalar (Nedir?, bu kılavuz, SSS, Kullanım koşulları, Geri bildirim, İletişim) vardır. Menünün altındaki yeşil “Hemsefer'i arkadaşlarınla paylaş” düğmesi WhatsApp'ı kısa bir tanıtım metni ve Hemsefer'in bağlantısıyla açar.</p>
+        <p><b>Kaydırma hareketleri:</b> Telefonda ekranın sağ kenarından sola kaydırınca menü açılır, menü açıkken sağa kaydırınca kapanır. Herhangi bir sekmede sol kenardan sağa kaydırınca ana ekrana dönersiniz. Uzun sayfalarda aşağı inince sağ altta çıkan küçük ok sizi sayfanın başına götürür.</p>
         <p><b>Çıkış:</b> Başka bir numarayla girmek için ana ekrandaki öğrenci kartında bulunan “Çıkış” düğmesini kullanın.</p>
         <p><b>Telefonun ana ekranına ekleme</b> (Hemsefer'i uygulama gibi açmak için):</p>
         <ul class="ig-list"><li><b>iPhone:</b> Siteyi Safari'de açın, alttaki Paylaş düğmesine dokunun, “Ana Ekrana Ekle”yi seçin.</li>
@@ -3543,11 +3560,11 @@ const PANEL_IDS = ["amfiBox","linksCard","secCard","homeCard"];   // amfi kartı
 
   // long-press + drag
   const HOLD = 420, SLOP = 10;
-  let before = "", timer = null, el = null, startY = 0, startScroll = 0, origTop = 0, curT = 0, lastY = 0, active = false, raf = 0, suppressClick = false;
+  let before = "", timer = null, el = null, startX = null, startY = 0, startScroll = 0, origTop = 0, curT = 0, lastY = 0, active = false, raf = 0, suppressClick = false;
   const docTop = e => e.getBoundingClientRect().top + scrollY;
-  function begin(target, y){
+  function begin(target, y, x = null){
     cancel();
-    startY = lastY = y; el = target;
+    startX = x; startY = lastY = y; el = target;
     timer = setTimeout(activate, HOLD);
   }
   function activate(){
@@ -3558,9 +3575,9 @@ const PANEL_IDS = ["amfiBox","linksCard","secCard","homeCard"];   // amfi kartı
     try { navigator.vibrate && navigator.vibrate(25); } catch(e){}
     loop();
   }
-  function move(y, ev){
+  function move(y, ev, x = null){
     lastY = y;
-    if (!active){ if (Math.abs(y-startY) > SLOP) cancel(); return; }
+    if (!active){ if (Math.abs(y-startY) > SLOP || (x !== null && Math.abs(x-startX) > SLOP)) cancel(); return; }
     if (ev && ev.cancelable) ev.preventDefault();
   }
   function step(){
@@ -3599,8 +3616,8 @@ const PANEL_IDS = ["amfiBox","linksCard","secCard","homeCard"];   // amfi kartı
   function cancel(){ if (timer){ clearTimeout(timer); timer = null; } if (!active) el = null; }
   const summaryOf = t => { const sm = t.closest && t.closest("#panels > .fold > summary"); return sm ? sm.parentElement : null; };
 
-  box.addEventListener("touchstart", e => { const p = summaryOf(e.target); if (p && e.touches.length===1) begin(p, e.touches[0].clientY); }, {passive:true});
-  document.addEventListener("touchmove", e => { if (el) move(e.touches[0].clientY, e); }, {passive:false});
+  box.addEventListener("touchstart", e => { const p = summaryOf(e.target); if (p && e.touches.length===1) begin(p, e.touches[0].clientY, e.touches[0].clientX); }, {passive:true});
+  document.addEventListener("touchmove", e => { if (el) move(e.touches[0].clientY, e, e.touches[0].clientX); }, {passive:false});
   document.addEventListener("touchend", end); document.addEventListener("touchcancel", end);
   box.addEventListener("mousedown", e => { if (e.button!==0) return; const p = summaryOf(e.target); if (p) begin(p, e.clientY); });
   document.addEventListener("mousemove", e => { if (el) move(e.clientY, e); });
@@ -5376,17 +5393,90 @@ const onGo = e => {
   const b = e.target.closest("[data-go]"); if (!b) return;
   const donus = b.dataset.go === "ana" && !anada();   // ana ekrana dönüş: yerini setRoute ayarlar; zaten ana ekrandaysa başa kaydırılır
   if (drawer.classList.contains("open")) closeDrawer(false);
-  if (b.dataset.go !== "ana"){ const h = "#" + b.dataset.go; if (location.hash !== h) history.pushState(null, "", h); setRoute(b.dataset.go); }
+  if (b.dataset.go !== "ana"){ const h = "#" + b.dataset.go; if (location.hash !== h) history[location.hash ? "replaceState" : "pushState"](null, "", h); setRoute(b.dataset.go); }   // sekmeden sekmeye geçiş geçmişte birikmez: telefonun geri hareketi ana ekrana döner
   else { if (location.hash) history.pushState(null, "", location.pathname + location.search); setRoute("ana"); }
   if (!donus) window.scrollTo(0, 0);
 };
 drawer.addEventListener("click", onGo); $("tabbar").addEventListener("click", onGo); $("infoView").addEventListener("click", onGo); $("tmhPill").addEventListener("click", () => onGo({target:drawer.querySelector('[data-go="sayac"]')}));
 menuBtn.addEventListener("click", () => drawer.classList.contains("open") ? closeDrawer(true) : openDrawer());
 window.addEventListener("popstate", () => {
+  if (drawer.classList.contains("open")) closeDrawer(false);
   const y = anaY; routeFromHash();
   // geri tuşu: tarayıcı kendi eski yerini sonradan uygulayabilir, son kalınan yer geçerlidir
   if (anada()) requestAnimationFrame(() => { if (anada()){ anaY = y; anaYerine(); } });
 });
+
+/* ---- Kaydırma hareketleri (yalnız dokunmatik) ----
+   Sağ kenardan sola: menü açılır · menü açıkken sağa: menü kapanır · sekmelerde sol kenardan sağa: ana ekran.
+   En uçtaki 20-30 pikseli iPhone ve Android kendi geri hareketi için kullanır; bu yüzden kenar bölgesi içeriye doğru geniştir. */
+const kayEv = $("kayEv"), tmHost = $("tmHost");
+const kenar = () => Math.min(110, innerWidth * .28);
+let kay = null;   // {tur, x, y, dx, t, kilit}
+/* yana kayan listeler, harita, kaydırma çubukları ve yazı kutuları kendi hareketlerini korur */
+const kendiKayar = el => {
+  for (; el && el.nodeType === 1 && el !== el.ownerDocument.body; el = el.parentElement){
+    if (el.matches("input,textarea,select,dialog,.km-wrap,.scrim,.bgp-scrim")) return true;
+    const c = el.ownerDocument.defaultView.getComputedStyle(el);
+    if (c.touchAction === "none" || (/auto|scroll/.test(c.overflowX) && el.scrollWidth > el.clientWidth + 2)) return true;
+  }
+  return false;
+};
+const kayGoster = () => {
+  if (kay.tur === "ana"){
+    const n = Math.min(kay.dx, 90); kayEv.style.visibility = "visible"; kayEv.style.transform = `translateX(${n * .75}px)`; kayEv.classList.toggle("hazir", kay.dx >= 70);
+    return;
+  }
+  const w = drawer.offsetWidth, x = kay.tur === "ac" ? Math.max(0, w + kay.dx) : Math.min(w, Math.max(0, kay.dx));
+  drawer.style.transform = `translateX(${x}px)`; scrim.style.opacity = String(1 - x / w);
+};
+const kayBasla = () => { if (kay.tur === "ana") return; scrim.hidden = false; drawer.classList.add("kayan"); scrim.classList.add("kayan"); };
+const kayTemizle = () => { kayEv.style.visibility = kayEv.style.transform = ""; kayEv.classList.remove("hazir"); drawer.classList.remove("kayan"); scrim.classList.remove("kayan"); drawer.style.transform = scrim.style.opacity = ""; };
+const kayBitir = tamam => {
+  const k = kay; kay = null; if (!k || !k.kilit) return;
+  const yol = k.tur === "ac" ? -k.dx : k.dx, hiz = yol / Math.max(1, performance.now() - k.t);
+  const oldu = tamam && (yol >= 70 || (yol >= 30 && hiz > .4));
+  drawer.getBoundingClientRect(); kayTemizle();
+  if (k.tur === "ana"){ if (oldu) onGo({target:$("tabbar").querySelector('[data-go="ana"]')}); }
+  else if (k.tur === "ac" ? oldu : !oldu) openDrawer();
+  else closeDrawer(false);
+};
+function kaydirmaBagla(doc, cerceve){
+  const nokta = t => { const r = cerceve ? cerceve.getBoundingClientRect() : {left:0, top:0}; return [t.clientX + r.left, t.clientY + r.top]; };
+  doc.addEventListener("touchstart", e => {
+    if (kay){ kayBitir(false); return; }
+    const B = document.body.classList;
+    if (e.touches.length !== 1 || guest() || B.contains("tmh-big") || (window.visualViewport && visualViewport.scale > 1.05)) return;
+    const [x, y] = nokta(e.touches[0]), acik = drawer.classList.contains("open");
+    const tur = acik ? "kapat" : x > innerWidth - kenar() ? "ac" : x < kenar() && document.body.dataset.route !== "ana" ? "ana" : "";
+    if (!tur || (!acik && kendiKayar(e.target))) return;
+    kay = {tur, x, y, dx:0, t:performance.now(), kilit:false};
+  }, {passive:true});
+  doc.addEventListener("touchmove", e => {
+    if (!kay) return;
+    const [x, y] = nokta(e.touches[0]), dx = x - kay.x, dy = Math.abs(y - kay.y);
+    if (!kay.kilit){
+      if (Math.max(Math.abs(dx), dy) < 8) return;
+      if (!e.cancelable || Math.abs(dx) < dy * 1.5 || (dx < 0) !== (kay.tur === "ac") || document.querySelector(".panels.sorting")){ kay = null; return; }
+      kay.kilit = true; kayBasla();
+    }
+    if (e.cancelable) e.preventDefault();
+    kay.dx = kay.tur === "ac" ? Math.min(0, dx) : Math.max(0, dx); kayGoster();
+  }, {passive:false});
+  doc.addEventListener("touchend", () => kayBitir(true)); doc.addEventListener("touchcancel", () => kayBitir(false));
+}
+kaydirmaBagla(document);
+
+/* ---- Yukarı çık düğmesi ---- (sayaç sekmesinde sayfa değil, içindeki çerçeve kayar) */
+const yukari = $("yukari"), cerceveW = () => { const f = tmHost.querySelector("iframe"); return document.body.dataset.route === "sayac" && f ? f.contentWindow : null; };
+const yukariBak = () => { const w = cerceveW(); yukari.classList.toggle("on", Math.max(scrollY, w ? w.scrollY : 0) > 300); };
+yukari.addEventListener("click", () => {
+  const o = {top:0, behavior:matchMedia("(prefers-reduced-motion:reduce)").matches ? "instant" : "smooth"}, w = cerceveW();
+  scrollTo(o); if (w) w.scrollTo(o);
+});
+addEventListener("scroll", yukariBak, {passive:true}); addEventListener("hm-route", () => requestAnimationFrame(yukariBak));
+const cerceveBagla = f => { try { const d = f.contentDocument; if (!d || d.URL === "about:blank" || d.hmKaydirma) return; d.hmKaydirma = true; kaydirmaBagla(d, f); f.contentWindow.addEventListener("scroll", yukariBak, {passive:true}); } catch(e){} };
+tmHost.addEventListener("load", e => cerceveBagla(e.target), true);
+{ const f = tmHost.querySelector("iframe"); if (f && f.contentDocument && f.contentDocument.readyState === "complete") cerceveBagla(f); }
 })();
 </script>
 <script>
