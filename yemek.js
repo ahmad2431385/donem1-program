@@ -14,7 +14,7 @@
   const fmtDate = s => new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(parseISO(s));
   const fmtMonth = d => new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",month:"long",year:"numeric"}).format(d);
   let DATA=null, error="", selected=todayISO(), month=parseISO(selected), ayAcik=false;
-  // Ay / hafta görünümü bu cihazda hatırlanır; yalnız "Bütün ay" / "Haftayı göster" düğmesi değiştirir.
+  // Ay / hafta görünümü bu cihazda hatırlanır; yalnız "Bütün ay" / "Tek hafta" düğmesi değiştirir.
   const GORUNUM_KEY="yemek_gorunum";
   try { ayAcik=localStorage.getItem(GORUNUM_KEY)==="ay"; } catch(e) {}
   const byDate = () => new Map((DATA?.dates || []).map(x => [x.date,x]));
@@ -73,16 +73,17 @@
 
   // Varsayılan görünüm seçili günün haftasıdır; "Bütün ay" aylık takvimi açar.
   function calendarHTML() {
-    const toggle='<button type="button" class="ym-aybtn" data-ym-ay aria-expanded="'+ayAcik+'">'+(ayAcik?"Haftayı göster ▴":"Bütün ay ▾")+'</button>';
+    const toggle='<button type="button" class="ym-aybtn" data-ym-ay aria-expanded="'+ayAcik+'">'+(ayAcik?"Tek hafta ▴":"Bütün ay ▾")+'</button>';
+    // Açıklama satırı ve "Bugün" düğmesi iki görünümde de aynıdır.
+    const alt='<div class="ym-legend"><span><i class="ym-dot"></i>Menü verisi bulunan gün</span><span><i class="ym-dot today"></i>Bugün</span>'+
+      '<button type="button" class="ym-bugun" data-ym-bugun'+(selected===todayISO()?" disabled":"")+'>Bugün</button></div>';
     if(!ayAcik){
       const mon=addDays(selected,-((parseISO(selected).getDay()+6)%7));
       return '<section class="card ym-calendar" aria-label="Yemek takvimi, seçili hafta"><div class="ym-haftabar"><div class="ym-haftanav">'+
         '<button type="button" class="ym-monthbtn" data-ym-week="-7" aria-label="Önceki hafta">‹</button>'+
         '<h3>'+esc(fmtMonth(parseISO(selected)))+'</h3>'+
         '<button type="button" class="ym-monthbtn" data-ym-week="7" aria-label="Sonraki hafta">›</button></div>'+toggle+'</div>'+
-        '<div class="ym-hafta">'+WEEK.map((g,i)=>{const d=addDays(mon,i);return dayBtn(d,"ym-hgun",'<small>'+g+'</small>'+parseISO(d).getDate());}).join("")+'</div>'+
-        '<div class="ym-legend"><span><i class="ym-dot"></i>Menü verisi bulunan gün</span><span><i class="ym-dot today"></i>Bugün</span>'+
-        '<button type="button" class="ym-bugun" data-ym-bugun'+(selected===todayISO()?" disabled":"")+'>Bugün</button></div></section>';
+        '<div class="ym-hafta">'+WEEK.map((g,i)=>{const d=addDays(mon,i);return dayBtn(d,"ym-hgun",'<small>'+g+'</small>'+parseISO(d).getDate());}).join("")+'</div>'+alt+'</section>';
     }
     const y=month.getFullYear(), m=month.getMonth(), first=new Date(y,m,1,12);
     const count=new Date(y,m+1,0,12).getDate(), offset=(first.getDay()+6)%7;
@@ -93,12 +94,12 @@
       cells+=day<1||day>count ? '<span class="ym-empty" aria-hidden="true"></span>'
         : dayBtn(y+"-"+String(m+1).padStart(2,"0")+"-"+String(day).padStart(2,"0"),"ym-day",day);
     }
-    return '<section class="card ym-calendar" aria-label="Yemek takvimi"><div class="ym-monthbar">'+
+    return '<section class="card ym-calendar" aria-label="Yemek takvimi"><div class="ym-haftabar"><div class="ym-haftanav">'+
       '<button type="button" class="ym-monthbtn" data-ym-month="-1" aria-label="Önceki ay">‹</button>'+
       '<h3>'+esc(fmtMonth(month))+'</h3>'+
-      '<button type="button" class="ym-monthbtn" data-ym-month="1" aria-label="Sonraki ay">›</button></div>'+
+      '<button type="button" class="ym-monthbtn" data-ym-month="1" aria-label="Sonraki ay">›</button></div>'+toggle+'</div>'+
       '<div class="ym-weekdays" aria-hidden="true">'+WEEK.map(x=>'<span>'+x+'</span>').join("")+'</div>'+
-      '<div class="ym-grid">'+cells+'</div><div class="ym-legend"><span><i class="ym-dot"></i>Menü verisi bulunan gün</span><span><i class="ym-dot today"></i>Bugün</span>'+toggle+'</div></section>';
+      '<div class="ym-grid">'+cells+'</div>'+alt+'</section>';
   }
 
   function render() {
