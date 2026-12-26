@@ -5315,7 +5315,14 @@ const $ = id => document.getElementById(id);
 const drawer = $("drawer"), scrim = $("drawerScrim"), menuBtn = $("moreBtn");
 const brandT = $("brandTitle"), brandS = $("brandSmall"), brandSec = $("brandSec"), T0 = [brandT.textContent, brandS.textContent];
 const guest = () => document.body.classList.contains("guest");
+/* Ana ekranın kaydırma yeri: başka sayfadan dönünce kalınan yerden açılır. Yalnız bellekte durur; site yeni açılınca ana ekran baştan başlar.
+   Adres sayfadan önce değiştiği için (#program …) çıkarken yapılan "başa kaydır" kaydedilmez. */
+let anaY = 0;
+const anada = () => document.body.dataset.route === "ana" && !guest();
+addEventListener("scroll", () => { if (anada() && !location.hash) anaY = scrollY; }, {passive:true});
+const anaYerine = () => scrollTo({top:anaY, behavior:"instant"});
 function setRoute(r){
+  const onceki = document.body.dataset.route;
   const INFO = ["hakkinda","kilavuz","sss","yasal","iletisim","bildir"];
   if (guest() && !INFO.includes(r.split("/")[0])) r = "program";   // giriş yapılmadan: giriş sayfası ve Hemsefer hakkında sayfaları
   const own = !guest() && brandS.dataset.prog || T0[1], full = r; r = r.split("/")[0];
@@ -5338,6 +5345,8 @@ function setRoute(r){
   const who = $("who"), yer = r === "ana" ? $("hmWho") : document.querySelector("header.top");
   if (who && who.parentNode !== yer) yer.appendChild(who);
   window.dispatchEvent(new Event("hm-route"));
+  if (guest()) anaY = 0;   // çıkış yapıldı: sonraki giriş baştan başlar
+  else if (r === "ana" && onceki && onceki !== "ana") anaYerine();   // kartlar çizildikten sonra
 }
 const routeFromHash = () => setRoute(/^#(hakkinda|kilavuz|sss|yasal|iletisim|bildir)$/.test(location.hash) ? location.hash.slice(1) : location.hash === "#notlar" ? "notlar" : location.hash === "#yemek" ? "yemek" : location.hash === "#ezan" ? "ezan" : location.hash === "#hava" ? "hava" : location.hash === "#harita" ? "harita" : /^#sayac(\/(grafik|gorunum|ses|ayar))?$/.test(location.hash) ? location.hash.slice(1) : location.hash === "#program" ? "program" : "ana");
 window.addEventListener("hashchange", routeFromHash);
@@ -5364,14 +5373,19 @@ $("drawerClose").addEventListener("click", () => closeDrawer(true));
 document.addEventListener("keydown", e => { if (e.key === "Escape" && drawer.classList.contains("open")) closeDrawer(true); });
 const onGo = e => {
   const b = e.target.closest("[data-go]"); if (!b) return;
+  const donus = b.dataset.go === "ana" && !anada();   // ana ekrana dönüş: yerini setRoute ayarlar; zaten ana ekrandaysa başa kaydırılır
   if (drawer.classList.contains("open")) closeDrawer(false);
   if (b.dataset.go !== "ana"){ const h = "#" + b.dataset.go; if (location.hash !== h) history.pushState(null, "", h); setRoute(b.dataset.go); }
   else { if (location.hash) history.pushState(null, "", location.pathname + location.search); setRoute("ana"); }
-  window.scrollTo(0, 0);
+  if (!donus) window.scrollTo(0, 0);
 };
 drawer.addEventListener("click", onGo); $("tabbar").addEventListener("click", onGo); $("infoView").addEventListener("click", onGo); $("tmhPill").addEventListener("click", () => onGo({target:drawer.querySelector('[data-go="sayac"]')}));
 menuBtn.addEventListener("click", () => drawer.classList.contains("open") ? closeDrawer(true) : openDrawer());
-window.addEventListener("popstate", routeFromHash);
+window.addEventListener("popstate", () => {
+  const y = anaY; routeFromHash();
+  // geri tuşu: tarayıcı kendi eski yerini sonradan uygulayabilir, son kalınan yer geçerlidir
+  if (anada()) requestAnimationFrame(() => { if (anada()){ anaY = y; anaYerine(); } });
+});
 })();
 </script>
 <script>
