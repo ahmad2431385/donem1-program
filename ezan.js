@@ -23,13 +23,13 @@
   const vakit = d => G && G[d] || null;
   const ramazan = d => / Ramazan /.test(vakit(d)?.[HICRI] || "");
 
-  // Sıradaki vakit; yatsıdan sonra ertesi günün imsakı. once: bir önceki vaktin saati (ilerleme çubuğu için)
+  // Sıradaki vakit; yatsıdan sonra ertesi günün imsakı. bitis: geri sayımın hedefi
   function siradaki(n) {
     const v = vakit(n.d); if (!v) return null;
     const i = AD.findIndex((_, k) => sn(v[k]) > n.s);
-    if (i >= 0) return {i, ad:AD[i], saat:v[i], yarin:false, kalan:sn(v[i])-n.s, once:i ? sn(v[i-1]) : sn((vakit(ekle(n.d,-1))||v)[5])-86400, bitis:sn(v[i])};
+    if (i >= 0) return {i, ad:AD[i], saat:v[i], yarin:false, kalan:sn(v[i])-n.s, bitis:sn(v[i])};
     const y = vakit(ekle(n.d,1)); if (!y) return null;
-    return {i:0, ad:AD[0], saat:y[0], yarin:true, kalan:sn(y[0])+86400-n.s, once:sn(v[5]), bitis:sn(y[0])+86400};
+    return {i:0, ad:AD[0], saat:y[0], yarin:true, kalan:sn(y[0])+86400-n.s, bitis:sn(y[0])+86400};
   }
   const ek = (x, n) => ramazan(x.yarin ? ekle(n.d,1) : n.d) ? (x.i === AKSAM ? "iftar" : x.i === IMSAK ? "sahur biter" : "") : "";
 
@@ -65,36 +65,35 @@
   function suKerahat(n) { // şu an süren kerahat vakti (yoksa undefined)
     const v = vakit(n.d), dk = n.s/60; return v && kerahat(v, ...gunes(n.d)).find(k => dk >= k[1] && dk < k[2]);
   }
-  function gunesHTML(n) {
+  // Sıradaki vakit ve geri sayım, güneşin yolunu gösteren yayın içinde (tek kart: sekme açılınca güneş ilk ekranda görünür)
+  function gunesHTML(n, x) {
     const [a, b] = gunes(n.d), dk = n.s/60, o = (dk-a)/(b-a), gunduz = o >= 0 && o <= 1, K = kerahat(vakit(n.d), a, b);
-    const nokta = t => { const u = Math.PI*(Math.max(a, Math.min(b, t))-a)/(b-a); return [(150-130*Math.cos(u)).toFixed(1), (96-84*Math.sin(u)).toFixed(1)]; };
+    const nokta = t => { const u = Math.PI*(Math.max(a, Math.min(b, t))-a)/(b-a); return [(150-130*Math.cos(u)).toFixed(1), (130-118*Math.sin(u)).toFixed(1)]; };
     const parca = ([, f, t]) => '<path class="kerahat" d="M'+Array.from({length:17}, (_, i) => nokta(f+(t-f)*i/16).join(" ")).join("L")+'"/>';
-    const aralik = ([, f, t]) => ss(f)+"–"+ss(t), [x, y] = nokta(dk);
+    const aralik = ([, f, t]) => ss(f)+"–"+ss(t), [gx, gy] = nokta(dk);
     const su = suKerahat(n), son = K.find(k => k[1] > dk), yarin = vakit(ekle(n.d,1));
     const durum = su ? "Şu an kerahat vakti · "+sozle(su[2]-Math.floor(dk))+" sonra bitiyor"
-      : "Şu an kerahat vakti değil"+(son ? " · sıradaki "+ss(son[1]) : yarin ? " · sıradaki yarın "+yarin[1] : "");
-    return '<section class="card ez-bolum"><h3>Güneş ve kerahat vakitleri</h3><div class="ez-yay"><svg viewBox="0 -12 300 116" aria-hidden="true">'+
-      '<path class="yol" d="M20 96A130 84 0 0 1 280 96"/>'+(gunduz ? '<path class="gecen" pathLength="100" d="M20 96A130 84 0 0 1 280 96" stroke-dasharray="'+(o*100).toFixed(1)+' 100"/>' : "")+
-      '<path class="ufuk" d="M4 96H296"/>'+K.map(parca).join("")+
-      '<text x="36" y="84">'+aralik(K[0])+'</text><text x="150" y="1" text-anchor="middle">'+aralik(K[1])+'</text><text x="264" y="84" text-anchor="end">'+aralik(K[2])+'</text>'+
-      (gunduz ? '<circle class="gunes" cx="'+x+'" cy="'+y+'" r="8"/>' : "")+'</svg>'+
-      '<div class="ez-orta"><b>'+sozle(b-a)+'</b><span>gündüz süresi</span></div></div>'+
+      : "Kerahat değil"+(son ? " · sıradaki "+ss(son[1]) : yarin ? " · sıradaki yarın "+yarin[1] : "");
+    const sayac = '<b data-ezan-hedef="'+x.bitis+'">'+saat(x.kalan)+'</b>', oruc = ek(x, n);
+    const kalan = oruc ? (x.i === AKSAM ? "iftara " : "sahurun bitmesine ")+sayac : (x.yarin ? "yarın · " : "")+sayac+" kaldı";
+    return '<section class="card ez-gunes" aria-label="Sıradaki vakit ve güneş"><div class="ez-yay"><svg viewBox="0 -12 300 146" aria-hidden="true">'+
+      '<path class="yol" d="M20 130A130 118 0 0 1 280 130"/>'+(gunduz ? '<path class="gecen" pathLength="100" d="M20 130A130 118 0 0 1 280 130" stroke-dasharray="'+(o*100).toFixed(1)+' 100"/>' : "")+
+      '<path class="ufuk" d="M4 130H296"/>'+K.map(parca).join("")+
+      '<text x="36" y="121">'+aralik(K[0])+'</text><text x="150" y="1" text-anchor="middle">'+aralik(K[1])+'</text><text x="264" y="121" text-anchor="end">'+aralik(K[2])+'</text>'+
+      (gunduz ? '<circle class="gunes" cx="'+gx+'" cy="'+gy+'" r="8"/>' : "")+'</svg>'+
+      '<div class="ez-orta"><p class="ez-sira"><span class="ez-gizli">Sıradaki vakit: </span><em>'+x.ad+'</em> '+x.saat+'</p><p class="ez-kalan">'+kalan+'</p></div></div>'+
       '<ul class="ez-gizli">'+K.map(k => '<li>Kerahat, '+k[0].toLocaleLowerCase("tr")+': '+aralik(k)+'</li>').join("")+'</ul>'+
-      '<div class="ez-uclar"><span><small>Gün doğumu</small><b>'+ss(a)+'</b></span><span><small>Gün batımı</small><b>'+ss(b)+'</b></span></div>'+
-      '<p class="ez-durum'+(su ? " icinde" : "")+'">'+durum+'</p>'+
-      '<p class="ez-not">Süreler <a href="'+KERAHAT_URL+'" target="_blank" rel="noopener">Diyanet’in fetvasına</a> göredir (yaklaşık 40-50 dakika; burada 50 alındı), saatleri Hemsefer hesaplar. Güneş batarken yalnız o günün ikindi farzı kılınabilir.</p></section>';
+      '<div class="ez-uclar"><span>Doğuş <b>'+ss(a)+'</b></span><span>Gündüz <b>'+sozle(b-a)+'</b></span><span>Batış <b>'+ss(b)+'</b></span></div>'+
+      '<p class="ez-durum'+(su ? " icinde" : "")+'">'+durum+'</p></section>';
   }
 
   /* ---------- Ramazan ---------- */
   function ramazanHTML(n) {
-    const bas = '<section class="card ez-bolum ez-ramazan"><h3>Ramazan</h3>', son = '</section>', v = vakit(n.d);
-    const sayac = (ad, hedef) => '<p class="ez-alt">'+ad+'</p><b class="ez-dev" data-ezan-hedef="'+hedef+'">'+saat(Math.max(0, hedef-n.s))+'</b>';
+    const v = vakit(n.d), satir = (b, yazi) => '<section class="card ez-ramazan" aria-label="Ramazan"><b>'+b+'</b><p>'+yazi+'</p></section>';
     if (ramazan(n.d)) {
-      const kac = '<p>Ramazan’ın '+parseInt(v[HICRI])+'. günü · imsak '+v[0]+' · iftar '+v[AKSAM]+'</p>', y = ekle(n.d,1);
-      if (n.s < sn(v[0])) return bas+sayac("Sahurun bitmesine", sn(v[0]))+kac+son;
-      if (n.s < sn(v[AKSAM])) return bas+sayac("İftara", sn(v[AKSAM]))+kac+son;
-      if (ramazan(y)) return bas+sayac("Sahurun bitmesine", sn(vakit(y)[0])+86400)+kac+son;
-      return bas+'<p class="ez-alt">Yarın</p><b class="ez-dev">Ramazan Bayramı</b><p>'+tarih(y, UZUN)+'</p>'+son;
+      const y = ekle(n.d,1);
+      if (n.s >= sn(v[AKSAM]) && !ramazan(y)) return satir("Yarın", 'Ramazan Bayramı<br><b>'+tarih(y, UZUN)+'</b>');
+      return satir(parseInt(v[HICRI])+'<small>. gün</small>', 'Ramazan · imsak <b>'+v[0]+'</b> · iftar <b>'+v[AKSAM]+'</b>');
     }
     const gunler = Object.keys(G).sort();
     let ilk = gunler.find(d => d > n.d && /^1 Ramazan /.test(G[d][HICRI])), kesin = !!ilk;
@@ -103,11 +102,9 @@
       if (!onceki || ekle(onceki,354) <= n.d) return "";
       ilk = ekle(onceki,354);
     }
-    const kalan = fark(n.d, ilk), r = vakit(ilk), bayram = /^[123] Şevval /.test(v[HICRI]) ? '<p>Bugün Ramazan Bayramı’nın '+parseInt(v[HICRI])+'. günü.</p>' : "";
-    return bas+bayram+'<p class="ez-alt">'+(kesin ? "İlk oruca" : "Gelecek Ramazan’a yaklaşık")+'</p><b class="ez-dev">'+kalan+'<small> gün</small></b>'+
-      (kesin ? '<p>İlk oruç <b>'+tarih(ilk, UZUN)+'</b>. İlk sahur '+tarih(ekle(ilk,-1), {day:"numeric",month:"long"})+' gününü '+tarih(ilk, {day:"numeric",month:"long"})+' gününe bağlayan gece.</p>'+
-        '<p>İlk gün imsak '+r[0]+' · iftar '+r[AKSAM]+'</p>'
-        : '<p>Tahminî başlangıç '+tarih(ilk, {day:"numeric",month:"long",year:"numeric"})+'. Kesin tarih, Diyanet yeni yılın takvimini yayımlayınca görünür.</p>')+son;
+    const bayram = /^[123] Şevval /.test(v[HICRI]) ? 'Bugün Ramazan Bayramı’nın '+parseInt(v[HICRI])+'. günü<br>' : "";
+    return satir(fark(n.d, ilk)+'<small> gün</small>', bayram+(kesin ? 'Ramazan’a kaldı<br>İlk oruç <b>'+tarih(ilk, UZUN)+'</b>'
+      : 'Gelecek Ramazan’a yaklaşık<br>Tahminî başlangıç <b>'+tarih(ilk, {day:"numeric",month:"long",year:"numeric"})+'</b>'));
   }
 
   /* ---------- 30 günlük tablo ---------- */
@@ -126,17 +123,14 @@
   function render() {
     if (document.body.dataset.route !== "ezan") return;
     const n = simdi(), x = siradaki(n), v = vakit(n.d);
-    const bas = '<header class="ym-intro"><h2>Ezan Vakti</h2><p>İstanbul · '+esc(tarih(n.d, UZUN))+(v ? " · "+esc(v[HICRI]) : "")+'</p></header>';
+    const bas = '<header class="ez-gun"><h2 class="ez-gizli">Ezan Vakti</h2><p>İstanbul · '+esc(tarih(n.d, UZUN))+(v ? " · "+esc(v[HICRI]) : "")+'</p></header>';
     cizilen = n.d+Math.floor(n.s/60);
     if (!x) { view.innerHTML = bas+'<section class="card ez-bolum"><p>'+(G || hata ? "Ezan vakitleri şu anda yüklenemiyor. İnternet bağlantını kontrol edip sayfayı yenile." : "Ezan vakitleri yükleniyor…")+'</p></section>'; return; }
-    const e = ek(x, n);
-    view.innerHTML = bas+
-      '<section class="card ez-sira"><p class="ez-alt">Sıradaki vakit'+(x.yarin ? " · yarın" : "")+'</p><div class="ez-satir"><b>'+x.ad+(e ? ' <small>'+e+'</small>' : "")+'</b><b>'+x.saat+'</b></div>'+
-      '<div class="ez-cubuk" aria-hidden="true"><i style="width:'+((86400+n.s-x.once)%86400/(x.bitis-x.once)*100).toFixed(1)+'%"></i></div>'+
-      '<p class="ez-kalan"><b data-ezan-hedef="'+x.bitis+'">'+saat(x.kalan)+'</b> kaldı</p></section>'+
+    view.innerHTML = bas+gunesHTML(n, x)+
       '<ul class="ez-vakitler" aria-label="Bugünün vakitleri">'+AD.map((a, i) => { const siradaMi = !x.yarin && i === x.i;
         return '<li class="'+(siradaMi ? "sira" : sn(v[i]) <= n.s ? "gecti" : "")+'"'+(siradaMi ? ' aria-current="true"' : "")+'><span>'+a+'</span><b>'+v[i]+'</b></li>'; }).join("")+'</ul>'+
-      ramazanHTML(n)+gunesHTML(n)+tabloHTML(n)+
+      ramazanHTML(n)+tabloHTML(n)+
+      '<p class="ez-not">Yaydaki kırmızı bölümler kerahat vakitleridir. Süreler <a href="'+KERAHAT_URL+'" target="_blank" rel="noopener">Diyanet’in fetvasına</a> göredir (yaklaşık 40-50 dakika; burada 50 alındı), saatleri Hemsefer hesaplar. Güneş batarken yalnız o günün ikindi farzı kılınabilir.</p>'+
       '<section class="ym-sources" aria-label="Kaynak"><a href="https://namazvakitleri.diyanet.gov.tr/tr-TR/9541/istanbul-icin-namaz-vakti" target="_blank" rel="noopener">Kaynak: Diyanet İşleri Başkanlığı, İstanbul namaz vakitleri ↗</a></section>';
   }
 
