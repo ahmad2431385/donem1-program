@@ -1,0 +1,30 @@
+/* Hemsefer · Yenilikler rehberi (rehber.js) */
+.rh{position:fixed;inset:0;z-index:90;touch-action:pinch-zoom;overscroll-behavior:contain;-webkit-tap-highlight-color:transparent;font-family:var(--body)}
+.rh.koyu{background:#04130eb8}.rh.hafif{background:#04130e59}
+.rh-isik{position:absolute;border-radius:16px;pointer-events:none;box-shadow:0 0 0 2.5px #6fe0bb,0 0 0 200vmax #04130eb8;transition:left .28s ease,top .28s ease,width .28s ease,height .28s ease}
+.rh-isik.dene{animation:rhNabiz 1.5s ease-in-out infinite}
+@keyframes rhNabiz{50%{box-shadow:0 0 0 7px #6fe0bb8c,0 0 0 200vmax #04130eb8}}
+.rh-kart{position:absolute;box-sizing:border-box;width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:16px 18px 14px;border-radius:18px;background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 18px 50px #0007}
+.rh-kart:focus{outline:0}
+.rh-kart.gir{animation:rhGir .28s ease both}@keyframes rhGir{from{opacity:0;transform:translateY(8px)}}
+.rh-ok{position:absolute;width:18px;height:18px;margin-left:-9px;background:var(--surface);rotate:45deg;border-radius:3px;pointer-events:none}
+.rh-ust{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px;font-size:13px;font-weight:600;color:var(--muted)}
+.rh-ust button{margin:-8px -8px -8px 0;padding:10px 8px;border:0;background:none;color:var(--muted);font-weight:600}
+.rh-kart h2{margin:4px 0 0;font:700 20px/1.25 var(--display)}
+.rh-kart p{margin:6px 0 0;font-size:15px;line-height:1.5}
+.rh-kart .rh-dene{color:var(--accent);font-weight:600}
+.rh-liste{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;font-size:15px}
+.rh-liste li{display:flex;gap:10px;align-items:center}.rh-liste span{width:24px;text-align:center}
+.rh-alt{display:flex;gap:10px;margin-top:14px}
+.rh-alt button{min-height:46px;padding:10px 16px;border-radius:11px;font-weight:600;border:1.5px solid var(--line);background:none;color:var(--ink)}
+.rh-alt .rh-ileri{flex:1;border-color:transparent;background:var(--accent);color:var(--on-accent)}
+/* kaydırma hareketini gösteren parmak */
+.rh-parmak{position:absolute;top:34%;width:190px;height:56px;pointer-events:none;color:#fff}
+.rh-parmak.sola{right:14px}.rh-parmak.saga{left:14px;transform:scaleX(-1)}
+.rh-parmak svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 1px 3px #0009)}
+.rh-parmak i{position:absolute;right:0;top:4px;width:48px;height:48px;border-radius:50%;background:#6fe0bbd9;box-shadow:0 0 0 7px #6fe0bb4d,0 2px 12px #0006;animation:rhKay 1.9s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes rhKay{0%{transform:none;opacity:0}15%{opacity:1}70%{transform:translateX(-138px);opacity:1}90%,100%{transform:translateX(-138px);opacity:0}}
+.rh-baslat{display:flex;align-items:center;gap:14px;border:1.5px solid var(--accent);background:var(--accent-soft)}
+.rh-baslat div{flex:1}.rh-baslat h3{font-size:16px}.rh-baslat p{margin-top:2px;font-size:13.5px;line-height:1.45}.rh-baslat button{flex:none}
+@media(prefers-reduced-motion:reduce){.rh-isik{transition:none}.rh-isik.dene,.rh-kart.gir{animation:none}.rh-parmak i{animation:none}}
+body.guest .rh-baslat,body.onaysiz .rh-baslat{display:none}

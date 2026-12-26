@@ -1621,6 +1621,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
 </style>
 <link rel="stylesheet" href="yemek.css?v=20261226-bugun-1">
 <link rel="stylesheet" href="ezan.css?v=20261226-kucuk-1">
+<link rel="stylesheet" href="rehber.css?v=20261226-1">
 </head>
 <body data-route="program" class="guest">
 <div class="wrap" id="wrap">
@@ -1977,11 +1978,13 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
 
     <section class="ig" data-p="kilavuz">
       <div class="card"><h2>Kullanım kılavuzu</h2><p class="muted">Her bölümün ne işe yaradığı ve nasıl kullanıldığı. Başlığa dokunarak açabilirsiniz.</p></div>
+      <div class="card rh-baslat"><div><h3>Yenilikler rehberi</h3><p>Yeni özellikleri ekranda adım adım gösterir.</p></div><button type="button" class="primary" data-rehber-ac>Rehberi başlat</button></div>
       <details class="card ig-acc"><summary>Başlarken: giriş, onay ve sekmeler</summary><div>
         <p><b>Giriş:</b> Giriş ekranına 10 haneli öğrenci numaranızı yazıp “Giriş yap”a dokunun. Numaranız birden fazla dönemin listesindeyse (ör. hem Türkçe hem İngilizce Tıp) hangi dönemi görmek istediğiniz sorulur. Numaranız cihazınızda hatırlanır; bir dahaki açışınızda doğrudan ana ekran açılır.</p>
         <p><b>Kullanım koşulları onayı:</b> İlk girişte ana ekranda kullanım koşulları kartı çıkar. Metni isterseniz <a href="#yasal">Kullanım koşulları ve gizlilik</a> sayfasından inceleyebilir; ana ekrandaki kutucuğu doğrudan işaretleyip “Onaylıyorum”a dokunabilirsiniz. Onay verene kadar programınız ve diğer bölümler açılmaz. Onaydan sonra kart, onay tarihinizi gösteren küçük bir satıra dönüşür.</p>
         <p><b>Sekmeler:</b> Alttaki (bilgisayarda üstteki) çubukta <b>Ana ekran · Program · Sınav·Not · Hava · Daha fazla</b> sekmeleri vardır. <b>Daha fazla</b>'ya dokunduğunuzda menü açılır. Üstteki <b>Bölümler</b> kutusunda tüm bölümler (StudyHemsefer, AŞİYAN, Yemek Takvimi, Ezan Vakti ve Harita dahil) küçük simgeler hâlinde durur; altındaki <b>Hemsefer</b> kutusunda Hemsefer hakkındaki sayfalar (Nedir?, bu kılavuz, SSS, Kullanım koşulları, Geri bildirim, İletişim) vardır. Menünün altındaki yeşil “Hemsefer'i arkadaşlarınla paylaş” düğmesi WhatsApp'ı kısa bir tanıtım metni ve Hemsefer'in bağlantısıyla açar.</p>
         <p><b>Kaydırma hareketleri:</b> Telefonda ekranın sağ kenarından sola kaydırınca menü açılır, menü açıkken sağa kaydırınca kapanır. Herhangi bir sekmede sol kenardan sağa kaydırınca ana ekrana dönersiniz. Uzun sayfalarda aşağı inince sağ altta çıkan küçük ok sizi sayfanın başına götürür.</p>
+        <p><b>Yenilikler rehberi:</b> Yeni özellikler gelince ana ekranda, onları yerinde adım adım gösteren kısa bir rehber önerilir. Giriş yaptıktan sonra bu sayfanın başındaki “Rehberi başlat” düğmesiyle istediğiniz zaman yeniden açabilirsiniz.</p>
         <p><b>Çıkış:</b> Başka bir numarayla girmek için ana ekrandaki öğrenci kartında bulunan “Çıkış” düğmesini kullanın.</p>
         <p><b>Telefonun ana ekranına ekleme</b> (Hemsefer'i uygulama gibi açmak için):</p>
         <ul class="ig-list"><li><b>iPhone:</b> Siteyi Safari'de açın, alttaki Paylaş düğmesine dokunun, “Ana Ekrana Ekle”yi seçin.</li>
@@ -5822,6 +5825,7 @@ if (document.body.dataset.route === "bildir") turnstileHazirla();
 </script>
 <script src="yemek.js?v=20261226-bugun-1" defer></script>
 <script src="ezan.js?v=20261226-kucuk-1" defer></script>
+<script src="rehber.js?v=20261226-1" defer></script>
 <script src="canli.js?v=2" defer></script>
 <!-- haber afişi: yeni tanıtım sayfası. Her cihazda ilk üç açılışta; tanıtım sayfasını görmüş olana hiç çıkmaz. -->
 <style>
@@ -5850,7 +5854,7 @@ if (document.body.dataset.route === "bildir") turnstileHazirla();
   const SAYI = "haber_tanitim_sayi", BU = "haber_tanitim_bu", EN_COK = 3, B = document.body.classList, d = document.getElementById("afis");
   if (window.HS_ORNEK || !d.showModal) return;
   let n; try { n = +localStorage.getItem(SAYI) || 0; if (n >= EN_COK || sessionStorage.getItem(BU)) return; } catch (e) { return; }
-  const uygun = () => !B.contains("guest") && !B.contains("onaysiz") && !document.querySelector(".drawer.open,dialog[open]") && !document.hidden;
+  const uygun = () => !B.contains("guest") && !B.contains("onaysiz") && !document.querySelector(".drawer.open,dialog[open]") && !document.hidden && !(window.HmRehber && HmRehber.mesgul());
   const ac = async () => {
     const R = [...d.querySelectorAll("img[data-src]")]; R.forEach(i => { i.src = i.dataset.src; });
     await Promise.race([Promise.all(R.map(i => i.decode().catch(() => {}))), new Promise(o => setTimeout(o, 4000))]);
