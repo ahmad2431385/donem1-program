@@ -166,7 +166,13 @@ button{cursor:pointer}
 .amfiyok i::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
 .amfiyok[aria-pressed="true"] i{background:var(--accent)}
 .amfiyok[aria-pressed="true"] i::after{transform:translateX(13px)}
-body.d6 .amfiyok{display:none}
+body.d6 .amfiyok,body.d6 .yeniozellik{display:none}
+.yeniozellik{border:1.5px solid var(--accent);background:var(--accent-soft)}
+.yeniozellik[hidden]{display:none}
+.yeniozellik h2{margin:8px 0 4px;font-size:16px}
+.yeniozellik p{margin:0 0 12px;font-size:13.5px;line-height:1.45}
+.yeniozellik .btnrow button{padding:9px 16px;font-size:14px}
+.yo-etiket{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-size:11.5px;font-weight:700}
 .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 
@@ -1644,6 +1650,12 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
 
   <!-- main -->
   <main id="mainView" class="stack" hidden style="gap:14px">
+    <section class="card yeniozellik" id="amfiTanit" hidden aria-labelledby="amfiTanitBaslik">
+      <span class="yo-etiket">Yeni</span>
+      <h2 id="amfiTanitBaslik">Amfi derslerini gizleyebilirsin</h2>
+      <p>Anahtarı açınca teorik dersler listeden kalkar; uygulama, PDÖ, seçmeli ve sınavların kalır.</p>
+      <div class="btnrow"><button type="button" class="primary" id="amfiTanitDene">Hemen dene</button><button type="button" class="secondary" id="amfiTanitKapat">Tamam</button></div>
+    </section>
     <section class="card ctl">
       <div class="ctlrow">
         <div class="seg" role="group" aria-label="Görünüm">
@@ -3153,6 +3165,7 @@ const teorik = x => x.kind === "amfi" && !UYGULAMALI.test(String(x.title || "").
 const progDay = d => amfiGizli ? buildDay(d).filter(x => !teorik(x)) : buildDay(d);
 function renderMain(){
   $("amfiGizle").setAttribute("aria-pressed", amfiGizli);
+  $("amfiTanit").hidden = amfiGizli || store.get("amfiTanitim") === "1";
   if (window.KAYIT_EV && renderMain._son !== view + mode){ renderMain._son = view + mode; const fark = Math.round((Date.parse(view + "T12:00:00Z") - Date.parse(istNow().date + "T12:00:00Z")) / 864e5); window.KAYIT_EV("Program gün farkı", fark); window.KAYIT_EV("Program görünüm", mode === "week" ? "haftalık" : "günlük"); }
   $("vDay").setAttribute("aria-pressed", mode==="day");
   $("vWeek").setAttribute("aria-pressed", mode==="week");
@@ -3889,7 +3902,11 @@ $("onlineChk").checked = online;
 $("onlineChk").onchange = e => { online = e.target.checked; store.set("online", online? "1":"0"); dayCache.clear(); renderMain(); renderHome(); };
 $("foreignChk").checked = foreign;
 $("foreignChk").onchange = e => { foreign = e.target.checked; store.set("yabanci", foreign? "1":"0"); dayCache.clear(); renderMain(); renderHome(); };
-$("amfiGizle").onclick = () => { amfiGizli = !amfiGizli; store.set("amfiGizli", amfiGizli? "1":"0"); renderMain(); };
+// tanıtım kartı: kapatılınca ya da anahtar bir kez kullanılınca bir daha çıkmaz
+const amfiTanitBitti = () => store.set("amfiTanitim","1");
+$("amfiTanitKapat").onclick = () => { amfiTanitBitti(); $("amfiTanit").hidden = true; };
+$("amfiTanitDene").onclick = () => { amfiTanitBitti(); if (!amfiGizli) $("amfiGizle").click(); else renderMain(); };
+$("amfiGizle").onclick = () => { amfiTanitBitti(); amfiGizli = !amfiGizli; store.set("amfiGizli", amfiGizli? "1":"0"); renderMain(); };
 $("vDay").onclick = () => { mode = "day"; store.set("mode","day"); renderMain(); };
 $("vWeek").onclick = () => { mode = "week"; store.set("mode","week"); renderMain(); };
 $("datePick").addEventListener("change", e => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){ view = e.target.value; renderMain(); } });
