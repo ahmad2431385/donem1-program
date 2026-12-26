@@ -33,7 +33,6 @@
   // Yemek Takvimi'nde iki seçenek yan yana durur
   const veganSec = () => veganVar()
     ? '<div class="ym-sec" role="group" aria-label="Menü türü">'+[["0","Normal"],["1","🌱 Vegan"]].map(([v,t])=>'<button type="button" data-yemek-vegan="'+v+'" aria-pressed="'+((v==="1")===veganSecili)+'">'+t+'</button>').join("")+'</div>' : "";
-  const VEGAN_NOT="SKS'nin vegan listesi. Çapa'da verildiğini yemekhaneye sorun.";
   const addDays = (s,n) => { const d=parseISO(s); d.setDate(d.getDate()+n); return iso(d); };
   // Akşam (18.00'den sonra) kart bir sonraki öğle yemeğini gösterir: menüsü olan ilk gün (hafta sonu ve tatil atlanır).
   function nextLunch(today) {
@@ -54,7 +53,7 @@
       : '<p class="hm-lunch-meta">'+(error?"Yemek menüsü şu anda yüklenemiyor.":vegan?"Bu tarih için vegan menü yayımlanmamış.":"Bu tarih için öğle menüsü erişilebilir kayıtlarda görünmüyor.")+'</p>';
     return '<section class="hm-card hm-lunch" aria-label="'+title+'">'+
       '<div class="hm-lunch-head"><span class="hm-lunch-title">'+(vegan?"🌱 ":"🍽️ ")+title+'</span><span class="hm-lab">Çapa</span></div>'+
-      list+(vegan&&items?'<p class="hm-lunch-meta">'+VEGAN_NOT+'</p>':"")+veganBtn()+
+      list+veganBtn()+
       '<button type="button" class="ym-meal-link" data-yemek-go>Yemek takvimini aç <span aria-hidden="true">›</span></button></section>';
   }
 
@@ -107,7 +106,7 @@
     if(document.body.dataset.route!=="yemek") return;
     const entry=record(selected);
     const vegan=veganAcik();
-    const meals=vegan ? mealHTML("vegan","🌱 Vegan menü",entry?.meals?.vegan)+'<p class="ym-status">'+VEGAN_NOT+'</p>'
+    const meals=vegan ? mealHTML("vegan","🌱 Vegan menü",entry?.meals?.vegan)
       : MEALS.map(([key,title])=>mealHTML(key,title,entry?.meals?.[key])).join("");
     const monthlySource=(DATA?.source||[]).find(s=>/Aylık yemek menüsü/i.test(s.name)) || (DATA?.source||[])[0];
     const sourceLink=monthlySource
