@@ -14,6 +14,9 @@
   const fmtDate = s => new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(parseISO(s));
   const fmtMonth = d => new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",month:"long",year:"numeric"}).format(d);
   let DATA=null, error="", selected=todayISO(), month=parseISO(selected), ayAcik=false;
+  // Ay / hafta görünümü bu cihazda hatırlanır; yalnız "Bütün ay" / "Haftayı göster" düğmesi değiştirir.
+  const GORUNUM_KEY="yemek_gorunum";
+  try { ayAcik=localStorage.getItem(GORUNUM_KEY)==="ay"; } catch(e) {}
   const byDate = () => new Map((DATA?.dates || []).map(x => [x.date,x]));
   const record = s => byDate().get(s) || null;
 
@@ -79,7 +82,9 @@
         '<button type="button" class="ym-monthbtn" data-ym-week="-7" aria-label="Önceki hafta">‹</button>'+
         '<h3>'+esc(fmtMonth(parseISO(selected)))+'</h3>'+
         '<button type="button" class="ym-monthbtn" data-ym-week="7" aria-label="Sonraki hafta">›</button></div>'+toggle+'</div>'+
-        '<div class="ym-hafta">'+WEEK.map((g,i)=>{const d=addDays(mon,i);return dayBtn(d,"ym-hgun",'<small>'+g+'</small>'+parseISO(d).getDate());}).join("")+'</div></section>';
+        '<div class="ym-hafta">'+WEEK.map((g,i)=>{const d=addDays(mon,i);return dayBtn(d,"ym-hgun",'<small>'+g+'</small>'+parseISO(d).getDate());}).join("")+'</div>'+
+        '<div class="ym-legend"><span><i class="ym-dot"></i>Menü verisi bulunan gün</span><span><i class="ym-dot today"></i>Bugün</span>'+
+        '<button type="button" class="ym-bugun" data-ym-bugun'+(selected===todayISO()?" disabled":"")+'>Bugün</button></div></section>';
     }
     const y=month.getFullYear(), m=month.getMonth(), first=new Date(y,m,1,12);
     const count=new Date(y,m+1,0,12).getDate(), offset=(first.getDay()+6)%7;
@@ -128,9 +133,13 @@
       selected=addDays(selected,Number(step));month=parseISO(selected);render();
       view.querySelector('[data-ym-week="'+step+'"]')?.focus({preventScroll:true});return;
     }
+    if(event.target.closest("[data-ym-bugun]")){
+      selected=todayISO();month=parseISO(selected);render();
+      view.querySelector('[data-ym-day="'+selected+'"]')?.focus({preventScroll:true});return;
+    }
     const dayBtn=event.target.closest("[data-ym-day]");
-    if(dayBtn){selected=dayBtn.dataset.ymDay;month=parseISO(selected);ayAcik=false;render();view.querySelector('[data-ym-day="'+selected+'"]')?.focus({preventScroll:true});return;}
-    if(event.target.closest("[data-ym-ay]")){ayAcik=!ayAcik;month=parseISO(selected);render();view.querySelector("[data-ym-ay]")?.focus({preventScroll:true});}
+    if(dayBtn){selected=dayBtn.dataset.ymDay;month=parseISO(selected);render();view.querySelector('[data-ym-day="'+selected+'"]')?.focus({preventScroll:true});return;}
+    if(event.target.closest("[data-ym-ay]")){ayAcik=!ayAcik;try { localStorage.setItem(GORUNUM_KEY,ayAcik?"ay":"hafta"); } catch(e) {}month=parseISO(selected);render();view.querySelector("[data-ym-ay]")?.focus({preventScroll:true});}
   });
 
   document.addEventListener("click",event=>{
