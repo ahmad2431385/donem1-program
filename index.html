@@ -1988,7 +1988,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       </div></details>
       <details class="card ig-acc"><summary>Program sekmesi</summary><div>
         <ul class="ig-list">
-          <li><b>Gün / Hafta:</b> Programınızı günlük ya da haftalık görebilirsiniz. Oklarla gün ya da hafta değiştirir, üstteki tarihe dokununca açılan takvimden istediğiniz güne gider, “Bugüne dön” ile bugüne dönersiniz. Saat 18.00'den sonra bu sekme yarının dersleriyle açılır; yarın dersiniz yoksa sonraki ilk dersli gün açılır.</li>
+          <li><b>Gün / Hafta:</b> Programınızı günlük ya da haftalık görebilirsiniz. Oklarla gün ya da hafta değiştirir, üstteki tarihe dokununca açılan takvimden istediğiniz güne gider, “Bugüne dön” ile bugüne dönersiniz. Saat 18.00'den sonra bu sekme yarının dersleriyle açılır; yarın dersiniz yoksa sonraki ilk dersli gün açılır. Hafta sonu dersiniz yoksa gün boyu sıradaki dersli gün, çoğunlukla pazartesi açılır.</li>
           <li><b>Ders kartları:</b> Saat, ders türü (Amfi, Uygulama, PDÖ, Seçmeli, Sınav), dersin adı, hocası ve yeri yazar; uygulamaların konusu kaynakta yazıyorsa o da görünür (ör. Dönem 3 öğretim üyesi uygulamaları, hasta başı ve mikrobiyoloji-patoloji uygulamaları). Karta dokunursanız ayrıntıları açılır; oradan dersi Google Takvim'e ekleyebilirsiniz.</li>
           <li><b>Etiketler:</b> <i>Değişti</i>: o saatte programda son 48 saat içinde değişiklik oldu. <i>Teyit et</i>: bu oturum haftalık amfi programında grubunuza yazılı, ama ders programında yok; asıl programlardan teyit edin. <i>Telafi</i>: telafi oturumu. <i>Tüm gruplar</i>: bütün gruplara ortak oturum. “Uygulama saati – grubunuzun uygulaması yok”: tabloya göre o saatte size ait uygulama görünmüyor.</li>
           <li><b>Programında son değişiklikler:</b> Sayfanın en altındadır. Sizi ilgilendiren değişiklikler en fazla 48 saat burada durur. Bugüne ait olanlar, ilgili ders bitince kalkar.</li>
@@ -2906,13 +2906,17 @@ function chgText(c){
 /* ---------- render: who / sync / now ---------- */
 let me = null, view = istNow().date, mode = store.get("mode")==="week" ? "week" : "day", foreign = store.get("yabanci")==="1", online = store.get("online")==="1";   // online dersler varsayılan olarak gizli
 /* 18.00 kuralı: saat 18.00'den sonra ana ekrandaki günün dersleri ve Program sekmesi sonraki günü açar.
-   Sonraki gün = yarın; yarın ders yoksa (hafta sonu, tatil) sonraki ilk dersli gün. Dönem 6'da sonraki ilk iş günü. */
+   Sonraki gün = yarın; yarın ders yoksa (hafta sonu, tatil) sonraki ilk dersli gün. Dönem 6'da sonraki ilk iş günü.
+   Hafta sonu kuralı: cumartesi ve pazar, o gün (kalan) ders yoksa saat beklenmeden aynı gün açılır (çoğunlukla pazartesi). */
 const AKSAM = 18*60;
 function acilisGunu(n = istNow()){
-  if (!me || !D || n.min < AKSAM) return n.date;
+  if (!me || !D) return n.date;
+  const aksam = n.min >= AKSAM;
+  const kalan = () => !D6() && buildDay(n.date).some(x => real(x) && x.kind !== "hol" && (!x.e || toMin(x.e) > n.min));
+  if (!aksam && (wday(n.date) % 6 !== 0 || kalan())) return n.date;
   const uygun = D6() ? d => wday(d) % 6 !== 0 : d => buildDay(d).some(x => real(x) && x.kind !== "hol");
   for (let i = 1; i <= 21; i++){ const d = addDays(n.date, i); if (uygun(d)) return d; }
-  return addDays(n.date, 1);
+  return aksam ? addDays(n.date, 1) : n.date;
 }
 let varsGun = view;   // Program'ın kendiliğinden açtığı gün; öğrenci başka gün seçtiyse (view !== varsGun) seçimi korunur
 function gunSifirla(){ view = varsGun = acilisGunu(); }

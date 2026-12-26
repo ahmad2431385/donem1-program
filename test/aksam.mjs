@@ -4,6 +4,7 @@
 // Kullanım: node test/aksam.mjs [--site <klasör>]
 //
 // "Sonraki gün" = yarın; yarın ders yoksa (hafta sonu, tatil) sonraki ilk dersli gün. Dönem 6: sonraki ilk iş günü.
+// Hafta sonu kuralı da burada denenir: cumartesi ve pazar, o gün ders yoksa Program gündüz de sonraki dersli günü açar.
 // Beklenen gün buildDay çıktısından burada ayrıca hesaplanır. Her dönemden bir kayıt, sahte numarayla kullanılır;
 // yemek menüsü test için uydurulur (gerçek menü her ay değişir).
 import { createRequire } from "node:module";
@@ -83,11 +84,12 @@ const kart = page => page.evaluate(() => ({ yemek: document.querySelector(".hm-l
   gunBas: document.querySelector(".hm-day h4").textContent }));
 
 for (const x of liste){
-  // 18.00'den önce ve tam 18.00'de; Salı (yarın dersli) ve Cuma (yarın hafta sonu)
+  // 18.00'den önce ve tam 18.00'de; Salı (yarın dersli) ve Cuma (yarın hafta sonu); Cumartesi ve Pazar gündüz
   for (const [d, s, menu, bas] of [["2026-12-22", "17:59", "2026-12-22", "Bugün öğle"], ["2026-12-22", "18:00", "2026-12-23", "Yarın öğle"],
-    ["2026-12-25", "18:00", "2026-12-28", "Pazartesi öğle"]]){
+    ["2026-12-25", "18:00", "2026-12-28", "Pazartesi öğle"],
+    ["2026-12-26", "10:00", "2026-12-28", "Pazartesi öğle"], ["2026-12-27", "10:00", "2026-12-28", "Yarın öğle"]]){
     const { ctx, page } = await ac(x, d, s), ad = `${x.k} ${d} ${s}`;
-    const aksam = s >= "18:00", bek = aksam ? await beklenenGun(page, d) : d, k = await kart(page);
+    const aksam = s >= "18:00" || [0, 6].includes(new Date(d + "T12:00:00Z").getUTCDay()), bek = aksam ? await beklenenGun(page, d) : d, k = await kart(page);
     esit(ad + " yemek", k.yemek, "Menü " + menu);
     esit(ad + " yemek başlığı", k.yemekBas, bas);
     if (aksam && await page.evaluate(() => window.__T.d()) !== 6)
@@ -113,6 +115,15 @@ for (const x of liste){
   await ctx.close();
   ({ ctx, page } = await ac(x, d, "20:00", "#program"));
   esit("#program bağlantısı 20.00", await gun(page), bek);
+  await ctx.close();
+  // hafta sonu: "Bugüne dön" cumartesiyi açar, seçim korunur; şeritten pazartesiye dönülür
+  ({ ctx, page } = await ac(x, "2026-12-26", "10:00", "#program"));
+  const dugme = () => page.evaluate(() => document.getElementById("todayBtn").textContent);
+  esit("cumartesi #program", await gun(page), "2026-12-28"); esit("cumartesi düğme", await dugme(), "Bugüne dön");
+  await page.evaluate(() => document.getElementById("todayBtn").click());
+  esit("cumartesi Bugüne dön", await gun(page), "2026-12-26"); esit("cumartesi düğme, bugünde", await dugme(), "Bugün");
+  await git(page, "ana"); await git(page, "program"); esit("elle seçilen cumartesi korunur", await gun(page), "2026-12-26");
+  await page.evaluate(() => document.querySelector("#week .wd").click()); esit("şeritten pazartesi", await gun(page), "2026-12-28");
   await ctx.close();
 }
 await browser.close(); srv.close(); rmSync(dir, { recursive: true, force: true });
