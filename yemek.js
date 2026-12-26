@@ -14,6 +14,9 @@
   const fmtDate = s => new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(parseISO(s));
   const fmtMonth = d => new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",month:"long",year:"numeric"}).format(d);
   let DATA=null, error="", selected=todayISO(), month=parseISO(selected), ayAcik=false;
+  // Ay / hafta görünümü bu cihazda hatırlanır; yalnız "Bütün ay" / "Haftayı göster" düğmesi değiştirir.
+  const GORUNUM_KEY="yemek_gorunum";
+  try { ayAcik=localStorage.getItem(GORUNUM_KEY)==="ay"; } catch(e) {}
   const byDate = () => new Map((DATA?.dates || []).map(x => [x.date,x]));
   const record = s => byDate().get(s) || null;
 
@@ -41,7 +44,9 @@
   }
 
   function homeCard(today, evening) {
-    const [date,when]=evening ? nextLunch(today) : [today,"Bugünün"];
+    // hafta sonu kart bugünü değil, sıradaki öğle yemeğini (çoğunlukla pazartesi) gösterir
+    const haftaSonu=[0,6].includes(parseISO(today).getDay());
+    const [date,when]=evening||haftaSonu ? nextLunch(today) : [today,"Bugünün"];
     const vegan=veganAcik(), items=vegan ? veganItems(date) : lunchItems(date);
     const title=when+(vegan ? " vegan menüsü" : " öğle yemeği");
     const list=items?.length
@@ -73,8 +78,13 @@
     const toggle='<button type="button" class="ym-aybtn" data-ym-ay aria-expanded="'+ayAcik+'">'+(ayAcik?"Haftayı göster ▴":"Bütün ay ▾")+'</button>';
     if(!ayAcik){
       const mon=addDays(selected,-((parseISO(selected).getDay()+6)%7));
-      return '<section class="card ym-calendar" aria-label="Yemek takvimi, seçili hafta"><div class="ym-haftabar"><h3>'+esc(fmtMonth(parseISO(selected)))+'</h3>'+toggle+'</div>'+
-        '<div class="ym-hafta">'+WEEK.map((g,i)=>{const d=addDays(mon,i);return dayBtn(d,"ym-hgun",'<small>'+g+'</small>'+parseISO(d).getDate());}).join("")+'</div></section>';
+      return '<section class="card ym-calendar" aria-label="Yemek takvimi, seçili hafta"><div class="ym-haftabar"><div class="ym-haftanav">'+
+        '<button type="button" class="ym-monthbtn" data-ym-week="-7" aria-label="Önceki hafta">‹</button>'+
+        '<h3>'+esc(fmtMonth(parseISO(selected)))+'</h3>'+
+        '<button type="button" class="ym-monthbtn" data-ym-week="7" aria-label="Sonraki hafta">›</button></div>'+toggle+'</div>'+
+        '<div class="ym-hafta">'+WEEK.map((g,i)=>{const d=addDays(mon,i);return dayBtn(d,"ym-hgun",'<small>'+g+'</small>'+parseISO(d).getDate());}).join("")+'</div>'+
+        '<div class="ym-legend"><span><i class="ym-dot"></i>Menü verisi bulunan gün</span><span><i class="ym-dot today"></i>Bugün</span>'+
+        '<button type="button" class="ym-bugun" data-ym-bugun'+(selected===todayISO()?" disabled":"")+'>Bugün</button></div></section>';
     }
     const y=month.getFullYear(), m=month.getMonth(), first=new Date(y,m,1,12);
     const count=new Date(y,m+1,0,12).getDate(), offset=(first.getDay()+6)%7;
@@ -117,9 +127,19 @@
       selected=iso(new Date(next.getFullYear(),next.getMonth(),Math.min(oldDay,maxDay),12));
       render(); return;
     }
+    const weekBtn=event.target.closest("[data-ym-week]");
+    if(weekBtn){
+      const step=weekBtn.dataset.ymWeek;
+      selected=addDays(selected,Number(step));month=parseISO(selected);render();
+      view.querySelector('[data-ym-week="'+step+'"]')?.focus({preventScroll:true});return;
+    }
+    if(event.target.closest("[data-ym-bugun]")){
+      selected=todayISO();month=parseISO(selected);render();
+      view.querySelector('[data-ym-day="'+selected+'"]')?.focus({preventScroll:true});return;
+    }
     const dayBtn=event.target.closest("[data-ym-day]");
-    if(dayBtn){selected=dayBtn.dataset.ymDay;month=parseISO(selected);ayAcik=false;render();view.querySelector('[data-ym-day="'+selected+'"]')?.focus({preventScroll:true});return;}
-    if(event.target.closest("[data-ym-ay]")){ayAcik=!ayAcik;month=parseISO(selected);render();view.querySelector("[data-ym-ay]")?.focus({preventScroll:true});}
+    if(dayBtn){selected=dayBtn.dataset.ymDay;month=parseISO(selected);render();view.querySelector('[data-ym-day="'+selected+'"]')?.focus({preventScroll:true});return;}
+    if(event.target.closest("[data-ym-ay]")){ayAcik=!ayAcik;try { localStorage.setItem(GORUNUM_KEY,ayAcik?"ay":"hafta"); } catch(e) {}month=parseISO(selected);render();view.querySelector("[data-ym-ay]")?.focus({preventScroll:true});}
   });
 
   document.addEventListener("click",event=>{
