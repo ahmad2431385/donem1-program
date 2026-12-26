@@ -22,6 +22,7 @@ derleyicinin fonksiyonlarını kullanmaz. Hiçbiri öğrenci numarası ya da ad�
 | `test/vegan.mjs` | Vegan menü düğmesini uydurma menüyle denetler: kart ve Yemek Takvimi ortak seçimi gösterir, seçim hatırlanır, vegan verisi yoksa düğme çıkmaz. |
 | `test/ezan.mjs` | Ezan kartı ve sekmesi: sıradaki vakit, geri sayım, Ramazan kutusu, 30 günlük tablo, gün dönümü. `--resim <klasör>` telefon görüntülerini kaydeder. |
 | `test/kaydirma.mjs` | Başka sayfadan dönünce ana ekranın kalınan yerden, site yeni açılınca baştan açıldığını telefon ve bilgisayar boyutunda denetler. |
+| `test/hareket.mjs` | Telefonda kaydırma hareketleri (sağ kenardan menü, sol kenardan ana ekran) ve "yukarı çık" düğmesi; dikey kaydırma, yana kayan liste ve giriş sayfası hareketleri tetiklemez. `--resim <klasör>` görüntüleri kaydeder. |
 | `tools/denetim/ogrenci_grup.py` | Bütün öğrenci listeleri ve PDÖ listeleri → ogr.json: her numaranın kaydı var mı, grupları kaynaktakiyle aynı mı. |
 | `tools/denetim/ders_satir.py` | Satır satır ders programları (D1, D2, D3 A/B, İ1–İ3) ↔ derlenen dersler, iki yönlü. Tarihi okunamayan, saati eksik ya da ters yazılmış satırları da listeler. |
 | `tools/denetim/izgara.py` | Dönem 4–5 (Türkçe, İngilizce) haftalık grup ızgaralarının her hücresi → o hücrenin grubundaki her öğrencinin arayüzde gördüğü satır. |
@@ -48,6 +49,7 @@ node test/aksam.mjs --site .
 node test/vegan.mjs
 node test/ezan.mjs --site .
 node test/kaydirma.mjs --site .
+node test/hareket.mjs --site .
 node test/sinav_tablosu.mjs --site . --veri .
 # 4) temizlik
 rm -rf /tmp/k /tmp/arayuz.json
