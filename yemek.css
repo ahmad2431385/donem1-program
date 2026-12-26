@@ -133,3 +133,7 @@ body[data-route="yemek"] #yemekView{display:flex}
 .ym-haftanav{display:flex;align-items:center;gap:8px}
 .ym-haftanav h3{min-width:112px;text-align:center}
 .ym-haftanav .ym-monthbtn{width:38px;height:36px;font-size:20px;line-height:1}
+.ym-hgun.has-data::before{content:"";position:absolute;top:3px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--pdo)}
+.ym-bugun{margin-left:auto;min-height:34px;padding:5px 16px;border:1px solid var(--accent);border-radius:999px;background:var(--surface);color:var(--accent);font:600 12.5px var(--body);cursor:pointer}
+.ym-bugun:disabled{opacity:.45;cursor:default}
+.ym-bugun:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
