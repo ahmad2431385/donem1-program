@@ -38,13 +38,18 @@ body[data-route="yemek"] #yemekView{display:flex}
 .ym-sources{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:12.5px}
 .ym-sources a{color:var(--accent);font-weight:600;text-underline-offset:3px}
 .ym-status{font-size:12px;color:var(--muted);margin:0}
-.hm-lunch{padding:14px 16px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden;border-color:color-mix(in srgb,var(--accent) 32%,var(--line))}
-.hm-lunch:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--accent)}
-.hm-lunch-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.hm-lunch-title{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
-.hm-lunch-list{display:flex;flex-wrap:wrap;gap:5px 8px;margin:0;padding:0;list-style:none}
-.hm-lunch-list li{font-size:13.5px;line-height:1.35}
-.hm-lunch-list li:not(:last-child):after{content:"·";margin-left:8px;color:var(--muted)}
+/* Ana ekranın kısa kartları (yemek, ezan, sınav, hava): altta nereye gittiğini yazan renkli şerit. --g: kartın rengi */
+.hm-serit{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:auto -12px -12px;padding:0 8px 0 12px;min-height:34px;background:color-mix(in srgb,var(--g) 10%,var(--surface));color:var(--g)}
+.hm-git{display:inline-flex;align-items:center;gap:6px;padding:0;border:0;background:none;color:inherit;font:600 13px/1.2 var(--body);white-space:nowrap;cursor:pointer}
+.hm-git i{display:grid;place-items:center;width:20px;height:20px;padding-bottom:2px;border-radius:50%;background:color-mix(in srgb,var(--g) 14%,transparent);font:700 14px/1 var(--body)}
+.hm-lunch{--g:var(--accent);position:relative;overflow:hidden;display:flex;flex-direction:column;gap:7px;padding:12px}
+.hm-lunch:hover{border-color:var(--g)}
+.hm-lunch .hm-git::after{content:"";position:absolute;inset:0;border-radius:18px}
+.hm-lunch .hm-git:focus-visible{outline:none}
+.hm-lunch .hm-git:focus-visible::after{outline:2px solid var(--accent);outline-offset:-2px}
+.hm-lunch-title{font-size:11.5px;font-weight:700;letter-spacing:.03em;line-height:1.3;text-transform:uppercase;color:var(--g)}
+.hm-lunch-list{display:grid;gap:3px;margin:0;padding:0;list-style:none}
+.hm-lunch-list li{font-size:13px;line-height:1.35}
 .hm-lunch-meta{font-size:12px;color:var(--muted);line-height:1.45;margin:0}
 .ym-meal-link{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--accent);font:600 12.5px var(--body);cursor:pointer}
 @media(max-width:380px){.ym-calendar{padding:9px}.ym-day{min-height:29px}.ym-weekdays span{font-size:10.5px}.ym-monthbar h3{font-size:15px}}
@@ -111,8 +116,11 @@ body[data-route="yemek"] #yemekView{display:flex}
 }
 
 /* Vegan / normal menü geçişi (ana ekran kartı ve Yemek Takvimi) */
-.ym-vegan-btn{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:7px 10px;border:1px solid var(--accent);border-radius:10px;background:var(--accent-soft);color:var(--accent);font:600 12.5px var(--body);white-space:nowrap;cursor:pointer}
+.ym-vegan-btn{position:relative;z-index:1;flex:none;height:28px;padding:0 9px;border:1px solid var(--line);border-radius:99px;background:var(--surface);color:var(--muted);font:600 11.5px var(--body);cursor:pointer}
+.ym-vegan-btn::before{content:"";position:absolute;inset:-8px}   /* dokunma alanı 44 px */
+.ym-vegan-btn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--surface)}
 .ym-vegan-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:340px){.hm-lunch .hm-git i{display:none}.hm-lunch-title{letter-spacing:0;font-size:11px}}
 .ym-sec{display:inline-flex;flex:none;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
 .ym-sec button{min-height:34px;padding:6px 11px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:600 12.5px var(--body);white-space:nowrap;cursor:pointer}
 .ym-sec button[aria-pressed="true"]{background:var(--accent);color:var(--surface)}

@@ -29,7 +29,7 @@
   const veganVar = () => (DATA?.dates||[]).some(x=>x.meals?.vegan?.items?.length);
   const veganAcik = () => veganSecili&&veganVar();   // kaynakta hiç vegan menü yoksa düğme çıkmaz, normal menü görünür
   const veganBtn = () => veganVar()
-    ? '<button type="button" class="ym-vegan-btn" data-yemek-vegan>'+(veganSecili?"🍽️ Normal menü":"🌱 Vegan menü")+'</button>' : "";
+    ? '<button type="button" class="ym-vegan-btn" data-yemek-vegan aria-pressed="'+veganSecili+'">Vegan</button>' : "";
   // Yemek Takvimi'nde iki seçenek yan yana durur
   const veganSec = () => veganVar()
     ? '<div class="ym-sec" role="group" aria-label="Menü türü">'+[["0","Normal"],["1","🌱 Vegan"]].map(([v,t])=>'<button type="button" data-yemek-vegan="'+v+'" aria-pressed="'+((v==="1")===veganSecili)+'">'+t+'</button>').join("")+'</div>' : "";
@@ -37,7 +37,7 @@
   // Akşam (18.00'den sonra) kart bir sonraki öğle yemeğini gösterir: menüsü olan ilk gün (hafta sonu ve tatil atlanır).
   function nextLunch(today) {
     const day=(DATA?.dates||[]).map(x=>x.date).filter(d=>d>today&&lunchItems(d)?.length).sort()[0]||addDays(today,1);
-    const title=day===addDays(today,1) ? "Yarının"
+    const title=day===addDays(today,1) ? "Yarın"
       : new Intl.DateTimeFormat("tr-TR",day<=addDays(today,6)?{weekday:"long"}:{day:"numeric",month:"long",weekday:"long"}).format(parseISO(day));
     return [day,title];
   }
@@ -45,16 +45,15 @@
   function homeCard(today, evening) {
     // hafta sonu kart bugünü değil, sıradaki öğle yemeğini (çoğunlukla pazartesi) gösterir
     const haftaSonu=[0,6].includes(parseISO(today).getDay());
-    const [date,when]=evening||haftaSonu ? nextLunch(today) : [today,"Bugünün"];
+    const [date,when]=evening||haftaSonu ? nextLunch(today) : [today,"Bugün"];
     const vegan=veganAcik(), items=vegan ? veganItems(date) : lunchItems(date);
-    const title=when+(vegan ? " vegan menüsü" : " öğle yemeği");
     const list=items?.length
       ? '<ul class="hm-lunch-list">'+items.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>'
       : '<p class="hm-lunch-meta">'+(error?"Yemek menüsü şu anda yüklenemiyor.":vegan?"Bu tarih için vegan menü yayımlanmamış.":"Bu tarih için öğle menüsü erişilebilir kayıtlarda görünmüyor.")+'</p>';
-    return '<section class="hm-card hm-lunch" aria-label="'+title+'">'+
-      '<div class="hm-lunch-head"><span class="hm-lunch-title">'+(vegan?"🌱 ":"🍽️ ")+title+'</span><span class="hm-lab">Çapa</span></div>'+
-      list+veganBtn()+
-      '<button type="button" class="ym-meal-link" data-yemek-go>Yemek takvimini aç <span aria-hidden="true">›</span></button></section>';
+    // "Takvim" düğmesinin dokunma alanı bütün karttır (yemek.css .hm-git::after); Vegan düğmesi onun üstünde durur.
+    return '<section class="hm-card hm-lunch" aria-label="'+when+(vegan?" vegan öğle menüsü":" öğle yemeği")+', Çapa">'+
+      '<span class="hm-lunch-title">🍽️ '+when+' öğle</span>'+list+
+      '<div class="hm-serit"><button type="button" class="hm-git" data-yemek-go aria-label="Yemek Takvimi">Takvim<i aria-hidden="true">›</i></button>'+veganBtn()+'</div></section>';
   }
 
   function mealHTML(key,title,meal) {

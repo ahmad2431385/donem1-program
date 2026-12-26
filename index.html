@@ -1205,15 +1205,16 @@ body[data-route="ana"] #homeView{display:flex}
 .hm-chg .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--chg-ink) 12%,transparent);flex:none}
 .hm-chg b{display:block;font-size:14px}.hm-chg small{font-size:12.5px;opacity:.85}
 .hm-chg .ar{margin-left:auto;opacity:.7;flex:none}
-.hm-duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.hm-tile{padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.hm-duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hm-tile{padding:12px;overflow:hidden;display:flex;flex-direction:column;gap:6px;min-width:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .hm-tile:hover,.hm-chg:hover{border-color:var(--accent)}
 .hm-big{font-family:var(--display);font-size:30px;font-weight:700;line-height:1;letter-spacing:-.02em}
 .hm-big small{font-size:14px;font-family:var(--body);font-weight:600;color:var(--muted);letter-spacing:0;margin-left:3px}
 .hm-tile p{margin:0;font-size:13px;color:var(--muted);line-height:1.4}
 .hm-tile p b{color:var(--ink);font-weight:600}
-.hm-card-link{align-self:flex-start;display:inline-flex;align-items:center;justify-content:flex-start;gap:6px;margin-top:5px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--accent);font:600 12.5px var(--body)}
-.hm-card-link svg{width:14px;height:14px;flex:none}
+.hm-exam{--g:var(--exam)}.hm-wx{--g:#1f6fb2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hm-wx{--g:#8cc4f5}}
+:root[data-theme="dark"] .hm-wx{--g:#8cc4f5}
 .hm-tile:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
 .hm-exam .hm-big{color:var(--exam)}
@@ -1239,7 +1240,7 @@ button.hm-it{cursor:pointer}
 .hm-empty{margin:0;padding:6px 2px 14px;color:var(--muted);font-size:14px}
 .hm-all{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% + 28px);margin:6px -14px 0;padding:12px;border:0;border-top:1px solid var(--line);background:none;color:var(--accent);font:600 14px/1.2 var(--body);cursor:pointer;border-radius:0 0 18px 18px}
 .hm-all:hover{background:var(--accent-soft)}
-@media (max-width:380px){.hm-duo{gap:8px}.hm-tile{padding:12px}.hm-big{font-size:26px}}
+@media (max-width:380px){.hm-big{font-size:26px}}
 #notView{display:none}
 body[data-route="notlar"] #notView{display:flex}
 body[data-route="notlar"] #who{display:none !important}
@@ -1593,8 +1594,8 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
 @keyframes hrSol{from{opacity:0}}
 @keyframes hrSheet{from{transform:translateY(28px);opacity:0}}
 </style>
-<link rel="stylesheet" href="yemek.css?v=20261226-ay-2">
-<link rel="stylesheet" href="ezan.css?v=20261226-1">
+<link rel="stylesheet" href="yemek.css?v=20261226-kart-1">
+<link rel="stylesheet" href="ezan.css?v=20261226-kart-1">
 </head>
 <body data-route="program" class="guest">
 <div class="wrap" id="wrap">
@@ -1965,7 +1966,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
           <li><b>Sıradaki / Ardından:</b> Kartın altında bir sonraki ders yazar; dokununca ayrıntısı açılır.</li>
           <li><b>Telafi etiketi:</b> Telafi oturumlarında üstteki kartta ve günün listesinde sarı “Telafi” yazısı görünür.</li>
           <li><b>Değişiklik şeridi:</b> Son 48 saatte programınızda değişiklik olduysa mavi bir şerit çıkar; dokununca Program sekmesindeki değişiklik listesi açılır.</li>
-          <li><b>Bugünün öğle yemeği:</b> Çapa Kampüsü yemekhanesinin o günkü öğle menüsü. Saat 18.00'den sonra bir sonraki öğle yemeğinin menüsü görünür. “Yemek takvimini aç”a dokununca Yemek Takvimi açılır. SKS vegan menü yayımladıysa <b>Vegan menü</b> düğmesi kartı vegan menüye çevirir; aynı düğmeyle normal menüye dönersiniz. Seçiminiz cihazınızda hatırlanır.</li>
+          <li><b>Bugünün öğle yemeği:</b> Çapa Kampüsü yemekhanesinin o günkü öğle menüsü. Saat 18.00'den sonra bir sonraki öğle yemeğinin menüsü görünür. Karta dokununca Yemek Takvimi açılır. SKS vegan menü yayımladıysa <b>Vegan</b> düğmesi kartı vegan menüye çevirir; yeniden dokununca normal menüye dönersiniz. Seçiminiz cihazınızda hatırlanır.</li>
           <li><b>Sıradaki vakit:</b> Yemek kartının sağında İstanbul'da sıradaki namaz vakti ve kalan süre. Yatsıdan sonra ertesi günün imsakı görünür. Karta dokununca Ezan Vakti açılır.</li>
           <li><b>Yaklaşan sınav:</b> En yakın sınavınız ve kaç gün kaldığı. Dokununca Sınav·Not sekmesi açılır.</li>
           <li><b>Hava:</b> Fatih'teki anlık hava, günün en yüksek ve en düşük sıcaklığı, yağış ihtimali. Dokununca Hava sekmesi açılır.</li>
@@ -3017,8 +3018,8 @@ function hmStaj(n){
     }
   } catch(e){}
   html += `<div class="hm-duo">
-    <button type="button" class="hm-card hm-tile hm-exam" id="hmExam"><span class="hm-lab">Stajların</span><span class="hm-big">${kalan}<small>staj kaldı</small></span><p>${L.length ? `Son staj ${esc(fmtDate(L[L.length - 1].e, false))} ${L[L.length - 1].e.slice(0, 4)}'de bitiyor.` : ""}</p></button>
-    <button type="button" class="hm-card hm-tile hm-wx" id="hmWx"><span class="hm-lab">Fatih · hava</span>${wxH}</button>
+    <button type="button" class="hm-card hm-tile hm-exam" id="hmExam"><span class="hm-lab">Stajların</span><span class="hm-big">${kalan}<small>staj kaldı</small></span><p>${L.length ? `Son staj ${esc(fmtDate(L[L.length - 1].e, false))} ${L[L.length - 1].e.slice(0, 4)}'de bitiyor.` : ""}</p><span class="hm-serit"><span class="hm-git">Sınav·Not<i aria-hidden="true">›</i></span></span></button>
+    <button type="button" class="hm-card hm-tile hm-wx" id="hmWx"><span class="hm-lab">Fatih · hava</span>${wxH}<span class="hm-serit"><span class="hm-git">7 günlük<i aria-hidden="true">›</i></span></span></button>
   </div>`;
   html += `<section class="hm-card hm-day"><div class="hm-dh"><h4>Stajların</h4><span>${esc("Staj grubu " + myRotG())}</span></div>${stajListeHTML(d, 4)}<button type="button" class="hm-all" id="hmAll">Programın tamamı ${HM_SVG.go}</button></section>`;
   return html;
@@ -3116,12 +3117,12 @@ function _renderHome(){
   try {
     if (WX && WX.current){
       const i = WX.daily.time.indexOf(n.date), [emo, txt] = wxInfo(WX.current.weather_code, WX.current.is_day);
-      wxH = `<div class="row"><span class="hm-big">${r0(WX.current.temperature_2m)}°</span><span class="e" aria-hidden="true">${emo}</span></div><p><b>${esc(txt)}</b>${i >= 0 ? `<br>↑ ${r0(WX.daily.temperature_2m_max[i])}° ↓ ${r0(WX.daily.temperature_2m_min[i])}° · yağış %${WX.daily.precipitation_probability_max[i] ?? 0}` : ""}</p>`;
+      wxH = `<div class="row"><span class="hm-big">${r0(WX.current.temperature_2m)}°</span><span class="e" aria-hidden="true">${emo}</span></div><p><b>${esc(txt)}</b>${i >= 0 ? `<br>↑ ${r0(WX.daily.temperature_2m_max[i])}° ↓ ${r0(WX.daily.temperature_2m_min[i])}° · <span style="white-space:nowrap">yağış %${WX.daily.precipitation_probability_max[i] ?? 0}</span>` : ""}</p>`;
     }
   } catch(e){}
   html += `<div class="hm-duo">
-    <button type="button" class="hm-card hm-tile hm-exam" id="hmExam"><span class="hm-lab">Yaklaşan sınav</span>${exH}<span class="hm-card-link">Sınav·Not bölümünü aç ${HM_SVG.go}</span></button>
-    <button type="button" class="hm-card hm-tile hm-wx" id="hmWx"><span class="hm-lab">Fatih · hava</span>${wxH}<span class="hm-card-link">Hava durumunu aç ${HM_SVG.go}</span></button>
+    <button type="button" class="hm-card hm-tile hm-exam" id="hmExam"><span class="hm-lab">Yaklaşan sınav</span>${exH}<span class="hm-serit"><span class="hm-git">Sınavlar<i aria-hidden="true">›</i></span></span></button>
+    <button type="button" class="hm-card hm-tile hm-wx" id="hmWx"><span class="hm-lab">Fatih · hava</span>${wxH}<span class="hm-serit"><span class="hm-git">7 günlük<i aria-hidden="true">›</i></span></span></button>
   </div>`;
   html += hmDegisim();
   $("hmBody").innerHTML = html;
@@ -5687,8 +5688,8 @@ $("bfAgain").addEventListener("click", () => { sifirla(); scrollTo(0, 0); });
 if (document.body.dataset.route === "bildir") turnstileHazirla();
 })();
 </script>
-<script src="yemek.js?v=20261226-not-1" defer></script>
-<script src="ezan.js?v=20261226-1" defer></script>
+<script src="yemek.js?v=20261226-kart-1" defer></script>
+<script src="ezan.js?v=20261226-kart-1" defer></script>
 <script src="canli.js?v=2" defer></script>
 <!-- haber afişi: yeni tanıtım sayfası. Her cihazda ilk üç açılışta; tanıtım sayfasını görmüş olana hiç çıkmaz. -->
 <style>

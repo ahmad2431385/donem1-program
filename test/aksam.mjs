@@ -84,8 +84,8 @@ const kart = page => page.evaluate(() => ({ yemek: document.querySelector(".hm-l
 
 for (const x of liste){
   // 18.00'den önce ve tam 18.00'de; Salı (yarın dersli) ve Cuma (yarın hafta sonu)
-  for (const [d, s, menu, bas] of [["2026-12-22", "17:59", "2026-12-22", "Bugünün öğle yemeği"], ["2026-12-22", "18:00", "2026-12-23", "Yarının öğle yemeği"],
-    ["2026-12-25", "18:00", "2026-12-28", "Pazartesi öğle yemeği"]]){
+  for (const [d, s, menu, bas] of [["2026-12-22", "17:59", "2026-12-22", "Bugün öğle"], ["2026-12-22", "18:00", "2026-12-23", "Yarın öğle"],
+    ["2026-12-25", "18:00", "2026-12-28", "Pazartesi öğle"]]){
     const { ctx, page } = await ac(x, d, s), ad = `${x.k} ${d} ${s}`;
     const aksam = s >= "18:00", bek = aksam ? await beklenenGun(page, d) : d, k = await kart(page);
     esit(ad + " yemek", k.yemek, "Menü " + menu);
