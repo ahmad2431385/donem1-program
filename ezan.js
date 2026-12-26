@@ -41,8 +41,8 @@
     return '<span class="ez-ad">'+x.ad+(e ? ' <small>'+e+'</small>' : x.yarin ? ' <small>yarın</small>' : "")+'</span><span class="ez-buyuk">'+x.saat+'</span><p>'+sozle(dk)+' kaldı</p>';
   }
   function homeCard() {
-    return '<button type="button" class="hm-card hm-ezan" data-ezan-go><span class="ez-etiket">🕌 Sıradaki vakit</span>'+
-      '<span class="ez-kart" data-ezan-kart>'+kartIci()+'</span><span class="ym-meal-link">Ezan vakitlerini aç <span aria-hidden="true">›</span></span></button>';
+    return '<button type="button" class="hm-card hm-ezan" data-ezan-go><span class="ez-gizli">Sıradaki vakit</span>'+
+      '<span class="ez-kart" data-ezan-kart>'+kartIci()+'</span><span class="hm-serit"><span class="hm-git">Vakitler<i aria-hidden="true">›</i></span></span></button>';
   }
 
   /* ---------- güneş: gerçek doğuş ve batış (İstanbul Tıp, Çapa) ---------- */

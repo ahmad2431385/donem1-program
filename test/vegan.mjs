@@ -30,9 +30,9 @@ const git = (p, r) => p.evaluate(r => { document.body.dataset.route = r; dispatc
 const cek = (p, ad) => ekran ? p.screenshot({ path: `${ekran}/${ad}.png` }) : null;
 const kart = p => p.locator(".hm-lunch-list").innerText(), dugme = (p, k) => p.locator(k + " [data-yemek-vegan]");
 let p = await ac(true);
-assert.match(await kart(p), /Dana Güveç/); assert.match(await dugme(p, "#kart").innerText(), /Vegan menü/); await cek(p, "kart-normal");
+assert.match(await kart(p), /Dana Güveç/); assert.equal(await dugme(p, "#kart").getAttribute("aria-pressed"), "false"); assert.match(await p.locator(".hm-lunch-title").innerText(), /öğle|ÖĞLE/); await cek(p, "kart-normal");
 await dugme(p, "#kart").click();
-assert.match(await kart(p), /Enginar/); assert.match(await dugme(p, "#kart").innerText(), /Normal menü/);
+assert.match(await kart(p), /Enginar/); assert.equal(await dugme(p, "#kart").getAttribute("aria-pressed"), "true"); assert.equal(await p.evaluate(() => location.hash), "", "Vegan düğmesi takvimi açmamalı");
 assert.ok(await p.evaluate(() => { const k = document.querySelector(".hm-lunch"); return k.scrollWidth <= k.clientWidth && k.querySelector("[data-yemek-vegan]").getBoundingClientRect().width <= 130; }), "dar karta sığmıyor"); await cek(p, "kart-vegan");
 await p.reload(); await p.waitForSelector(".hm-lunch-list"); assert.match(await kart(p), /Enginar/, "yenileyince hatırlanmadı");
 await git(p, "yemek"); const takvim = v => p.locator(`#yemekView [data-yemek-vegan="${v}"]`), ogunler = () => p.locator(".ym-meals").innerText();
@@ -53,4 +53,6 @@ await p.locator('[data-ym-day="2026-12-30"]').click();
 await git(p, "ana"); assert.match(await kart(p), /Dana Güveç/, "takvimdeki seçim karta yansımadı");
 p = await ac(false); await p.evaluate(() => localStorage.setItem("yemek_vegan", "1")); await p.reload(); await p.waitForSelector(".hm-lunch-list");
 assert.match(await kart(p), /Dana Güveç/); assert.equal(await p.locator("[data-yemek-vegan]").count(), 0);
+// kartın herhangi bir yerine (yemek adına) dokunmak Yemek Takvimi'ni açar
+{ const k = await p.locator(".hm-lunch-list li").first().boundingBox(); await p.mouse.click(k.x + 5, k.y + 5); assert.equal(await p.evaluate(() => location.hash), "#yemek", "karta dokununca takvim açılmadı"); }
 await b.close(); console.log("vegan: tüm kontroller geçti");
