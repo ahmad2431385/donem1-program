@@ -67,8 +67,9 @@ const oku = (page, sec) => page.evaluate(s => (document.querySelector(s)?.textCo
 if (RESIM) {
   for (const [ad, d, s, o] of [["ana", "2026-12-28", "14:16:30", {}], ["ana-koyu", "2026-12-28", "14:16:30", { koyu: true }], ["ana-360", "2026-12-28", "20:30:00", { en: 360 }],
     ["ana-d6", "2026-12-28", "14:16:30", { donem: "6" }], ["sekme", "2026-12-28", "14:16:30", { hash: "#ezan" }], ["sekme-koyu", "2026-12-28", "14:16:30", { hash: "#ezan", koyu: true }],
-    ["sekme-360", "2026-12-28", "20:30:00", { hash: "#ezan", en: 360 }], ["ramazan", "2027-02-12", "17:05:00", { hash: "#ezan" }], ["ramazan-ana", "2027-02-12", "17:05:00", {}], ["genis", "2026-12-28", "14:16:30", { hash: "#ezan", en: 1100 }]]) {
+    ["sekme-360", "2026-12-28", "20:30:00", { hash: "#ezan", en: 360 }], ["ramazan", "2027-02-12", "17:05:00", { hash: "#ezan" }], ["ramazan-ana", "2027-02-12", "17:05:00", {}], ["ana-kerahat", "2026-12-28", "08:50:00", {}], ["ana-kerahat-360", "2026-12-28", "16:53:00", { en: 360, koyu: true }], ["kerahat", "2026-12-28", "08:50:00", { hash: "#ezan", en: 360, koyu: true }], ["kerahat-yaz", "2027-06-21", "20:10:00", { hash: "#ezan" }], ["genis", "2026-12-28", "14:16:30", { hash: "#ezan", en: 1100 }]]) {
     const { ctx, page } = await ac(d, s, o);
+    if (ad.startsWith("kerahat")) await page.locator(".ez-yay").locator("..").screenshot({ path: join(RESIM, ad + "-kart.png") });
     if (!o.hash) await page.evaluate(() => { document.querySelector(".hm-ikili").scrollIntoView({ block: "center" }); });
     await page.waitForTimeout(400);
     await page.screenshot({ path: join(RESIM, ad + ".png"), fullPage: !!o.hash, animations: "disabled" });
@@ -88,6 +89,11 @@ if (RESIM) {
     esit("sıra: yemek solda, ezan sağda", await page.evaluate(() => { const [a, b] = [".hm-lunch", ".hm-ezan"].map(s => document.querySelector(s).getBoundingClientRect()); return a.right <= b.left && Math.abs(a.top - b.top) < 1; }), true);
     await ctx.close();
   }
+  // karttaki kerahat notu: yalnız kerahat vaktinde
+  for (const [s, bek] of [["07:59:59", ""], ["08:50:00", "Kerahat vakti · 28 dk"], ["09:18:00", ""], ["13:04:59", ""], ["13:05:00", "Kerahat vakti · 10 dk"], ["14:16:00", ""], ["17:10:00", "Kerahat vakti · 1 sa 20 dk"], ["18:30:00", ""]]) {
+    const { ctx, page } = await ac("2026-12-26", s); await page.clock.setFixedTime(new Date(`2026-12-26T${s}+03:00`)); await page.clock.runFor(1100);
+    esit(`kartta kerahat ${s}`, await oku(page, ".hm-ezan .ez-kerahat"), bek); await ctx.close();
+  }
   // Ramazan kutusu
   for (const [d, s, bek] of [["2026-12-26", "12:00:00", "İlk oruca44 gün"], ["2027-02-07", "23:00:00", "İlk oruca1 gün"], ["2027-02-08", "05:30:00", "Sahurun bitmesine01:00:00Ramazan’ın 1. günü"],
     ["2027-02-08", "18:00:00", "İftara00:30:00Ramazan’ın 1. günü"], ["2027-02-08", "18:30:00", "Sahurun bitmesine12:00:00Ramazan’ın 1. günü"], ["2027-03-08", "18:30:00", "YarınRamazan Bayramı9 Mart 2027 Salı"],
@@ -106,6 +112,14 @@ if (RESIM) {
   }
   { const { ctx, page } = await ac("2026-12-28", "12:00:00", { bozuk: true });
     esit("veri yoksa kart", await oku(page, ".ez-kart"), "–Ezan vakitleri şu anda yüklenemiyor."); await ctx.close(); }
+  // kerahat: uydurma vakitlerde Güneş 08:00, Öğle 13:15, Akşam 18:30; 26 Aralık'ta gerçek doğuş 08:28, batış 17:41 → 08:00–09:18, 13:05–13:15, 16:51–18:30
+  for (const [s, bek] of [["07:59:59", "Şu an kerahat vakti değil · sıradaki 08:00"], ["08:00:00", "Şu an kerahat vakti · 1 sa 18 dk sonra bitiyor"], ["09:17:30", "Şu an kerahat vakti · 1 dk sonra bitiyor"],
+    ["09:18:00", "Şu an kerahat vakti değil · sıradaki 13:05"], ["13:05:00", "Şu an kerahat vakti · 10 dk sonra bitiyor"], ["13:15:00", "Şu an kerahat vakti değil · sıradaki 16:51"],
+    ["18:29:59", "Şu an kerahat vakti · 1 dk sonra bitiyor"], ["18:30:00", "Şu an kerahat vakti değil · sıradaki yarın 08:00"]]) {
+    const { ctx, page } = await ac("2026-12-26", s, { hash: "#ezan" }); await page.clock.setFixedTime(new Date(`2026-12-26T${s}+03:00`)); await page.clock.runFor(1100);
+    esit(`kerahat ${s}`, await oku(page, ".ez-durum"), bek);
+    esit("kerahat saatleri", await page.evaluate(() => [...document.querySelectorAll(".ez-yay text")].map(x => x.textContent).join(" ")), "08:00–09:18 13:05–13:15 16:51–18:30"); await ctx.close();
+  }
   { const { ctx, page } = await ac("2026-12-26", "12:00:00", { hash: "#ezan" });   // Diyanet'in 26 Aralık 2026 için yazdığı astronomik saatler
     esit("gün doğumu ve batımı", await oku(page, ".ez-uclar"), "Gün doğumu08:28Gün batımı17:41"); await ctx.close(); }
 }

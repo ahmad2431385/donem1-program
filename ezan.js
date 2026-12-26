@@ -37,8 +37,9 @@
   function kartIci() {
     const n = simdi(), x = siradaki(n);
     if (!x) return '<span class="ez-buyuk">–</span><p>'+(G || hata ? "Ezan vakitleri şu anda yüklenemiyor." : "Ezan vakitleri yükleniyor…")+'</p>';
-    const e = ek(x, n), dk = Math.floor((x.bitis - Math.floor(n.s/60)*60)/60);
-    return '<span class="ez-ad">'+x.ad+(e ? ' <small>'+e+'</small>' : x.yarin ? ' <small>yarın</small>' : "")+'</span><span class="ez-buyuk">'+x.saat+'</span><p>'+sozle(dk)+' kaldı</p>';
+    const e = ek(x, n), k = suKerahat(n), dk = Math.floor((x.bitis - Math.floor(n.s/60)*60)/60);
+    return '<span class="ez-ad">'+x.ad+(e ? ' <small>'+e+'</small>' : x.yarin ? ' <small>yarın</small>' : "")+'</span><span class="ez-buyuk">'+x.saat+'</span><p>'+sozle(dk)+' kaldı</p>'+
+      (k ? '<span class="ez-kerahat">Kerahat vakti · '+sozle(k[2]-Math.floor(n.s/60))+'</span>' : "");
   }
   function homeCard() {
     return '<button type="button" class="hm-card hm-ezan" data-ezan-go><span class="ez-gizli">Sıradaki vakit</span>'+
@@ -56,16 +57,32 @@
     return [dk(oglen-w), dk(oglen+w)];
   }
   const ss = dk => iki(Math.floor(dk/60))+":"+iki(dk%60);
+  // Kerahat vakitleri: Diyanet hazır saat vermez, süre verir (Din İşleri Yüksek Kurulu fetvası, KERAHAT_URL): güneş doğduktan
+  // 40-50 dk sonrasına kadar; öğleye yaklaşık 10 dk kala; güneşin batmasına 40-50 dk kala, akşam vaktine kadar.
+  // İhtiyatlı olan alınır: 50 dk, gerçek doğuş ve batıştan sayılır; Diyanet'in Güneş saatinde başlar, Akşam saatinde biter.
+  const KERAHAT_URL = "https://kurul.diyanet.gov.tr/tr/fetva/mekruh-vakitler-hangileridir-hangi-vakitlerde-kaza-ve-hangi/0193c42d-52b7-7186-d5b4-f1d3c950ad73";
+  const kerahat = (v, a, b) => { const d = i => sn(v[i])/60; return [["Güneş doğarken", d(1), a+50], ["Güneş tepedeyken", d(2)-10, d(2)], ["Güneş batarken", b-50, d(AKSAM)]]; };
+  function suKerahat(n) { // şu an süren kerahat vakti (yoksa undefined)
+    const v = vakit(n.d), dk = n.s/60; return v && kerahat(v, ...gunes(n.d)).find(k => dk >= k[1] && dk < k[2]);
+  }
   function gunesHTML(n) {
-    const [a, b] = gunes(n.d), dk = n.s/60, o = (dk-a)/(b-a), gunduz = o >= 0 && o <= 1;
-    const x = 150-130*Math.cos(Math.PI*o), y = 96-84*Math.sin(Math.PI*o);
-    const v = vakit(n.d);
-    return '<section class="card ez-bolum"><h3>Gün doğumu ve gün batımı</h3><div class="ez-yay"><svg viewBox="0 0 300 104" aria-hidden="true">'+
+    const [a, b] = gunes(n.d), dk = n.s/60, o = (dk-a)/(b-a), gunduz = o >= 0 && o <= 1, K = kerahat(vakit(n.d), a, b);
+    const nokta = t => { const u = Math.PI*(Math.max(a, Math.min(b, t))-a)/(b-a); return [(150-130*Math.cos(u)).toFixed(1), (96-84*Math.sin(u)).toFixed(1)]; };
+    const parca = ([, f, t]) => '<path class="kerahat" d="M'+Array.from({length:17}, (_, i) => nokta(f+(t-f)*i/16).join(" ")).join("L")+'"/>';
+    const aralik = ([, f, t]) => ss(f)+"–"+ss(t), [x, y] = nokta(dk);
+    const su = suKerahat(n), son = K.find(k => k[1] > dk), yarin = vakit(ekle(n.d,1));
+    const durum = su ? "Şu an kerahat vakti · "+sozle(su[2]-Math.floor(dk))+" sonra bitiyor"
+      : "Şu an kerahat vakti değil"+(son ? " · sıradaki "+ss(son[1]) : yarin ? " · sıradaki yarın "+yarin[1] : "");
+    return '<section class="card ez-bolum"><h3>Güneş ve kerahat vakitleri</h3><div class="ez-yay"><svg viewBox="0 -12 300 116" aria-hidden="true">'+
       '<path class="yol" d="M20 96A130 84 0 0 1 280 96"/>'+(gunduz ? '<path class="gecen" pathLength="100" d="M20 96A130 84 0 0 1 280 96" stroke-dasharray="'+(o*100).toFixed(1)+' 100"/>' : "")+
-      '<path class="ufuk" d="M4 96H296"/>'+(gunduz ? '<circle class="gunes" cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="8"/>' : "")+'</svg>'+
+      '<path class="ufuk" d="M4 96H296"/>'+K.map(parca).join("")+
+      '<text x="36" y="84">'+aralik(K[0])+'</text><text x="150" y="1" text-anchor="middle">'+aralik(K[1])+'</text><text x="264" y="84" text-anchor="end">'+aralik(K[2])+'</text>'+
+      (gunduz ? '<circle class="gunes" cx="'+x+'" cy="'+y+'" r="8"/>' : "")+'</svg>'+
       '<div class="ez-orta"><b>'+sozle(b-a)+'</b><span>gündüz süresi</span></div></div>'+
+      '<ul class="ez-gizli">'+K.map(k => '<li>Kerahat, '+k[0].toLocaleLowerCase("tr")+': '+aralik(k)+'</li>').join("")+'</ul>'+
       '<div class="ez-uclar"><span><small>Gün doğumu</small><b>'+ss(a)+'</b></span><span><small>Gün batımı</small><b>'+ss(b)+'</b></span></div>'+
-      '<p class="ez-not">Namaz vakitlerindeki Güneş ('+v[1]+') ve Akşam ('+v[AKSAM]+'), Diyanet’in temkin payı içeren saatleridir; gerçek gün doğumu ve batımından birkaç dakika farklıdır.</p></section>';
+      '<p class="ez-durum'+(su ? " icinde" : "")+'">'+durum+'</p>'+
+      '<p class="ez-not">Süreler <a href="'+KERAHAT_URL+'" target="_blank" rel="noopener">Diyanet’in fetvasına</a> göredir (yaklaşık 40-50 dakika; burada 50 alındı), saatleri Hemsefer hesaplar. Güneş batarken yalnız o günün ikindi farzı kılınabilir.</p></section>';
   }
 
   /* ---------- Ramazan ---------- */
