@@ -41,7 +41,9 @@
   }
 
   function homeCard(today, evening) {
-    const [date,when]=evening ? nextLunch(today) : [today,"Bugünün"];
+    // hafta sonu kart bugünü değil, sıradaki öğle yemeğini (çoğunlukla pazartesi) gösterir
+    const haftaSonu=[0,6].includes(parseISO(today).getDay());
+    const [date,when]=evening||haftaSonu ? nextLunch(today) : [today,"Bugünün"];
     const vegan=veganAcik(), items=vegan ? veganItems(date) : lunchItems(date);
     const title=when+(vegan ? " vegan menüsü" : " öğle yemeği");
     const list=items?.length
@@ -73,7 +75,10 @@
     const toggle='<button type="button" class="ym-aybtn" data-ym-ay aria-expanded="'+ayAcik+'">'+(ayAcik?"Haftayı göster ▴":"Bütün ay ▾")+'</button>';
     if(!ayAcik){
       const mon=addDays(selected,-((parseISO(selected).getDay()+6)%7));
-      return '<section class="card ym-calendar" aria-label="Yemek takvimi, seçili hafta"><div class="ym-haftabar"><h3>'+esc(fmtMonth(parseISO(selected)))+'</h3>'+toggle+'</div>'+
+      return '<section class="card ym-calendar" aria-label="Yemek takvimi, seçili hafta"><div class="ym-haftabar"><div class="ym-haftanav">'+
+        '<button type="button" class="ym-monthbtn" data-ym-week="-7" aria-label="Önceki hafta">‹</button>'+
+        '<h3>'+esc(fmtMonth(parseISO(selected)))+'</h3>'+
+        '<button type="button" class="ym-monthbtn" data-ym-week="7" aria-label="Sonraki hafta">›</button></div>'+toggle+'</div>'+
         '<div class="ym-hafta">'+WEEK.map((g,i)=>{const d=addDays(mon,i);return dayBtn(d,"ym-hgun",'<small>'+g+'</small>'+parseISO(d).getDate());}).join("")+'</div></section>';
     }
     const y=month.getFullYear(), m=month.getMonth(), first=new Date(y,m,1,12);
@@ -116,6 +121,12 @@
       const oldDay=parseISO(selected).getDate();
       selected=iso(new Date(next.getFullYear(),next.getMonth(),Math.min(oldDay,maxDay),12));
       render(); return;
+    }
+    const weekBtn=event.target.closest("[data-ym-week]");
+    if(weekBtn){
+      const step=weekBtn.dataset.ymWeek;
+      selected=addDays(selected,Number(step));month=parseISO(selected);render();
+      view.querySelector('[data-ym-week="'+step+'"]')?.focus({preventScroll:true});return;
     }
     const dayBtn=event.target.closest("[data-ym-day]");
     if(dayBtn){selected=dayBtn.dataset.ymDay;month=parseISO(selected);ayAcik=false;render();view.querySelector('[data-ym-day="'+selected+'"]')?.focus({preventScroll:true});return;}
