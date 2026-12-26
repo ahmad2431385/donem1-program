@@ -330,6 +330,14 @@
             "Pirinç Pilavı",
             "Supangle"
           ]
+        },
+        "vegan": {
+          "items": [
+            "Salçalı Pirinç Çorbası",
+            "Etsiz Karnabahar",
+            "Kısır",
+            "Portakal"
+          ]
         }
       }
     },
@@ -359,6 +367,14 @@
             "İçli Köfte (Küp Sebze Garnili)",
             "Yoğurtlu Makarna",
             "Limonata"
+          ]
+        },
+        "vegan": {
+          "items": [
+            "Mercimek Çorbası",
+            "Etsiz Taze Fasulye",
+            "Pirinç Pilavı",
+            "Ayva Kompostosu"
           ]
         }
       }
@@ -390,6 +406,14 @@
             "Yoğurtlu Havuç Tarator",
             "İrmik Helvası"
           ]
+        },
+        "vegan": {
+          "items": [
+            "Sebze Çorbası",
+            "Bakla Yemeği",
+            "Patatesli Sigara Böreği",
+            "Kabak Tatlısı"
+          ]
         }
       }
     },
@@ -402,8 +426,7 @@
             "Kakaolu Fındık Kreması",
             "Labne Peynir",
             "Simit",
-            "Patates Kızartması (Ketçap",
-            "Mayonez)"
+            "Patates Kızartması (Ketçap, Mayonez)"
           ]
         },
         "lunch": {
@@ -420,6 +443,14 @@
             "Kıymalı Kapuska",
             "Su Böreği",
             "Ayran"
+          ]
+        },
+        "vegan": {
+          "items": [
+            "Ezogelin Çorbası",
+            "Etsiz Patates Yemeği",
+            "Havuç Salatası",
+            "Mandalina"
           ]
         }
       }
@@ -451,6 +482,14 @@
             "Arpa Şehriye Pilavı",
             "Mandalina"
           ]
+        },
+        "vegan": {
+          "items": [
+            "Salçalı Pirinç Çorbası",
+            "Etsiz Karnabahar",
+            "Kısır",
+            "Portakal"
+          ]
         }
       }
     },
@@ -480,6 +519,14 @@
             "Tereyağlı Kuru Fasulye",
             "Şehriyeli Pirinç Pilavı",
             "Karışık Turşu"
+          ]
+        },
+        "vegan": {
+          "items": [
+            "Mercimek Çorbası",
+            "Etsiz Taze Fasulye",
+            "Pirinç Pilavı",
+            "Ayva Kompostosu"
           ]
         }
       }
@@ -511,6 +558,14 @@
             "Mevsim Salatası",
             "Tulumba"
           ]
+        },
+        "vegan": {
+          "items": [
+            "Sebze Çorbası",
+            "Bakla Yemeği",
+            "Patatesli Sigara Böreği",
+            "Kabak Tatlısı"
+          ]
         }
       }
     },
@@ -523,8 +578,7 @@
             "Bal-Tereyağı",
             "Labne Peynir",
             "Simit",
-            "Patates Kızartması (Ketçap",
-            "Mayonez)"
+            "Patates Kızartması (Ketçap, Mayonez)"
           ]
         },
         "lunch": {
@@ -541,6 +595,14 @@
             "Kıymalı Yeşil Mercimek",
             "Peynirli Erişte",
             "Ayran"
+          ]
+        },
+        "vegan": {
+          "items": [
+            "Ezogelin Çorbası",
+            "Etsiz Patates Yemeği",
+            "Havuç Salatası",
+            "Mandalina"
           ]
         }
       }
@@ -572,6 +634,14 @@
             "Nohutlu Pirinç Pilavı",
             "Supangle"
           ]
+        },
+        "vegan": {
+          "items": [
+            "Salçalı Pirinç Çorbası",
+            "Etsiz Karnabahar",
+            "Kısır",
+            "Portakal"
+          ]
         }
       }
     },
@@ -601,6 +671,14 @@
             "Kayseri Köfte",
             "Su Böreği",
             "Mandalina"
+          ]
+        },
+        "vegan": {
+          "items": [
+            "Mercimek Çorbası",
+            "Etsiz Taze Fasulye",
+            "Pirinç Pilavı",
+            "Ayva Kompostosu"
           ]
         }
       }
@@ -632,6 +710,14 @@
             "Peynirli Makarna",
             "Portakal"
           ]
+        },
+        "vegan": {
+          "items": [
+            "Sebze Çorbası",
+            "Bakla Yemeği",
+            "Patatesli Sigara Böreği",
+            "Kabak Tatlısı"
+          ]
         }
       }
     },
@@ -644,8 +730,7 @@
             "Bal-Tereyağı",
             "Beyaz Peynir",
             "Kaşarlı Açma",
-            "Patates Kızartması (Ketçap",
-            "Mayonez)"
+            "Patates Kızartması (Ketçap, Mayonez)"
           ]
         },
         "lunch": {
@@ -662,6 +747,14 @@
             "Tavuk Döner (Patates Garnili)",
             "Pirinç Pilavı",
             "Ayran"
+          ]
+        },
+        "vegan": {
+          "items": [
+            "Ezogelin Çorbası",
+            "Etsiz Patates Yemeği",
+            "Havuç Salatası",
+            "Mandalina"
           ]
         }
       }
@@ -693,6 +786,14 @@
             "Mevsim Salatası",
             "Cevizli Tel Kadayıf"
           ]
+        },
+        "vegan": {
+          "items": [
+            "Salçalı Pirinç Çorbası",
+            "Etsiz Karnabahar",
+            "Kısır",
+            "Portakal"
+          ]
         }
       }
     },
@@ -722,6 +823,14 @@
             "Piliç Şinitzel (Sebze Garnili)",
             "Pirinç Pilavı",
             "Mandalina"
+          ]
+        },
+        "vegan": {
+          "items": [
+            "Mercimek Çorbası",
+            "Etsiz Taze Fasulye",
+            "Pirinç Pilavı",
+            "Ayva Kompostosu"
           ]
         }
       }

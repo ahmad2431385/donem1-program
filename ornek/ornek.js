@@ -1,6 +1,7 @@
 /* Örnek program: tanıtım sayfasındaki "Hemsefer'i keşfet" sitenin kendisini /?ornek adresiyle bir çerçevede açar (index.html başı).
    Saat 17 Aralık 2026 Perşembe sabahından ilerler; kayıtlar bellekte durur (gerçek öğrencinin cihazındaki kayıtlara dokunulmaz);
-   program, sözlük ve menü bu klasördeki sabit dosyalardan gelir (Türkçe Tıp Dönem 2, G1 grubu; öğretim üyesi adları çıkarılmıştır). */
+   program, sözlük ve menü bu klasördeki sabit dosyalardan gelir (Türkçe Tıp Dönem 2, G1 grubu; öğretim üyesi adları çıkarılmıştır).
+   Örnek menüdeki vegan listeler SKS'nin 28-31 Aralık 2026 listeleridir, 14 Aralık'tan başlayarak günlere dağıtılmıştır. */
 (()=>{const R=Date,o=R.parse("2026-12-17T08:05:00+03:00")-R.now();window.Date=class Date extends R{constructor(...a){a.length?super(...a):super(R.now()+o)}static now(){return R.now()+o}}})();
 (()=>{const m=new Map(Object.entries({ogrNo:"0101260000",ogrDonem:"2",yasalOkundu2:"1","onay2_0101260000":"2026-12-01T00:00:00Z",odak_ayar:'{"view":"lcd","dskin":0,"bg":"k80","fv":4}'}));
 Object.defineProperty(window,"localStorage",{configurable:true,value:{getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>{m.set(String(k),String(v))},removeItem:k=>{m.delete(k)},clear:()=>m.clear(),key:i=>[...m.keys()][i]??null,get length(){return m.size}}});})();

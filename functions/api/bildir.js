@@ -5,7 +5,7 @@
 import { json, yabanci, eski } from "../../sunucu/ortak.js";
 
 const TURLER = {
-  hata: { ad: "Hata", konular: ["Ders programı", "Sınav ve not hesaplama", "Giriş ya da sayfa açılmıyor", "Görünüm bozuk", "Yemek, hava, harita", "StudyHemsefer", "Diğer"] },
+  hata: { ad: "Hata", konular: ["Ders programı", "Sınav ve not hesaplama", "Giriş ya da sayfa açılmıyor", "Görünüm bozuk", "Yemek, ezan, hava, harita", "Yemek, hava, harita" /* eski sayfası açık kalanlar */, "StudyHemsefer", "Diğer"] },
   oneri: { ad: "Öneri", konular: ["Yeni özellik", "Mevcut bir özelliğin geliştirilmesi", "Tasarım ve kullanım kolaylığı", "Yeni bilgi ya da içerik", "Diğer"] },
   diger: { ad: "Diğer", konular: ["Soru", "Teşekkür", "Diğer"] },
 };
