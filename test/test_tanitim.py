@@ -18,7 +18,7 @@ def test_bildirim_maddesi_iki_sayfada_ayni():
 
 def test_tanitim_dosyalari_var():
     s = oku("tanitim/index.html")
-    for f in set(re.findall(r'(?:src|data-src)="([\w/.-]+\.(?:webp|svg|jpg))"', s)) | {"paylasim.jpg", "giris.webp"}:
+    for f in set(re.findall(r'(?:src|data-src)="([\w/.-]+\.(?:webp|svg|jpg))(?:\?v=\w+)?"', s)) | {"paylasim.jpg", "giris.webp"}:
         assert os.path.exists(os.path.join(KOK, "tanitim", f)), f
 
 
