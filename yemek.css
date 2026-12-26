@@ -6,8 +6,6 @@ body[data-route="yemek"] #yemekView{display:flex}
 .ym-intro h2{font:700 22px/1.2 var(--display);margin:0;letter-spacing:-.02em}
 .ym-intro p{margin:4px 0 0;color:var(--muted);font-size:13.5px}
 .ym-calendar{padding:11px}
-.ym-monthbar{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:6px;margin-bottom:6px}
-.ym-monthbar h3{margin:0;text-align:center;text-transform:capitalize;font:700 17px/1.2 var(--display)}
 .ym-monthbtn{width:34px;height:34px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .ym-weekdays,.ym-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
 .ym-weekdays{margin-bottom:2px}
@@ -52,7 +50,7 @@ body[data-route="yemek"] #yemekView{display:flex}
 .hm-lunch-list li{font-size:13px;line-height:1.35}
 .hm-lunch-meta{font-size:12px;color:var(--muted);line-height:1.45;margin:0}
 .ym-meal-link{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--accent);font:600 12.5px var(--body);cursor:pointer}
-@media(max-width:380px){.ym-calendar{padding:9px}.ym-day{min-height:29px}.ym-weekdays span{font-size:10.5px}.ym-monthbar h3{font-size:15px}}
+@media(max-width:380px){.ym-calendar{padding:9px}.ym-day{min-height:29px}.ym-weekdays span{font-size:10.5px}}
 
 
 /* Takvim gün satırlarını kesin ölçüde kompakt tut: mobilde global button
@@ -130,7 +128,6 @@ body[data-route="yemek"] #yemekView{display:flex}
 .ym-haftabar h3{margin:0;text-transform:capitalize;font:700 17px/1.2 var(--display)}
 .ym-aybtn{min-height:34px;padding:4px 6px;border:0;background:transparent;color:var(--accent);font:600 12.5px var(--body);cursor:pointer}
 .ym-legend{align-items:center}
-.ym-legend .ym-aybtn{margin-left:auto}
 .ym-hafta{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .ym-hgun{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:7px 0 9px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--ink);font:700 16px/1.2 var(--body);cursor:pointer}
 .ym-hgun small{color:var(--muted);font:600 11px/1.2 var(--body)}
