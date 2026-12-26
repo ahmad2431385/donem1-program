@@ -141,12 +141,22 @@ button{cursor:pointer}
 .ctl{display:flex;flex-direction:column;gap:10px}
 .ctlrow{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .daynav{display:flex;align-items:center;gap:8px}
-.daynav h2{flex:1;text-align:center}
-.navbtn{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none}
-.pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.pick input{font-family:var(--mono);font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-.todaybtn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:600}
-.todaybtn:disabled{opacity:.45;cursor:default}
+.navbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;flex:none}
+.ctlrow .seg{flex:1;height:44px;border-radius:12px}
+.ctlrow .seg button{flex:1;padding:0 4px;border-radius:9px;font-size:14px;color:var(--ink)}
+.ctlrow .seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);box-shadow:none}
+/* tarih başlığı: üstünde görünmez tarih kutusu durur, dokununca takvim açılır; altında "Bugün" */
+.gunbas{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.gunsec{position:relative;display:flex;align-items:center;gap:6px;min-height:28px;border-radius:8px}
+.gunsec h2{font-size:17px;white-space:nowrap}
+.gunsec svg{flex:none}
+.gunsec input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
+.gunsec input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+@media (hover:hover) and (pointer:fine){.gunsec:focus-within{outline:2px solid var(--accent);outline-offset:2px}}
+.gunalt{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.gunalt span:empty{display:none}
+.todaybtn{height:30px;border:0;background:var(--accent);color:var(--on-accent);border-radius:999px;padding:0 14px;font-size:13px;font-weight:600;white-space:nowrap}
+.todaybtn:disabled{background:var(--accent-soft);color:var(--accent);opacity:1;cursor:default}
 .week{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .wd{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:6px 0 7px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:12px;color:var(--muted)}
 .wd b{font-family:var(--mono);font-size:16px;color:var(--ink);font-weight:500}
@@ -161,12 +171,13 @@ button{cursor:pointer}
 .legend i.ring{background:transparent !important;box-shadow:inset 0 0 0 1.5px var(--chg-ink);border-radius:50%}
 .wd[aria-current="date"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .wd.today b{color:var(--accent)}
-.amfiyok{display:inline-flex;align-items:center;gap:7px;margin-right:auto;height:42px;padding:0 9px 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:12.5px;font-weight:600;white-space:nowrap;box-shadow:0 1px 2px rgba(0,0,0,.12);-webkit-tap-highlight-color:transparent}
-.amfiyok i{flex:none;width:32px;height:19px;border-radius:999px;background:color-mix(in srgb,var(--muted) 45%,transparent);position:relative;transition:background .2s}
+.amfiyok{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.amfiyok i{flex:none;width:32px;height:19px;border-radius:999px;background:color-mix(in srgb,var(--muted) 75%,transparent);position:relative;transition:background .2s}
 .amfiyok i::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
 .amfiyok[aria-pressed="true"] i{background:var(--accent)}
 .amfiyok[aria-pressed="true"] i::after{transform:translateX(13px)}
 body.d6 .amfiyok,body.d6 .yeniozellik{display:none}
+@media (max-width:350px){.ctlrow{gap:6px}.ctlrow .seg button{padding:0 2px;font-size:13px}.amfiyok{gap:5px;padding:0 6px;font-size:12px;letter-spacing:-.01em}.daynav{gap:4px}.navbtn{width:40px}.gunsec{gap:4px}.gunsec h2{font-size:15px}}
 .yeniozellik{border:1.5px solid var(--accent);background:var(--accent-soft)}
 .yeniozellik[hidden]{display:none}
 .yeniozellik h2{margin:8px 0 4px;font-size:16px}
@@ -1663,16 +1674,18 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
           <button type="button" id="vDay" aria-pressed="true">Gün</button>
           <button type="button" id="vWeek" aria-pressed="false">Hafta</button>
         </div>
-          <button type="button" class="amfiyok" id="amfiGizle" aria-pressed="false">Amfi derslerini gizle<i aria-hidden="true"></i></button>
-        <div class="pick">
-          <label for="datePick" class="small muted">Tarihe git</label>
-          <input type="date" id="datePick" min="2026-09-28" max="2027-07-31">
-          <button class="todaybtn" id="todayBtn" type="button">Bugün</button>
-        </div>
+        <button type="button" class="amfiyok" id="amfiGizle" aria-pressed="false">Amfi derslerini gizle<i aria-hidden="true"></i></button>
       </div>
       <div class="daynav">
         <button class="navbtn" id="prev" aria-label="Önceki"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-        <h2 id="dayTitle"></h2>
+        <div class="gunbas">
+          <div class="gunsec">
+            <h2 id="dayTitle"></h2>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+            <input type="date" id="datePick" min="2026-09-28" max="2027-07-31" aria-label="Tarihe git" title="Tarihe git">
+          </div>
+          <div class="gunalt"><span id="gunYarin"></span><button class="todaybtn" id="todayBtn" type="button">Bugün</button></div>
+        </div>
         <button class="navbtn" id="next" aria-label="Sonraki"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       </div>
       <div class="week" id="week"></div>
@@ -1975,7 +1988,7 @@ body.nt-staj #examBox,body.nt-staj #ntSet .nt-w,body.nt-staj #ntWMsg,body.nt-sta
       </div></details>
       <details class="card ig-acc"><summary>Program sekmesi</summary><div>
         <ul class="ig-list">
-          <li><b>Gün / Hafta:</b> Programınızı günlük ya da haftalık görebilirsiniz. Oklarla gün ya da hafta değiştirir, “Tarihe git” ile istediğiniz güne gider, “Bugün” ile bugüne dönersiniz. Saat 18.00'den sonra bu sekme yarının dersleriyle açılır; yarın dersiniz yoksa sonraki ilk dersli gün açılır.</li>
+          <li><b>Gün / Hafta:</b> Programınızı günlük ya da haftalık görebilirsiniz. Oklarla gün ya da hafta değiştirir, üstteki tarihe dokununca açılan takvimden istediğiniz güne gider, “Bugüne dön” ile bugüne dönersiniz. Saat 18.00'den sonra bu sekme yarının dersleriyle açılır; yarın dersiniz yoksa sonraki ilk dersli gün açılır.</li>
           <li><b>Ders kartları:</b> Saat, ders türü (Amfi, Uygulama, PDÖ, Seçmeli, Sınav), dersin adı, hocası ve yeri yazar; uygulamaların konusu kaynakta yazıyorsa o da görünür (ör. Dönem 3 öğretim üyesi uygulamaları, hasta başı ve mikrobiyoloji-patoloji uygulamaları). Karta dokunursanız ayrıntıları açılır; oradan dersi Google Takvim'e ekleyebilirsiniz.</li>
           <li><b>Etiketler:</b> <i>Değişti</i>: o saatte programda son 48 saat içinde değişiklik oldu. <i>Teyit et</i>: bu oturum haftalık amfi programında grubunuza yazılı, ama ders programında yok; asıl programlardan teyit edin. <i>Telafi</i>: telafi oturumu. <i>Tüm gruplar</i>: bütün gruplara ortak oturum. “Uygulama saati – grubunuzun uygulaması yok”: tabloya göre o saatte size ait uygulama görünmüyor.</li>
           <li><b>Programında son değişiklikler:</b> Sayfanın en altındadır. Sizi ilgilendiren değişiklikler en fazla 48 saat burada durur. Bugüne ait olanlar, ilgili ders bitince kalkar.</li>
@@ -3190,8 +3203,10 @@ function renderDay(now){
   const items = progDay(view);
   const gizli = buildDay(view).length - items.length;
   CURRENT = items;
-  $("dayTitle").textContent = (view===now.date? "Bugün · " : view===addDays(now.date,1)? "Yarın · " : "") + fmtDate(view);
+  $("dayTitle").textContent = fmtDate(view);
+  $("gunYarin").textContent = view === addDays(now.date,1) ? "Yarın" : "";
   $("todayBtn").disabled = view === now.date;
+  $("todayBtn").textContent = view === now.date ? "Bugün" : "Bugüne dön";
   const list = $("dayList");
   if (D6()){
     const x = stajOf(view);
@@ -3240,7 +3255,9 @@ function renderStrip(now){
 function renderWeekGrid(now){
   const mon = haftaBasi(view), fri = addDays(mon,4);
   $("dayTitle").textContent = `${fmtDate(mon,false)} – ${fmtDate(fri,false)}`;
+  $("gunYarin").textContent = "";
   $("todayBtn").disabled = haftaBasi(now.date) === mon;
+  $("todayBtn").textContent = haftaBasi(now.date) === mon ? "Bu hafta" : "Bu haftaya dön";
   CURRENT = [];
   let html = "";
   for (let i=0;i<5;i++){
@@ -3913,6 +3930,8 @@ $("amfiGizle").onclick = () => { amfiTanitBitti(); amfiGizli = !amfiGizli; store
 $("vDay").onclick = () => { mode = "day"; store.set("mode","day"); renderMain(); };
 $("vWeek").onclick = () => { mode = "week"; store.set("mode","week"); renderMain(); };
 $("datePick").addEventListener("change", e => { if (/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)){ view = e.target.value; renderMain(); } });
+// bilgisayarda kutunun yazısına tıklamak takvimi açmaz; showPicker açar (telefonda dokunmak yeter)
+$("datePick").addEventListener("click", e => { try { e.target.showPicker(); } catch (_) {} });
 $("prev").onclick = () => { view = addDays(view, mode==="week" ? -7 : -1); renderMain(); };
 $("next").onclick = () => { view = addDays(view, mode==="week" ? 7 : 1); renderMain(); };
 $("todayBtn").onclick = () => { view = istNow().date; renderMain(); };
