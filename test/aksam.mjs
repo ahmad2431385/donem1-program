@@ -91,6 +91,8 @@ for (const x of liste){
     const { ctx, page } = await ac(x, d, s), ad = `${x.k} ${d} ${s}`;
     const aksam = s >= "18:00" || [0, 6].includes(new Date(d + "T12:00:00Z").getUTCDay()), bek = aksam ? await beklenenGun(page, d) : d, k = await kart(page);
     esit(ad + " yemek", k.yemek, "Menü " + menu);
+    // kartların sırası her dönemde aynı: üstte şu an ve liste, altta dört kart
+    esit(ad + " kart sırası", await page.evaluate(() => [...document.querySelectorAll("#hmBody :is(.hm-now, .hm-day, .hm-lunch, .hm-ezan, .hm-exam, .hm-wx)")].map(e => ["now", "day", "lunch", "ezan", "exam", "wx"].find(c => e.classList.contains("hm-" + c))).join(" ")), "now day lunch ezan exam wx");
     esit(ad + " yemek başlığı", k.yemekBas, bas);
     if (aksam && await page.evaluate(() => window.__T.d()) !== 6)
       esit(ad + " günün dersleri", k.gunBas.startsWith("Yarın") ? ekle(d, 1) : k.gunBas.startsWith(`${+bek.slice(8)} ${AY[+bek.slice(5, 7) - 1]}`) ? bek : k.gunBas, bek);

@@ -18,7 +18,7 @@ derleyicinin fonksiyonlarını kullanmaz. Hiçbiri öğrenci numarası ya da ad�
 |---|---|
 | `test/arayuz_dokum.mjs` | Sayfayı gerçek tarayıcıda açar, ogr.json'daki her farklı öğrenci kaydıyla (sahte numarayla) giriş yapar ve öğrencinin bütün yıl boyunca gördüğü günleri, yaklaşan sınavları ve Sınav·Not verisini JSON'a yazar. Diğer denetimlerin girdisidir; iki dökümün farkı bir kod değişikliğinin neyi değiştirdiğini gösterir. |
 | `test/ana_ekran.mjs` | Ana ekrandaki "Şu an / Sıradaki / Ardından" kartını her kayıt için her dersin başladığı ve bittiği dakikada (ve bir dakika öncesinde) kontrol eder. |
-| `test/aksam.mjs` | 18.00 kuralını her dönemden bir kayıtla denetler: 18.00'den sonra öğle yemeği kartı, günün dersleri, Program sekmesi ve "Programın tamamı" sonraki günü gösterir. |
+| `test/aksam.mjs` | 18.00 kuralını her dönemden bir kayıtla denetler: 18.00'den sonra öğle yemeği kartı, günün dersleri, Program sekmesi ve "Programın tamamı" sonraki günü gösterir. Ana ekran kartlarının sırasının her dönemde aynı olduğuna da bakar. |
 | `test/vegan.mjs` | Vegan menü düğmesini uydurma menüyle denetler: kart ve Yemek Takvimi ortak seçimi gösterir, seçim hatırlanır, vegan verisi yoksa düğme çıkmaz. |
 | `test/ezan.mjs` | Ezan kartı ve sekmesi: sıradaki vakit, geri sayım, Ramazan kutusu, 30 günlük tablo, gün dönümü. `--resim <klasör>` telefon görüntülerini kaydeder. |
 | `test/kaydirma.mjs` | Başka sayfadan dönünce ana ekranın kalınan yerden, site yeni açılınca baştan açıldığını telefon ve bilgisayar boyutunda denetler. |

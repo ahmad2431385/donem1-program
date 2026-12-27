@@ -3031,7 +3031,7 @@ function hmDilim(today, items){
 // ana ekrandaki kart: Program'daki "Yaklaşan sınavlar" kutusunun ilk satırı (aynı liste)
 function hmSinav(){ return yaklasanSinavlar(D, g => !g || hit(g), me.d)[0] || null; }
 let HMITEMS = [];
-// Dönem 6 ana ekranı: şu anki staj, kalan stajlar ve hava, sıradaki stajlar
+// Dönem 6 ana ekranı: şu anki staj, sıradaki stajlar, altta dört kart
 function hmStaj(n){
   const d = n.date, L = myRot(), x = stajOf(d), nx = L.find(s => s.b > d);
   const sonraki = s => s ? `<button type="button" class="hm-next" data-staj="${L.indexOf(s)}"><span class="in"><span class="hm-lab">Sıradaki staj</span><b>${esc(s.ad)}</b><span class="hm-meta"><span>${esc(aralikY(s.b, s.e))}${s.y ? " · " + esc(s.y) : ""}</span></span></span><span class="when">${gunFark(d, s.b)}<small>gün sonra</small></span></button>` : "";
@@ -3059,11 +3059,13 @@ function hmStaj(n){
       wxH = `<div class="row"><span class="hm-big">${r0(WX.current.temperature_2m)}°</span><span class="e" aria-hidden="true">${emo}</span></div><p><b>${esc(txt)}</b>${i >= 0 ? `<br>↑ ${r0(WX.daily.temperature_2m_max[i])}° ↓ ${r0(WX.daily.temperature_2m_min[i])}°` : ""}</p>`;
     }
   } catch(e){}
+  html += `<section class="hm-card hm-day"><div class="hm-dh"><h4>Stajların</h4><span>${esc("Staj grubu " + myRotG())}</span></div>${stajListeHTML(d, 4)}<button type="button" class="hm-all" id="hmAll">Programın tamamı ${HM_SVG.go}</button></section>`;
+  // Kartlar öteki dönemlerle aynı sırada, listenin altında: yemek · ezan, sonra stajlar · hava
+  html += hmYemekEzan(n);
   html += `<div class="hm-duo">
     <button type="button" class="hm-card hm-tile hm-exam" id="hmExam"><span class="hm-lab">Stajların</span><span class="hm-big">${kalan}<small>staj kaldı</small></span><p>${L.length ? `Son staj ${esc(fmtDate(L[L.length - 1].e, false))} ${L[L.length - 1].e.slice(0, 4)}'de bitiyor.` : ""}</p><span class="hm-serit"><span class="hm-git">Sınav·Not<i aria-hidden="true">›</i></span></span></button>
     <button type="button" class="hm-card hm-tile hm-wx" id="hmWx"><span class="hm-lab">Fatih · hava</span>${wxH}<span class="hm-serit"><span class="hm-git">7 günlük<i aria-hidden="true">›</i></span></span></button>
   </div>`;
-  html += `<section class="hm-card hm-day"><div class="hm-dh"><h4>Stajların</h4><span>${esc("Staj grubu " + myRotG())}</span></div>${stajListeHTML(d, 4)}<button type="button" class="hm-all" id="hmAll">Programın tamamı ${HM_SVG.go}</button></section>`;
   return html;
 }
 function hmYemekEzan(n){
@@ -3089,7 +3091,7 @@ function _renderHome(){
   const dil = hmDilim(n.date, today);
   $("hmSub").textContent = `${DAYS[wday(n.date)]}, ${fmtDate(n.date, false)}${dil ? " · " + dil : ""}`;
   HMITEMS = [];
-  if (D6()){ $("hmBody").innerHTML = hmStaj(n) + hmYemekEzan(n) + hmDegisim(); return; }
+  if (D6()){ $("hmBody").innerHTML = hmStaj(n) + hmDegisim(); return; }
   const ref = x => (HMITEMS.push(x), HMITEMS.length - 1);
   const cur = today.find(x => x.kind !== "hol" && toMin(x.s) <= n.min && n.min < toMin(x.e));
   let next = today.find(x => x.kind !== "hol" && toMin(x.s) > n.min), nextDay = n.date;
