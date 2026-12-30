@@ -399,6 +399,11 @@ def _place(blocks):
 AMFI_ATLA = {"2026-12-20"}
 
 
+# İngilizce programın grubu amfi satırında: 'İ-1 GRUBU', 'İ -3 GRUBU', 'i 2 GRUBU'; bazen 'GRUBU' yazılmaz ('DÖNEM 1 -İ -4- İLETİŞİM
+# UYGULAMASI -08.30-10.20', '- İ -2 -08.30-10.20'). Saat ('İ - 08.30') grup sayılmaz.
+ING_GRUP = re.compile(r"(?<![A-ZÇĞİÖŞÜ])İ\s*-?\s*\d(?!\d|[.:]\d)")
+
+
 def amfi_rows(src, donem, group_re=r"\b([A-H])\s*-?\s*GRUBU", warn=None, dil="tr"):
     """Haftalık amfi programından bu dönemin (Türkçe) satırları. dil="en": İngilizce Tıp satırları ('DÖNEM 3-İNGİLİZCE …',
     'DÖNEM 1 - İ-1 GRUBU …', ortak 'TÜRKÇE+İNGİLİZCE' satırları; Dönem 4–5'te Türkçe Tıp'ta olmayan A grubunun satırları).
@@ -428,14 +433,14 @@ def amfi_rows(src, donem, group_re=r"\b([A-H])\s*-?\s*GRUBU", warn=None, dil="tr
             for i in range(1, len(r)):
                 cu = up(cell(r, i))
                 if dil == "en":
-                    if not pat.search(cu) or not ("İNGİLİZCE" in cu or re.search(r"(?<![A-ZÇĞİÖŞÜ])İ\s*-?\s*\d\s*GRUBU", cu)
+                    if not pat.search(cu) or not ("İNGİLİZCE" in cu or ING_GRUP.search(cu)
                                                   or (donem in (4, 5) and "TÜRKÇE" not in cu
                                                       and re.search(r"(?<![A-ZÇĞİÖŞÜ])A\s*-?\s*(\d(\s*-\s*\d)?)?\s*GRUBU", cu))):
                         continue
                 elif not pat.search(cu) or ("İNGİLİZCE" in cu and "TÜRKÇE" not in cu):
                     continue
-                elif re.search(r"(?<![A-ZÇĞİÖŞÜ])İ\s*-?\s*\d\s*GRUBU", cu):
-                    continue   # İngilizce programın grubu ('DÖNEM 1 - İ 1 GRUBU', 'İ -3 GRUBU', 'i 2 GRUBU')
+                elif ING_GRUP.search(cu):
+                    continue
                 mg = re.search(group_re, cu)
                 room = cell(hdr, i)
                 out.append({"d": day.isoformat(), "s": s, "e": e, "r": place + room if room else room, "t": cell(r, i),
