@@ -42,7 +42,7 @@ def donem(t):
     if not m:
         return None
     n = m.group(1)
-    ing = bool(re.search(r"İNGİLİZCE|İNG\b|ENGLISH|İ\s*-?\s*\d\s*GRUBU", T)) or \
+    ing = bool(re.search(r"İNGİLİZCE|İNG\b|ENGLISH|(?<![A-ZÇĞİÖŞÜ])İ\s*-?\s*\d(?!\d|[.:]\d)", T)) or \
         (n in ("4", "5") and bool(re.search(r"(?<![A-ZÇĞİÖŞÜ])A\s*-?\s*\d?\s*GRUBU", T)))   # Dönem 4–5'te A grubu İngilizce Tıp
     return ("i" + n) if ing else n
 

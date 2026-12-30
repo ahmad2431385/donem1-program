@@ -115,6 +115,20 @@ def test_amfi_gun_bloklari_ve_grup():
     assert {x["t"] for x in en} == {"DÖNEM 1 - İ-1 GRUBU - DİKİŞ", "DÖNEM 1-İNGİLİZCE"}
 
 
+@pytest.mark.parametrize("hucre,dil", [
+    ("DÖNEM 1 -İ -4- İLETİŞİM UYGULAMASI -08.30-10.20", "en"),      # 29 Aralık 2026: 'GRUBU' yazılmamış
+    ("DÖNEM 1 BESLENME UYGULAMA - - İ -2 -08.30-10.20", "en"),
+    ("DÖNEM 1 - İLETİŞİM UYGULAMASI -13.30-15.30", "tr"),
+    ("DÖNEM 1-TÜRKÇE - DOKU TİPİ 2", "tr"),
+    ("DÖNEM 1 - TIBBİ BİYOLOJİ - İ - 08.30-10.20", "tr"),
+])
+def test_amfi_ingilizce_grup_grubu_yazilmadan(hucre, dil):
+    rows = [["29 Aralık 2026 Salı"], ["SAAT", "SALON"], ["08.30-10.20", hucre]]
+    for d in ("tr", "en"):
+        _, out = c.amfi_rows({"Hafta": rows}, 1, dil=d)
+        assert [x["t"] for x in out] == ([hucre] if d == dil else [])
+
+
 def test_amfi_yazim_hatasi_onem():
     rows = [["7 Aralık 2026 Pazartesi"], ["SAAT", "AMFİ"], ["08.30-09.10", "ÖNEM 4 - İÇ HASTALIKLARI"]]
     _, out = c.amfi_rows({"Hafta": rows}, 4)

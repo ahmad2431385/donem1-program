@@ -500,7 +500,7 @@ def build(src):
         tekil.append(u)
     uy = tekil
 
-    # ---- haftalık amfi programı: salon; ek oturumun bölümü; yalnız amfi programında yazan alt grup oturumları
+    # ---- haftalık amfi programı: salon; ek oturumun bölümü (yeni oturum eklemez)
     for a in am:
         if not a.get("sub"):
             continue
@@ -515,13 +515,7 @@ def build(src):
             # (bu noktada uy yalnız öğretim üyesi uygulamalarıdır; mikrobiyoloji-patoloji aşağıda eklenir)
             hits = [u for u in uy if u["d"] == a["d"] and u["g"] == [sub] and _ortusur(u["s"], u["e"], a_s, a_e)]
             if not hits:
-                if akey:
-                    dl = _dilim_sec(tablolar[sub[0]], a["d"], akey, dilim_key(a["t"]))
-                    blok = _birlesik(_blok_bul(dl["konu"], akey)) if dl else None
-                    uy.append({"d": a["d"], "s": a_s, "e": a_e, "n": KEY_AD.get(akey, _ad(tail)), "hoca": "Öğretim üyesi uygulaması", "g": [sub],
-                               "y": a["r"], "dl": DILIM_AD.get(dl["key"]) if dl else "", "_key": akey, "_yer": "",
-                               "_k": _konu_metni(blok), "am": 1, "not": "Uygulama tablosunda ve ders programında yok; haftalık amfi programında yazılı"})
-                continue
+                continue   # yalnız amfi programında yazan oturum gösterilmez (Ahmad, 28 Aralık 2026)
             u = next((u for u in hits if _uyumlu(u["_key"], akey)), None) or hits[0]
             if u["y"]:
                 continue
