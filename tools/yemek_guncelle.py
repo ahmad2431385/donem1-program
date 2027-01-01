@@ -15,7 +15,7 @@ from urllib.parse import quote, urlsplit
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-from playwright.async_api import async_playwright
+from playwright.async_api import TimeoutError as PlaywrightTimeout, async_playwright
 
 URL = "https://hemsefer.com/api/sks-source?path=%2Ftr%2Fyemek-listesi"
 OUT = Path("yemek.json")
@@ -114,12 +114,22 @@ def parse_cell(text: str, year: int, month: int) -> tuple[str, list[str]] | None
     return iso, items
 
 
+# Tarihi sabit resmî tatiller (ay, gün): yemekhane kapalıdır, SKS menü yayımlamaz.
+TATILLER = {(1, 1), (4, 23), (5, 1), (5, 19), (7, 15), (8, 30), (10, 29)}
+
+
 def en_az_gun(year: int, month: int, today: date) -> int:
-    """Okunması gereken en az gün: 5. SKS geçmiş günleri göstermediği için ay sonunda kalan hafta içi gün sayısı kadar."""
+    """Okunması gereken en az gün: 5. SKS geçmiş günleri göstermediği için ay sonunda kalan iş günü kadar (hiç kalmadıysa 0)."""
     if (year, month) != (today.year, today.month):
         return 5
-    kalan = sum(date(year, month, d).weekday() < 5 for d in range(today.day, monthrange(year, month)[1] + 1))
-    return max(1, min(5, kalan))
+    kalan = sum(date(year, month, d).weekday() < 5 and (month, d) not in TATILLER
+                for d in range(today.day, monthrange(year, month)[1] + 1))
+    return min(5, kalan)
+
+
+def menu_guncel(gunler, today: date) -> bool:
+    """SKS bugünün ya da sonraki bir günün menüsünü veriyor mu? Tatilde bugünün menüsü olmaz ama sonraki günler yine okunur."""
+    return any(g >= today.isoformat() for g in gunler)
 
 
 async def select_current_month(page) -> None:
@@ -307,7 +317,14 @@ async def main_async() -> None:
                 print("SKS aylık bağlantısı açılamadı:", exc)
         if not opened_monthly and await page.locator("article.mp-day").count() == 0:
             raise RuntimeError("SKS aylık yemek takvimi bağlantısı açılamadı.")
-        await page.wait_for_selector("article.mp-day", timeout=30000)
+        today = date.today()
+        try:
+            await page.wait_for_selector("article.mp-day", timeout=30000)
+        except PlaywrightTimeout:
+            if en_az_gun(today.year, today.month, today) > 0:
+                raise
+            print("Bu ay menü yayımlanacak iş günü kalmadı; yemek.json olduğu gibi kaldı.")
+            return
         await page.wait_for_timeout(400)
         body_text = await visible_menu_text(page)
         year, month = await month_from_controls(page, body_text)
@@ -316,7 +333,7 @@ async def main_async() -> None:
         extracted = await extract_monthly_page(page)
         # Vegan menü isteğe bağlıdır: yoksa ya da eksikse ana öğünlerin güncellenmesini durdurmaz.
         vegan = extracted.pop("vegan")
-        gereken = en_az_gun(year, month, date.today())
+        gereken = max(1, en_az_gun(year, month, today))
         if any(len(rows) < gereken for rows in extracted.values()):
             raise RuntimeError("SKS aylık menüsünde kahvaltı/öğle/akşam verileri eksik; mevcut yemek.json korundu.")
         signatures = {key: tuple(sorted((day, tuple(items)) for day, items in rows.items()))
@@ -326,15 +343,16 @@ async def main_async() -> None:
 
         await browser.close()
 
-    # Güncel ay taranıyorsa hafta içi bugünün menüsü de bulunmalı.
-    # Böylece SKS boş/eksik yanıt verirse eski takvim sessizce yeniymiş gibi kalmaz.
-    today = date.today()
-    if (year, month) == (today.year, today.month) and today.weekday() < 5:
-        if today.isoformat() not in extracted["lunch"]:
+    # Güncel ay taranıyorsa bugünün ya da sonraki günlerin menüsü bulunmalı.
+    # Böylece SKS eski bir liste verirse takvim sessizce yeniymiş gibi kalmaz.
+    if (year, month) == (today.year, today.month):
+        if not menu_guncel(extracted["lunch"], today):
             raise RuntimeError(
-                f"SKS güncel ayı döndürdü ancak bugünün öğle menüsü ({today.isoformat()}) yok; "
+                f"SKS güncel ayı döndürdü ancak bugünün ({today.isoformat()}) ve sonrasının öğle menüsü yok; "
                 "mevcut yemek.json korundu."
             )
+        if today.weekday() < 5 and today.isoformat() not in extracted["lunch"]:
+            print(f"Bugün ({today.isoformat()}) için menü yayımlanmamış (tatil olabilir); sonraki günler kaydedildi.")
 
     merged = {x["date"]: x for x in old["dates"]}
     for key, rows in extracted.items():
