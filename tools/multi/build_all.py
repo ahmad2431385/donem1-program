@@ -149,6 +149,27 @@ class Izle(dict):
         return super().__getitem__(k)
 
 
+def baska_donemde(src, d1, prev_ogr, H):
+    """-> kayitli(no): numara Dönem 2 dışındaki bir öğrenci listesinde var mı? Listelerden biri okunamazsa bilinemez:
+    o zaman yalnız önceki yayında da eklenmiş olanlar kayıtsız sayılır (yanlışlıkla ikinci dönem eklenmez)."""
+    nolar, eksik = set(), False
+    for d in TUM:
+        if d == 2:
+            continue
+        try:
+            for grid in src.get(d, "ogrenci", TUM[d]["ogrenci"]).values():
+                nolar |= {common.norm_no(c) for r in grid for c in r if c}
+        except Exception:  # noqa: BLE001
+            eksik = True
+
+    def kayitli(no):
+        h = H(no)
+        if no in nolar or h in (d1.get("sk") or {}):
+            return True
+        return eksik and "kismi" not in prev_ogr.get("sk", {}).get(h, {}).get("2", [])
+    return kayitli
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--d1", required=True, help="Dönem 1 data.json (tuz ve Dönem 1 öğrenci karmaları buradan)")
@@ -252,6 +273,10 @@ def main():
                     if eski:
                         data["teyit"] = (data.get("teyit") or []) + [t for t in eski if t not in (data.get("teyit") or [])]
                         pdo2_eski.add(donem)
+            if donem == 2 and pdo_disi:   # yalnız PDÖ listesinde olan, başka hiçbir dönemde kayıtlı olmayan öğrenci de girebilsin
+                n_yalniz = d2mod.yalniz_pdo_ekle(data, st, pdo_disi, baska_donemde(src, d1, prev_ogr, H))
+                if n_yalniz:
+                    warn.append(f"{n_yalniz} numara yalnız PDÖ listesinde var (hiçbir öğrenci listesinde yok); PDÖ grubuyla eklendi")
             if donem == 2 and (data.pop("_pdo_hata", None) or grids.get("pdo") is None) and "pdoGroups" not in data:
                 # PDÖ listesi indirilemedi ya da okunamadı: önceki yayındaki PDÖ grupları ve öğrencilerin PDÖ etiketleri korunur
                 hata = rp["istege_bagli"].get("pdo") or next((w for w in warn if w.startswith("PDÖ listesi kullanılamadı")), "okunamadı")
@@ -260,6 +285,7 @@ def main():
                     data["pdoGroups"] = prev["pdoGroups"]
                     d2mod.pdo_bagla(data["events"], data["amfi"], data["pdoGroups"])
                     eski_pdo[2] = True
+                    data["teyit"] = (data.get("teyit") or []) + [t for t in prev.get("teyit") or [] if t.get("g") == ["kismi"]]
             if donem not in (6, "i6"):
                 if telafi:
                     n_tel = pdo_telafi.ekle(data, st, telafi, telafi_am, donem)
@@ -336,6 +362,10 @@ def main():
                 if donem in telafi_eski:  # PDÖ telafi listesi bu sefer okunamadı: önceki telafi etiketleri
                     tags = tags + [t for t in prev_ogr.get("sk", {}).get(h, {}).get(str(donem), []) if t.startswith(pdo_telafi.ETIKET) and t not in tags]
                 sk.setdefault(h, {})[str(donem)] = tags
+            if donem == 2 and eski_pdo.get(2):   # yalnız PDÖ listesinde olanlar da önceki yayından taşınır
+                for h, recs in prev_ogr.get("sk", {}).items():
+                    if "kismi" in recs.get("2", []) and "2" not in sk.get(h, {}):
+                        sk.setdefault(h, {})["2"] = recs["2"]
         else:  # bu dönem yeniden derlenemedi: önceki dizindeki kayıtları taşı
             for h, recs in prev_ogr.get("sk", {}).items():
                 if str(donem) in recs:

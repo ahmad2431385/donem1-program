@@ -155,6 +155,39 @@ def test_pdo2_notu_gecmis_oturum():
     assert len(data["teyit"]) == 1 and st["0101000003"] == ["B", "teyit:pdo2:b3"]
 
 
+def test_yalniz_pdo_listesindeki_numara_d2ye_eklenir():
+    """Hiçbir öğrenci listesinde olmayan numara PDÖ grubuyla eklenir; başka dönemde kayıtlı olan eklenmez."""
+    from multi.d2 import yalniz_pdo_ekle
+    data, st = {}, {"0101000001": ["A", "a1"]}
+    disi = {"0101000002": [("h4", [])], "0101000003": [("b3", [])]}
+    assert yalniz_pdo_ekle(data, st, disi, lambda no: no == "0101000003") == 1
+    assert st == {"0101000001": ["A", "a1"], "0101000002": ["H", "pdo:h4", "kismi"]}
+    assert [t["g"] for t in data["teyit"]] == [["kismi"]]
+    bos = {}
+    assert yalniz_pdo_ekle(bos, st, {}, lambda no: False) == 0 and bos == {}
+
+
+def test_baska_donemde():
+    """Liste okunamazsa numara kayıtlı sayılır (ikinci dönem eklenmez); önceki yayında eklenmiş olan korunur."""
+    from multi.build_all import baska_donemde
+
+    class Kaynak:
+        def __init__(self, bozuk=None):
+            self.bozuk = bozuk
+
+        def get(self, d, k, spec):
+            if d == self.bozuk:
+                raise RuntimeError("indirilemedi")
+            return {"S": [["x", 101000004 if d == 4 else None]]}   # Excel'de baştaki 0 düşmüş
+
+    d1 = {"sk": {"h0101000001": ["A"]}}
+    onceki = {"sk": {"h0101000005": {"2": ["H", "pdo:h4", "kismi"]}}}
+    k = baska_donemde(Kaynak(), d1, onceki, lambda no: "h" + no)
+    assert k("0101000001") and k("0101000004") and not k("0101000005") and not k("0101000006")
+    k = baska_donemde(Kaynak(5), d1, onceki, lambda no: "h" + no)
+    assert k("0101000004") and k("0101000006") and not k("0101000005")
+
+
 def test_d1_uygulama_yeri_alt_dizgiyle_karismaz():
     """17 Aralık 2026: "mikrobiyoloji" içindeki "biyoloji" Tıbbi Biyoloji salonuna eşleniyordu."""
     eski = sys.argv

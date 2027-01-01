@@ -336,6 +336,22 @@ def pdo_bagla(ev, am, gruplar):
             a["pdo"] = 1
 
 
+YALNIZ_PDO = ("Dönem 2 öğrenci listesinde numaran yok; yalnız PDÖ listesinde varsın. Program, PDÖ grubunun harfine göre gösteriliyor; "
+              "ders ve uygulama grubun bundan farklı olabilir. Alt grup uygulamaları gösterilmiyor. Hangi derslere ve uygulamalara "
+              "katılacağını dönem koordinatörlüğünden teyit et.")
+
+
+def yalniz_pdo_ekle(data, st, pdo_disi, kayitli):
+    """PDÖ listesinde olup hiçbir dönemin öğrenci listesinde olmayan numara (yoksa siteye hiç giremezdi): Dönem 2'ye PDÖ
+    grubunun harfiyle eklenir ('kismi': hesabında teyit notu). kayitli(no): numara başka bir dönemde kayıtlı mı? -> eklenen sayısı"""
+    yeni = {no: [g for g, _ in gs] for no, gs in (pdo_disi or {}).items() if gs and no not in st and not kayitli(no)}
+    for no, gs in yeni.items():
+        st[no] = [gs[0][0].upper()] + [f"pdo:{g}" for g in gs] + ["kismi"]
+    if yeni:
+        data["teyit"] = (data.get("teyit") or []) + [{"g": ["kismi"], "t": YALNIZ_PDO}]
+    return len(yeni)
+
+
 def build(src):
     """src: {'ogrenci': ızgara, 'ders': ızgara, 'uyg': ızgara, 'amfi': ızgara, 'pdo': {sayfa: ızgara} | None}"""
     st = students(src["ogrenci"])
